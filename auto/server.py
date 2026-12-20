@@ -14,7 +14,8 @@ from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = {"index.html", "data/majors.json", "data/feed.json", "data/friend_presets.json",
+PUBLIC = {"js/path-core.js", "js/life.js", "styles/life.css", "data/bulletins.json", "data/wein.json", "data/careers.json",
+          "index.html", "data/majors.json", "data/feed.json", "data/friend_presets.json",
           "data/offline.js", "data/dept_urls.json", "styles/campus.css", "js/campus.js",
           "assets/ku.js", "assets/three.min.js", "js/avatar.js", "vendor/chart.umd.js"}
 MODELS = {"openai": {"gpt-4.1-mini", "gpt-4o-mini", "gpt-4o"},
@@ -34,12 +35,21 @@ class NoRedirect(HTTPRedirectHandler):
 def periodic_refresh(hours):
     while True:
         with CRAWL_LOCK:
-            try:
-                result = subprocess.run([sys.executable, str(BOT), "--all-departments", "--no-ai"], timeout=360)
-                if not result.returncode:
+            changed = False
+            for name, args, seconds in (
+                ("알림", [str(BOT), "--all-departments", "--no-ai"], 360),
+                ("채용", [str(ROOT / "auto/careers.py"), "--details", "12"], 180),
+            ):
+                try:
+                    subprocess.run([sys.executable, *args], timeout=seconds, check=True)
+                    changed = True
+                except (subprocess.SubprocessError, OSError):
+                    print(f"{name} 수집 지연. 마지막 정상 자료를 사용합니다.", flush=True)
+            if changed:
+                try:
                     subprocess.run([sys.executable, str(ROOT / "auto/pack.py")], timeout=45, check=True)
-            except (subprocess.SubprocessError, OSError):
-                print("자동 수집 지연. 마지막 정상 피드를 사용합니다.", flush=True)
+                except (subprocess.SubprocessError, OSError):
+                    print("저장본 갱신 지연. 원본 JSON을 확인하세요.", flush=True)
         time.sleep(hours * 3600)
 
 
@@ -152,7 +162,7 @@ class LocalHandler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--refresh-hours", type=int, default=0, help="Refresh public notices every N hours")
+    parser.add_argument("--refresh-hours", type=int, default=0, help="Refresh public notices and job postings every N hours")
     args = parser.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), LocalHandler)
     print(f"http://127.0.0.1:{server.server_port}/", flush=True)

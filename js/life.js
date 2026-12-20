@@ -1,0 +1,528 @@
+/* Four main views share the existing profile, EXP and AI playbook. */
+(() => {
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const D=window.KU_DATA, L=window.KULife, C=window.Campus;
+  const guide="https://www.konkuk.ac.kr/sites/konkuk/down/konkuk_guide_students_2026.pdf";
+  const pages=["viewGrad","viewWein","viewSpec","viewCareer"];
+  const ratio=(x,n)=>n?Math.min(100,Math.round(x/n*1000)/10):0;
+  const fmt=n=>n==null?"—":n.toFixed(2);
+  const regKey=p=>C.goalKey(p);
+  const loadPlan=s=>s.semesters?.[regKey(s.profile)]||{courses:[],goal:3.7,load:18};
+  const tracked=s=>Object.values(s.tracked||{}).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const date=t=>t?.slice(0,10)?.replaceAll("-",".")||"";
+  const short=t=>date(t).slice(5);
+  const linkText=o=>[o.title,o.organizer,o.organization,o.summary,...(o.tags||[])].join(" ");
+  function connect({getState:S, save, metrics, render, go, toast, escape:e, campus, sync, clearJob}){
+    const sheet=$("lifeSheet"),menu=$("appMenu");
+    const link=(url,text,css="plain")=>C.safeLink(url)?`<a class="${css}" target="_blank" rel="noopener noreferrer" href="${e(C.safeLink(url))}">${e(text)} ↗</a>`:"";
+    const btn=(action,text,css="plain",id="")=>`<button type="button" class="${css}" data-act="${action}" data-id="${e(id)}">${e(text)}</button>`;
+    const open=(target,text,css="plain")=>`<button type="button" class="${css}" data-open="${target}">${e(text)}</button>`;
+    const opt=(vals,selected)=>Object.entries(vals).map(([v,t])=>`<option value="${e(v)}" ${String(selected)===v?"selected":""}>${e(t)}</option>`).join("");
+    const select=(title,key,items,sel)=>`<label class="field">${e(title)}<select name="${key}">${opt(items,sel)}</select></label>`;
+    const num=(title,key,value,max=250,min=0,step=1,required=true)=>`<label class="field">${e(title)}<input type="number" name="${key}" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${e(value)}" ${required?"required":""}></label>`;
+    const field=(label,key,value,ph="",req=false,max=160)=>`<label class="field">${e(label)}<input name="${key}" value="${e(value)}" placeholder="${e(ph)}" maxlength="${max}" ${req?"required":""}></label>`;
+    const memo=(label,key,v,ph="",max=1200)=>`<label class="field">${label}<textarea name="${key}" maxlength="${max}" rows="3" placeholder="${e(ph)}">${e(v)}</textarea></label>`;
+    const warn=msg=>{const node=$("formNotice");if(node){node.textContent=msg;node.scrollIntoView({block:"nearest"})}};
+    const finish=(msg,previous)=>{if(!save()){warn("저장 공간을 확인해 주세요.");return}sheet.close();sync();render(previous);toast(msg)};
+    let active="viewGrad",home=active,identity=null, filters={}, jobFilter="", maxJobs=5;
+    const fresh=()=>({q:"",kind:"all",saved:false,status:"all",include:false,matchStudent:false,limit:8});
+    const filter=()=>filters[active]??=fresh();
+    function form(title,body,onSave,action="저장하기"){
+      sheet.innerHTML=`<form id="lifeForm"><div class="lifeHeading"><h2 id="sheetLabel">${e(title)}</h2><button type="button" data-close aria-label="닫기" class="x-btn">×</button></div>
+        ${body}<div role="alert" id="formNotice"></div><button type="submit" class="primary">${e(action)}</button></form>`;
+      const f=$("lifeForm");
+      f.onsubmit=ev=>{
+        ev.preventDefault(); const values=Object.fromEntries(new FormData(f));
+        for(const key of Object.keys(values))values[key]=values[key].trim();
+        onSave(values);
+      };
+      if(!sheet.open)sheet.showModal();
+      sheet.scrollTop=0;
+      return f;
+    }
+    function show(page){
+      active=page;
+      if(pages.includes(page))home=page;
+      $("toolBack").hidden=pages.includes(page);
+      document.querySelectorAll(".nav-tab").forEach(node=>{
+        const main=node.dataset.tab===home;
+        node.classList.toggle("active",main);
+        if(main)node.setAttribute("aria-current","page");else node.removeAttribute("aria-current");
+      });
+      if(menu.open)menu.close();if(sheet.open)sheet.close();
+      draw(metrics());
+    }
+    function draw(m){
+      const s=S(),p=s.profile;
+      if(identity!==s){filters={};jobFilter="";maxJobs=5;identity=s}
+      if(active==="viewGrad")graduation(p,m);
+      if(active==="viewWein"||active==="viewSpec")catalog();
+      if(active==="viewCareer")career();
+    }
+    const years=Object.keys(D.bulletins).sort().reverse();
+    $("studyYear").replaceChildren(...years.map(y=>new Option(y+" 입학",y)),new Option("기타 연도","manual"));
+    $("studyYear").onchange=ev=>{
+      const s=S();s.profile.entryYear=ev.target.value;clearJob();save();render();
+    };
+    const keys=["total","major","liberal","design","msc","engCourses"];
+    function graduation(p,m){
+      const plan=loadPlan(S()), rule=m.rule, verified=rule.verified||rule.personal;
+      const report=L.semester(p,verified?rule:null,plan);
+      const {base,after,gained,remain,terms,required,deficits}=report;
+      const code=C.entry(p);
+      $("studyYear").value=code;
+      const row=C.yearly(p)?.majors?.[C.catalogName(p)];
+      const cv=keys.filter(k=>k!=="total"&&rule[k]>0);
+      const track=(k)=>{
+        const a=ratio(base[k],rule[k]),b=ratio(after[k],rule[k]);
+        return `<div class="lifeTrack"><i style="width:${a}%"></i><b style="width:${Math.max(0,b-a)}%"></b></div>`;
+      };
+      const compare=verified?`<strong>${after.total}</strong> / ${rule.total} 학점`:`<strong>${after.total}</strong> 학점`;
+      $("studyMain").innerHTML=`${btn("profile",(p.department||"소속 선택")+"  ›","myMajor")}
+        <h3>${gained?"계획 반영 후":"현재까지 이수"}</h3>
+        <div class="heroValue">${compare}</div>
+        <p>${!verified?"이수 목표를 확인해 주세요":remain?"최소 "+remain+"학점 더 필요":"학점 외 요건도 확인하세요"}</p>`;
+      $("studyBar").innerHTML=`${verified?track("total"):""}
+        <div class="flexLine"><span>취득 ${base.total} · 계획 +${gained}</span>
+          ${open("viewStatus","Lv."+m.level+"  내 쿠 보기 ›","heroBtn")}</div>`;
+      KUAvatar.render($("homeKu"),p.college||"공과대학",m.level);
+      const dr=rule.verified&&row?.breakdown;
+      const breakdown=dr?[["common","기초·심화교양"],["basic","기초교양"],["advanced","심화교양"],["designatedRequired","지정교양필수"],["designated","지정교양"],["majorRequired","전공필수"],["majorElective","전공선택"],["foundation","반교"],["majorFoundation","전공기초"],["majorCombined","전필·전선"]]
+        .filter(([k])=>dr[k]!=null).map(([k,t])=>t+" "+dr[k]).join(" · "):"";
+      const hint=remain==null?"학번별 기준 또는 개인 목표를 설정해 주세요.":remain===0?"계산에 포함한 학점 기준을 충족했어요. 다른 졸업요건도 확인하세요.":`계획 이후 학기당 ${plan.load}학점 기준으로 최소 ${terms}학기가 더 필요해요.`;
+      const goalCopy=required==null?remain===0&&report.nextGpa!=null?(report.nextGpa>=report.target?"목표 평점에 도달했어요.":"목표 평점에 도달하려면 추가 수강을 고려하세요."):"":required>4.5?"남은 학점만으로는 목표 평점에 닿기 어려워요.":required<=0?"나머지 과목을 모두 이수하면 목표 평점을 넘어요.":`남은 ${remain}학점 평균 <b>${(Math.ceil(required*100-1e-7)/100).toFixed(2)}</b> 이상이면 목표 ${Number(report.target).toFixed(2)}에 도달해요.`;
+      const notice=rule.personal?"직접 설정한 목표":rule.verified?rule.basis:"학과별 수치 미확인";
+      const entries=plan.courses.map((item,i)=>`<button class="planRow" type="button" data-act="course" data-id="${i}">
+        <span><b>${e(item.title)}</b><small>${e(L.kinds[item.kind])}${item.english?" · 영어":""}${item.repeat?" · 기취득":""} · ${item.credits}학점</small></span><b>${e(item.mark)}　›</b></button>`).join("");
+      const fallbackYear=!p.entryYear?`<p class="alertBox">입학 연도 미설정으로 2023년을 미리 보고 있어요. ${btn("profile","학번 확인")}</p>`:"";
+      $("studyContent").innerHTML=`
+        ${fallbackYear}
+        <div class="metricsRow">
+          <div><small>현재 평점</small><b>${fmt(report.currentGpa)}</b></div>
+          <div><small>학기 예상 평점</small><b id="predictedTerm">${fmt(report.termGpa)}</b></div>
+          <div><small>누적 예상 평점</small><b id="predictedGpa">${fmt(report.nextGpa)}</b></div>
+        </div>
+        <section class="lifeCard">
+          <div class="flexLine"><h3>수강 계획</h3>${btn("base",base.total?"기이수 성적 수정":"기이수 성적 입력")}</div>
+          <p class="miniCopy">${plan.courses.length?`수강 ${report.attempted}학점 · 취득 예상 ${gained}학점`:"예상 등급을 넣어 학기와 누적 평점을 계산해 보세요."}</p>
+          ${entries}
+          ${btn("course","＋ 과목 추가","primary")}
+          <div class="flexLine forecastFoot"><span>${p.graded==null?"평점 계산에 취득학점 사용":"기존 평점 반영 "+p.graded+"학점"}</span>${btn("plan","목표 "+Number(report.target).toFixed(2)+" 수정")}</div>
+          ${verified?`<p class="softNote">${hint} ${goalCopy}</p>`:""}
+        </section>
+        <section class="lifeCard">
+          <div class="flexLine"><h3>이수 현황</h3>${link(rule.source,"요람 원문")}</div>
+          <p class="miniCopy">${e(notice)}${verified?" · 계획 포함":""}</p>
+          ${C.yearly(p)?btn("annualMajor","요람 전공 · "+C.catalogName(p)+" 변경 ›"):""}
+          ${rule.verified&&row.mode==="심화전공"?'<p class="miniCopy">심화전공 선택을 가정합니다. 선발 연도와 이수 과정별 기준은 별도로 확인하세요.</p>':""}
+          ${verified?cv.map(k=>`<div class="progressBlock"><div class="flexLine"><span>${L.names[k]} <b>${after[k]}</b> / ${rule[k]}</span><small>${deficits[k]?deficits[k]+(k==="engCourses"?"과목":"학점")+" 부족":"목표 충족"}</small></div>${track(k)}</div>`).join(""):`<p class="softNote">이 연도의 해당 전공은 확인된 최저학점이 없어요. 요람을 확인한 뒤 직접 기준을 설정하세요.</p>`}
+          ${deficits.engCourses?`<p class="miniCopy">전공 영어강의 ${deficits.engCourses}과목을 추가로 이수해야 해요.</p>`:""}
+          ${breakdown?`<p class="miniCopy">${e(breakdown)}</p>`:""}
+          ${rule.verified&&row.isAbeek?`<p class="miniCopy">설계 및 MSC는 총학점에 한 번만 합산해요.</p>`:""}
+          ${row?.note?`<p class="softNote">${e(row.note)}</p>`:""}
+          ${row?`<div class="flexLine">${link(row.abeekUrl,"인증 요건")}${link(row.revisionUrl,"학부 개정 안내")}${link(C.yearly(p)?.englishUrl,"영어강의 기준")}</div>`:""}
+          ${rule.verified&&row.engCourses==null?'<p class="miniCopy">영어강의 기준은 요람에서 확인하세요.</p>':""}
+          <div class="flexLine spaceTop">${btn("goals","이수 목표 직접 설정 ›")}${link(guide,"학사 가이드")}</div>
+        </section>
+        <details class="lifeCard fine"><summary>계산 기준과 확인할 항목</summary>
+          <p>평점은 4.5 만점의 학점 가중평균입니다. 기존 평점이 반올림된 경우 학교 값과 차이가 있어요. P는 취득학점에만, F는 평점에만 포함하고 N은 모두 제외합니다. 중복 수강은 기취득으로 표시하세요.</p>
+          <p>전공과 설계 중 큰 부족분에 교양과 MSC 중 큰 부족분을 더하고, 총학점 부족분과 비교해 더 큰 값으로 최소 학기를 계산합니다. 남은 학점이 모두 평점 산정 과목이라고 가정합니다. 과목 개설, 선수 과목, 인정 구분과 전공필수·졸업시험·논문·졸업인증 등은 학교에서 별도 확인하세요. 졸업 판정용이 아닙니다.</p>
+          <p>수강 계획은 학과와 입학 연도별로 보관합니다. 예상 성적은 실제 상태창과 취업 점수에 합산하지 않습니다.</p>
+        </details>
+        ${open("viewQuests","나의 퀘스트 보기 ›","secondary")}`;
+    }
+    function updatePlan(change,msg){
+      const s=S(); s.semesters||={};
+      s.semesters[regKey(s.profile)]={...loadPlan(s),...change};
+      finish(msg);
+    }
+    function baseline(){
+      const s=S(),p=s.profile,r=metrics().rule;
+      form("기이수 성적",`<p class="miniCopy">성적증명서에 있는 누적 값만 입력하세요. 상태창과 함께 저장돼요.</p>
+        <div class="pair">
+          ${num("총 취득학점","totalCred",p.totalCred,300,0,0.5)}
+          ${num("현재 평점 / 4.5","gpa",p.gpa,4.5,0,0.01)}
+          ${num("전공","majorCred",p.majorCred,260,0,0.5)}
+          ${num("교양","liberalCred",p.liberalCred,150,0,0.5)}
+          ${r.isAbeek?num("전공 중 설계","designCred",p.designCred,80,0,0.5)+num("MSC","mscCred",p.mscCred,100,0,0.5):""}
+          ${num("전공 영어강의 수","engCourses",p.engCourses,50)}
+          ${num("평점 반영학점","graded",p.graded??"",400,0,0.5,false)}
+        </div>
+        <p class="miniCopy">평점 반영학점은 P·N을 빼고 F를 포함한 학점이에요. 비우면 총 취득학점으로 계산해요.</p>`,v=>{
+        const {graded,...rest}=v;
+        const a=Object.fromEntries(Object.entries(rest).map(([k,t])=>[k,+t]));
+        if(a.majorCred+a.liberalCred>a.totalCred||a.designCred>a.majorCred||a.mscCred>a.totalCred)return warn("전공과 교양 합계, 설계와 MSC 학점을 확인하세요.");
+        if((graded===""?!a.totalCred:!+graded)&&a.gpa)return warn("평점 계산에 반영된 학점을 입력해 주세요.");
+        Object.assign(p,a,{graded:graded===""?null:+graded}); clearJob();finish("현재 성적을 저장했어요.");
+      });
+    }
+    function goal(){
+      const a=loadPlan(S());
+      form("목표 설정",`<div class="pair">${num("졸업 목표 평점","goal",a.goal,4.5,0.01,0.01)}${num("이후 학기당 학점","load",a.load,30,1)}</div><p class="miniCopy">이번 계획에 없는 남은 학점을 기준으로 계산해요. 본인의 수강 가능 학점을 확인하세요.</p>`,v=>updatePlan({goal:+v.goal,load:+v.load},"예상 학기를 다시 계산했어요."));
+    }
+    function course(id){
+      const courses=[...loadPlan(S()).courses], item=courses[id]||{};
+      const f=form(id===""?"예상 과목 추가":"예상 과목 수정",`
+        ${field("과목명","title",item.title,"예시 · 토질역학",true,64)}
+        ${select("이수 구분","kind",L.kinds,item.kind||"major")}
+        <div class="pair">${num("학점","credits",item.credits??3,30,0.5,0.5)}${select("예상 등급","mark",Object.fromEntries(Object.keys(L.marks).map(m=>[m,m])),item.mark||"A")}</div>
+        <label class="tick"><input type="checkbox" name="english" ${item.english?"checked":""}> 전공 영어강의</label>
+        <label class="tick"><input type="checkbox" name="repeat" ${item.repeat?"checked":""}> 이미 취득한 과목을 중복 수강해요</label>
+        <p class="miniCopy">기취득 과목은 취득학점을 더하지 않아요. 평점에는 기존 과목과 새 과목을 함께 반영해요.</p>
+        ${id!==""?btn("dropCourse","계획에서 삭제","danger",id):""}`,v=>{
+          if(!v.title)return warn("과목명을 입력하세요.");
+          const data={title:v.title,kind:v.kind,credits:+v.credits,mark:v.mark,english:!!v.english,repeat:!!v.repeat};
+          if(id==="")courses.push(data);else courses[+id]=data;
+          updatePlan({courses},"수강 계획을 반영했어요.");
+        },"계획에 반영");
+      const set=()=>{const box=f.elements.english;box.disabled=!["major","design"].includes(f.elements.kind.value);if(box.disabled)box.checked=false};
+      f.elements.kind.onchange=set;set();
+    }
+    function school(){
+      return D.wein.items.map(item=>({...item,format:item.kind,kind:"wein"}));
+    }
+    const jobs=()=>D.careers.jobs.map(i=>({...i,kind:"job"}));
+    const certs=()=>D.careers.certificates.map(i=>({...i,kind:"certificate"}));
+    function outside(){
+      return C.feed().items.filter(i=>["contest","recruit"].includes(i.type)).map(i=>({...i,
+        kind:i.type==="contest"?"contest":(i.source?.includes("대외활동")?"activity":/인턴|실습|intern/i.test(i.title+i.source)?"intern":"activity"),
+        summary:Array.isArray(i.summary)?i.summary.join(" · "):i.summary
+      }));
+    }
+    const allSources=()=>[...outside(),...certs(),...school(),...jobs()];
+    const resolve=id=>S().tracked?.[id]||allSources().find(i=>i.id===id)||(S().jobTarget?.id===id?S().jobTarget:null);
+    const expired=r=>r.deadline&&r.deadline<L.today() || !r.deadline&&r.endsOn&&r.endsOn<L.today();
+    function timing(row){
+      if(row.format==="catalog")return "연간 안내";
+      if(row.kind==="certificate")return "시험 일정 ↗";
+      if(expired(row))return "마감 "+short(row.deadline||row.endsOn);
+      if(row.opensOn>L.today())return short(row.opensOn)+" 접수 시작";
+      if(!row.deadline)return row.rolling?"채용 시 마감":"일정 확인";
+      const delta=Math.round((Date.parse(row.deadline)-Date.parse(L.today()))/86400000);
+      return (delta?"D-"+delta:"오늘 마감")+" · "+short(row.deadline);
+    }
+    function affinity(item){
+      const terms=D.majors[S().profile.department]?.keywords||[];
+      const label=[item.title,...(item.tags||[])].join(" ");
+      return terms.reduce((n,k)=>n+(L.has(label,k)?(L.has(item.title,k)?4:1):0),0);
+    }
+    function resultBadge(obj){
+      const exp=S().experiences.find(r=>r.sourceRecord===obj.id);
+      return exp?`<span class="token">${e(exp.id)}</span>`:"";
+    }
+    function itemCard(o,careerItem=false){
+      const rec=S().tracked?.[o.id], isClosed=expired(o), kind=o.kind, info=kind==="wein";
+      const tag=info?(o.category||"비교과"):L.labels[kind], isCert=kind==="certificate";
+      const detail=info?[o.season,o.grades?.length&&o.grades.length<4?o.grades.join("·")+"학년":"",o.mileage?"KUM "+o.mileage:"",o.certification].filter(Boolean).join(" · "):"";
+      const age=kind==="contest"||kind==="intern"||kind==="activity"?C.ageCheck(S().profile,o):null;
+      const tags=(o.tags||[]).filter(t=>t!==tag).slice(0,3);
+      const srcLink=link(o.url,isCert?"종목·시험 정보":info?"학교 공지":"공고 원문");
+      const canOpen=!isClosed&&!o.practice&&age!=="no";
+      const dest=o.applyUrl||(isCert||!info?o.url:D.wein.portal);
+      const label=info?(o.applyLabel||"위인전에서 찾기"):isCert?"시험·접수 안내":o.applyUrl?"지원하러 가기":"원문에서 지원";
+      const fmtText=info&&o.format==="catalog"?"핸드북 보기":info?"학교 공지":"공고 원문";
+      return `<article class="lifeCard listing" data-entry="${e(o.id)}">
+        <div class="flexLine"><span class="token">${e(tag)}</span>
+          ${rec?`<b class="savedState">${e(rec.status)}</b>${resultBadge(o)}`:""}
+          <small class="deadline ${isClosed?"past":""}">${isCert?(o.source==="Q-Net"?"국가자격":"자격증"):e(timing(o))}</small></div>
+        <h3>${e(o.title)}</h3>
+        <p class="miniCopy">${e(o.organizer||o.organization||o.source||"직접 등록")}${detail?" · "+e(detail):""}</p>
+        ${o.startsOn?`<p class="miniCopy">활동 기간 · ${date(o.startsOn)}${o.endsOn&&o.endsOn!==o.startsOn?" ~ "+date(o.endsOn):""}</p>`:""}
+        ${o.department?`<p class="miniCopy">대상 · ${e(o.department)}</p>`:""}
+        ${o.summary?`<p class="itemBody">${e(o.summary)}</p>`:""}
+        ${o.deadline?`<p class="miniCopy">${o.opensOn?date(o.opensOn)+" ~ ":"마감 "}${date(o.deadline)} · 시간은 원문 확인</p>`:""}
+        ${age==="no"||age==="check"||age==="yes"?`<small class="ageLine">${age==="no"?"연령 범위 밖":age==="check"?"나이 기준일 확인 필요":"표시된 연령 범위 내"} · 다른 자격은 원문 확인</small>`:""}
+        ${tags.length?`<div class="wordTags">${tags.map(t=>`<span>#${e(t)}</span>`).join("")}</div>`:""}
+        ${rec&&(rec.result||rec.appliedOn)?`<p class="softNote">${rec.appliedOn?"지원일 "+date(rec.appliedOn)+"　":""}${e(rec.result)}</p>`:""}
+        ${careerItem?`<div class="flexLine">${btn("pickJob",S().jobTarget?.id===o.id?"선택한 목표":"내 기록으로 분석","primary wide",o.id)}</div>`:""}
+        <div class="itemActions">
+          ${btn("record",rec?"결과 수정":"관심·지원 기록","secondary",o.id)}
+          ${canOpen&&dest?link(dest,label,"primary"):srcLink}
+        </div>
+        <div class="flexLine footLinks">
+          ${canOpen&&o.url&&dest!==o.url?link(o.url,fmtText):""}
+          ${!careerItem&&o.url&&!isClosed?btn("quest",S().customQuests.some(q=>q.id==="custom_notice_"+o.id)?"퀘스트 보기":"＋ 퀘스트","plain",o.id):""}
+          ${kind==="job"&&!careerItem?btn("pickJob","준비도 보기","plain",o.id):""}
+        </div>
+      </article>`;
+    }
+    function catalog(){
+      const wein=active==="viewWein",f=filter(),target=$(active);
+      const student=S().profile, year=parseInt(student.grade,10);
+      const showStudent=wein&&!f.saved;
+      const directory={contest:["https://linkareer.com/list/contest","공모전"],intern:["https://linkareer.com/list/intern","인턴"],activity:["https://linkareer.com/list/activity","대외활동"]}[f.kind];
+      $(wein?"viewSpec":"viewWein").replaceChildren();
+      const my=tracked(S()).filter(i=>(i.kind==="wein")===wein);
+      const done=my.filter(i=>L.earned.has(i.status)||i.status==="최종 합격").length;
+      const kinds=wein?{all:"전체",notice:"회차별 공지",catalog:"연간 안내"}:{all:"전체",contest:"공모전",certificate:"자격증",intern:"인턴",activity:"대외활동",...(f.saved?{job:"채용"}:{})};
+      const statuses=Object.fromEntries([...new Set(my.map(i=>i.status))].map(v=>[v,v]));
+      if(!Object.hasOwn(statuses,f.status))f.status="all";
+      const actions=Object.entries(kinds).map(([k,v])=>`<button type="button" data-act="category" data-id="${k}" aria-pressed="${k===f.kind}">${v}</button>`).join("");
+      const art=KUAvatar.growth(wein?2:4);
+      target.innerHTML=`
+        <div class="lifeHeading"><h2>${wein?"교내 비교과":"스펙 관리"}</h2>${btn("manual","＋ 직접 등록","miniBtn")}</div>
+        <div class="hubBanner ${wein?"campusBlue":"specMint"}">
+          <div><small>${wein?"건국대학교 · WE人傳":"내 지원 현황"}</small>
+          <h3>${wein?"위인전 프로그램":`저장 ${my.length}건　·　성과 ${done}건`}</h3>
+          ${wein?link(D.wein.portal,"위인전 바로가기","heroBtn"):open("viewExp",`경험로그 ${S().experiences.length}건 보기 ›`,"heroBtn")}</div>
+          <img alt="" src="${art}"></div>
+        <div class="segments">
+          ${["찾아보기",(wein?"내 비교과 ":"지원·결과 ")+my.length].map((t,i)=>`<button type="button" data-act="mine" data-id="${i}" aria-pressed="${f.saved===!!i}">${t}</button>`).join("")}
+        </div>
+        <div class="lifeStack dense">
+          <input id="listingSearch" type="search" class="lifeSearch" aria-label="프로그램 또는 공고 검색" value="${e(f.q)}" placeholder="${wein?"프로그램·운영 부서 검색":"공고·기업·자격증 검색"}">
+          <div class="chipStrip">${actions}</div>
+          ${showStudent?`<label class="tick"><input type="checkbox" id="matchStudent" ${f.matchStudent?"checked":""}> ${e(student.department)}${year?" · "+year+"학년":""} 대상 보기</label>`:""}
+          ${!wein&&!f.saved&&directory?`<div>${link(directory[0],"링커리어 "+directory[1]+" 전체 보기")}</div>`:""}
+          <div class="flexLine"><strong id="listedCount"></strong>
+          ${f.saved?`<select id="trackStatus" aria-label="결과별 보기">${opt({all:"모든 상태",...statuses},f.status)}</select>`:`<label class="tick"><input type="checkbox" id="closedCheck" ${f.include?"checked":""}> 마감 포함</label>`}</div>
+          <p class="miniCopy">${f.saved?"관심과 지원 내역은 이 브라우저에 저장돼요. 완료 성과만 경험로그에 연결돼요.":wein?`${date(D.wein.updatedAt)} 기준 · 학교 공개 공지와 2026 핸드북. 실제 모집·이수 내역은 위인전 로그인 후 확인하세요.`:`공고 ${date(C.feed().updatedAt)} · 자격 ${date(D.careers.updatedAt)} 기준. 지원은 원문에서 진행하고 결과를 직접 저장하세요.`}</p>
+        </div>
+        <div id="listingBody" class="lifeStack"></div>
+        ${wein?open("viewFeed","학교·학과 공지 더 보기 ›","secondary"):open("viewQuests","내 퀘스트 열기 ›","secondary")}`;
+      $("listingSearch").oninput=ev=>{f.q=ev.target.value;f.limit=8;drawList()};
+      if($("matchStudent"))$("matchStudent").onchange=ev=>{f.matchStudent=ev.target.checked;f.limit=8;drawList()};
+      if($("closedCheck"))$("closedCheck").onchange=ev=>{f.include=ev.target.checked;f.limit=8;drawList()};
+      if($("trackStatus"))$("trackStatus").onchange=ev=>{f.status=ev.target.value;f.limit=8;drawList()};
+      drawList();
+    }
+    function drawList(){
+      const f=filter(),wein=active==="viewWein";
+      let source=f.saved?tracked(S()).filter(i=>(i.kind==="wein")===wein):wein?school():[...outside(),...certs()];
+      source=source.filter(i=>(f.kind==="all"||(wein?i.format:i.kind)===f.kind)
+        &&(!f.q||L.norm(linkText(i)+" "+(i.result||"")+" "+(i.category||"")).includes(L.norm(f.q)))
+        &&(!f.saved||f.status==="all"||i.status===f.status));
+      if(!f.saved){
+        if(wein&&f.matchStudent){
+          const p=S().profile, year=parseInt(p.grade,10);
+          source=source.filter(i=>(!i.department||i.department===p.department)&&(!year||!i.grades?.length||i.grades.map(Number).includes(year)));
+        }
+        source=source.filter(i=>(f.include||!expired(i))&&C.ageCheck(S().profile,i)!=="no")
+          .sort((a,b)=>Number(!!expired(a))-Number(!!expired(b))||Number(a.format==="catalog")-Number(b.format==="catalog")||affinity(b)-affinity(a)||(a.deadline||"9999").localeCompare(b.deadline||"9999"));
+      }
+      $("listedCount").textContent=source.length+"건 · "+(f.saved?"최근 수정순":"전공 우선");
+      $("listingBody").innerHTML=source.length?source.slice(0,f.limit).map(i=>itemCard(i)).join("")+(source.length>f.limit?btn("more","더 보기 · "+(source.length-f.limit)+"건","secondary"):""):
+        `<div class="lifeCard blank">${f.saved?"조건에 맞는 기록이 없어요. 관심 있는 활동을 저장해 보세요.":"검색어나 마감 포함 설정을 바꿔 보세요."}${btn("resetFilter","전체 보기","plain")}</div>`;
+    }
+    function editRecord(id="",initialKind){
+      const old=id?resolve(id):null;
+      if(id&&!old)return toast("공고를 다시 선택해 주세요.");
+      const s=S(),existing=s.tracked?.[id];
+      const kind=old?.kind||initialKind||"contest",userAdded=!old||old.own;
+      const choose=!!(!old && kind!=="wein");
+      const statusOpts=k=>Object.fromEntries(L.statusList[k].map(v=>[v,v]));
+      const f=form(existing?"지원 결과 수정":old?"관심·지원 기록":"직접 등록",`
+        ${choose?select("종류","kind",Object.fromEntries(Object.entries(L.labels).filter(([k])=>k!=="wein")),kind):`<div><span class="token">${L.labels[kind]}</span> ${old?resultBadge(old):""}</div>`}
+        ${userAdded?field("활동·공고명","title",old?.title,"예시 · 토목기사",true)+field("기관·기업","organization",old?.organization,"운영 기관")+field("원문 주소 (선택)","url",old?.url,"https://",false,1300)+`<label class="field">접수 마감일 (선택)<input type="date" name="deadline" value="${e(old?.deadline)}"></label>`:`<div><b>${e(old.title)}</b><p class="miniCopy">${link(old.url,"원문 보기")}</p></div>`}
+        <div class="pair">${select("진행 상태","status",statusOpts(kind),existing?.status||"관심")}
+          <label class="field">신청·지원일 (선택)<input type="date" name="appliedOn" max="${L.today()}" value="${e(existing?.appliedOn)}"></label></div>
+        ${field("역할 · 기간 (선택)","role",existing?.role,"팀에서 한 일이나 활동 기간")}
+        ${memo("결과 · 배운 점","result",existing?.result,"본인이 맡은 일과 성과를 적어 두세요.")}
+        <p class="softNote" id="statusHint"></p>
+        ${existing?`<details class="fine"><summary>변경 이력 ${existing.history?.length||0}건</summary>${(existing.history||[]).map(h=>`<p>${date(h.date)} · ${e(h.status)}</p>`).join("")}</details>${btn("dropRecord","기록 삭제","danger",id)}`:""}`,v=>{
+          if(userAdded&&!v.title)return warn("활동 이름을 입력하세요.");
+          if(v.url&&!C.safeLink(v.url))return warn("http 또는 https 원문 주소를 입력하세요.");
+          const rec={...old,...v,id:id||"own-"+Date.now(),kind:v.kind||kind,own:userAdded,updated:Date.now()};
+          if(rec.kind==="wein")rec.format||="notice";
+          const prev=metrics().level;
+          L.saveRecord(s,rec);
+          if(s.jobTarget?.id===rec.id&&rec.own){
+            const shared=s.jobPosting===formatJob(s.jobTarget);
+            s.jobTarget={...s.jobTarget,title:rec.title,url:rec.url,organization:rec.organization,deadline:rec.deadline};
+            if(shared)s.jobPosting=formatJob(s.jobTarget);
+          }
+          clearJob();
+          if(active==="viewSpec"||active==="viewWein"){
+            const f=filter();
+            if(f.saved&&f.status!=="all")f.status="all";
+            if(userAdded&&!old)Object.assign(f,fresh(),{saved:true});
+          }
+          finish(L.earned.has(rec.status)?"저장하고 경험로그에 연결했어요.":"기록을 저장했어요. 실제 지원은 원문에서 진행하세요.",prev);
+        },"내 기록 저장");
+      const status=f.elements.status;
+      function hint(){
+        $("statusHint").textContent=L.earned.has(status.value)?"성과를 경험로그에 연결해 취업 점수에 반영해요. 역할·결과는 AI 공략집 요청에도 포함됩니다.":
+          existing&&L.earned.has(existing.status)?"완료 전 상태로 바꾸면 연결된 경험과 점수를 회수해요.":"이 기기에만 기록돼요. 지원서 제출과 접수 확인은 원문 사이트에서 진행하세요.";
+      }
+      if(choose)f.elements.kind.onchange=()=>{status.innerHTML=opt(statusOpts(f.elements.kind.value),"관심");hint()};
+      status.onchange=hint;hint();
+    }
+    function addQuest(id){
+      const item=resolve(id),s=S();if(!item)return;
+      const key="custom_notice_"+id;
+      if(s.customQuests.some(q=>q.id===key))return go("viewQuests");
+      s.customQuests.push({id:key,title:item.title,exp:250,category:L.labels[item.kind],theme:"mint",url:C.safeLink(item.url),desc:[item.organization||item.source,item.deadline?date(item.deadline)+" 마감":"세부 일정 원문 확인"].filter(Boolean).join(" · ")});
+      save();render();toast("퀘스트로 추가했어요.");
+    }
+    function orderedJobs(){
+      return jobs().sort((a,b)=>Number(!!expired(a))-Number(!!expired(b))||affinity(b)-affinity(a)||(a.deadline||"9999").localeCompare(b.deadline||"9999"));
+    }
+    const formatJob=j=>[j.title,j.description||j.summary,(j.tags||[]).join(" · "),j.deadline?j.deadline+" 마감":"",j.url].filter(Boolean).join("\n");
+    function targetJob(){
+      const s=S();
+      if(s.jobTarget)return s.jobTarget;
+      return orderedJobs().find(j=>!expired(j)&&!j.practice&&!/석사|박사/.test(j.summary)&&affinity(j)>0)||{
+        id:"major-role",kind:"job",title:(D.majors[s.profile.department]?.track||"관심 분야")+" 직무 탐색",
+        tags:D.majors[s.profile.department]?.keywords||[],summary:"학과 키워드로 보는 연습용 직무",practice:true};
+    }
+    function pickJob(item){
+      if(!item)return;
+      const s=S();
+      if(s.jobPosting.trim()&&s.jobPosting!==formatJob(item)&&s.jobPosting!==formatJob(s.jobTarget||{})&&
+         s.sample==null && !confirm("AI 공략집에 입력한 공고를 선택한 직무로 변경할까요?"))return;
+      s.jobTarget={...item};
+      s.jobPosting=formatJob(item);
+      clearJob();save();sync();render();go("viewCareer");
+    }
+    function directJob(){
+      const last=S().jobTarget;
+      form("공고 직접 입력",`<p class="miniCopy">링커리어에서 원하는 공고를 열고 직무와 자격요건을 붙여 넣으세요. 저장된 공고는 주소만 입력해도 찾아요.</p>
+        ${link(D.careers.portal,"링커리어 신입 공고")}
+        ${field("공고 주소 (선택)","url",last?.own?last.url:"","https://linkareer.com/activity/…",false,1300)}
+        ${field("기업 · 직무명","title",last?.own?last.title:"","예시 · 건설사 토목 설계")}
+        ${field("핵심 역량 (쉼표로 구분)","tags",last?.own?last.tags?.join(", "):"","예시 · 구조, CAD, 시공")}
+        ${memo("공고 내용","description",last?.own?last.description:"","주요 업무, 자격요건, 우대사항",8500)}`,v=>{
+          if(v.url&&!C.safeLink(v.url))return warn("올바른 공고 주소를 입력하세요.");
+          const known=v.url&&jobs().find(j=>j.url.split("?")[0]===v.url.split(/[?#]/)[0].replace(/\/$/,""));
+          if(!known && !v.title)return warn("내장된 채용 공고에 없는 주소예요. 직무명과 관련 키워드도 입력하세요.");
+          const j={...(known||{}),id:known?.id||"manual-job-"+Date.now(),own:!known,kind:"job",title:v.title||known.title,source:known?.source||"직접 입력",
+            url:known?.url||v.url,description:v.description,tags:v.tags?v.tags.split(/[,，]/).map(x=>x.trim()).filter(Boolean).slice(0,12):known?.tags||[]};
+          if(!L.keywords(j).direct.length)return warn("핵심 직무 키워드를 1개 이상 적어 주세요.");
+          sheet.close();pickJob(j);
+        },"이 공고로 계산");
+    }
+    function jobContext(){
+      const s=S(),j=s.jobTarget;
+      if(!j||formatJob(j)!==s.jobPosting)return "별도 목표 직무 점수 없음";
+      const r=L.readiness(j,s);
+      return JSON.stringify({role:j.title,score:r.total,parts:r.parts,match:r.exact,related:r.near,notFound:r.missing});
+    }
+    function career(){
+      const s=S(),job=targetJob(),r=L.readiness(job,s);
+      const exps=s.experiences;
+      const hitText=[...r.exact,...r.near];
+      const proof=hitText.map(t=>`<li><b>${e(t.word)}</b> · ${e(t.ids.join(", "))} <span>${r.exact.includes(t)?"공고 일치":"연관어"}</span></li>`).join("");
+      const next=r.missing.length?"‘"+r.missing[0]+"’ 관련 활동 중 직접 맡은 일과 결과가 있다면 경험로그에 추가해 보세요.":!exps.length?"수료한 프로그램이나 프로젝트를 경험로그에 남겨 보세요.":r.quantified<2?"성과에 실제 기간·건수·개선율을 더해 보세요.":"직무와 연결된 경험을 AI 공략집에서 자기소개서 초안으로 바꿔 보세요.";
+      $("viewCareer").innerHTML=`<div class="lifeHeading"><h2>취업 준비도</h2>${btn("directJob","공고 직접 입력","miniBtn")}</div>
+        <div class="jobHero">
+          <small>${job.own?"직접 입력":job.practice||expired(job)?"실습용 공고":s.jobTarget?"선택한 공고":"전공 기반 추천 공고"}</small>
+          <div class="jobRole"><h3>${e(job.title)}</h3>
+          <div class="scoreRing" style="--score:${r.total*3.6}deg"><div><strong id="readinessScore">${r.total}</strong><small>/ 100점</small></div></div></div>
+          <p>${e(job.description?job.description.slice(0,105):job.summary)}${job.deadline?" · "+e(timing(job)):""}</p>
+          ${/석사|박사/.test(job.summary)?'<p>대학원 학력 요건이 있어요. 지원 자격을 먼저 확인하세요.</p>':""}
+          <div class="flexLine">${btn("chooseJob","공고 바꾸기  ↓","heroBtn")}${link(job.url,"공고 원문","heroBtn")}</div>
+        </div>
+        <section class="lifeCard">
+          <div class="flexLine"><h3>내 기록으로 계산한 점수</h3>${open("viewExp","경험 "+exps.length+"건 ›")}</div>
+          <p class="miniCopy">쿠준히 자체 기준이에요. 실제 채용 합격률이나 링커리어 공식 점수와는 달라요.</p>
+          ${r.parts.map(([title,n,max])=>`<div class="scoreLine"><span>${title}</span><div class="lifeTrack"><i style="width:${ratio(n,max)}%"></i></div><span><b>${n}</b> / ${max}</span></div>`).join("")}
+          <div class="softNote">${e(next)}</div>
+          <details class="fine"><summary>점수 근거와 계산식</summary>
+            ${proof?`<ul class="proof">${proof}</ul>`:"<p>공고와 연결되는 경험을 아직 찾지 못했어요.</p>"}
+            ${r.missing.length?`<p>경험에서 찾지 못한 키워드 · ${e(r.missing.join(", "))}</p>`:""}
+            <p>직무 연결 · 공고·태그에서 추린 일치어당 10점, 직무 연관어당 4점(최대 12), 연결된 경험당 4점(최대 8), 총 40점 한도.</p>
+            <p>활동 성과 · 자격증을 뺀 성과 기록 ${r.completed}건(건당 5, 최대 15), 숫자와 단위가 있는 기록 ${r.quantified}건(건당 3, 최대 6), 인턴·연구·종합설계 여부 4점.</p>
+            <p>학업 · 평점 4.5에 12점, 전공 48학점에 8점을 비례 배정해 반올림해요. 자격·어학 · 자격증 ${r.certs}건(건당 5, 최대 10), 어학 성적 입력 시 5점.</p>
+            <p>나이, 단순 지원 횟수, 예상 성적은 제외해요. 키워드가 일치해도 실력이나 자격이 검증된 것은 아니에요. 공고의 필수조건은 원문에서 확인하세요.</p>
+          </details>
+          <div class="itemActions">${btn("profileStats","내 스펙 수정","secondary")}${btn("playJob","AI 공략집 열기","primary")}</div>
+          ${job.id!=="major-role"?`<div class="flexLine spaceTop">${btn("record",s.tracked?.[job.id]?"지원 결과 수정":"지원 기록 저장","plain",job.id)}${expired(job)?link(job.url,"마감 공고"):link(job.applyUrl||job.url,job.applyUrl?"지원하러 가기":"원문에서 지원")}</div>`:""}
+        </section>
+        <div class="lifeStack dense" id="careerJobs">
+          <div class="flexLine"><h3>링커리어 신입 공고</h3>${location.protocol==="file:"?"":btn("reloadJobs","목록 새로고침")}${link(D.careers.portal,"전체 보기")}</div>
+          <input class="lifeSearch" type="search" id="jobFilter" aria-label="신입 채용 공고 검색" placeholder="기업명, 직무 또는 링커리어 주소" value="${e(jobFilter)}">
+          <p class="miniCopy">${date(D.careers.updatedAt)} 수집 · 전공 우선 · 마감 공고는 실습용이에요. 다른 공고는 직접 입력할 수 있어요.</p>
+        </div>
+        <div id="careerItems" class="lifeStack"></div>`;
+      $("jobFilter").oninput=ev=>{jobFilter=ev.target.value;maxJobs=5;drawJobs()};
+      drawJobs();
+    }
+    async function reloadJobs(button){
+      button.disabled=true;button.textContent="확인 중…";
+      try{
+        const res=await fetch("data/careers.json",{cache:"no-store",signal:AbortSignal.timeout(12000)});
+        if(!res.ok)throw Error();
+        const data=await res.json();
+        if(!Array.isArray(data.jobs)||!data.jobs.length||!Array.isArray(data.certificates)||
+          ![...data.jobs,...data.certificates].every(j=>typeof j.id==="string"&&typeof j.title==="string"&&C.safeLink(j.url)&&Array.isArray(j.tags)))throw Error();
+        D.careers=data;
+        if(active==="viewCareer")career();
+        toast("서버의 채용 목록을 불러왔어요.");
+      }catch{toast("새 목록을 받지 못해 저장된 목록을 유지해요.")}
+      finally{button.disabled=false;button.textContent="목록 새로고침"}
+    }
+    function drawJobs(){
+      const items=orderedJobs().filter(j=>L.norm(linkText(j)+" "+j.url).includes(L.norm(jobFilter).split("?")[0]));
+      $("careerItems").innerHTML=items.length?items.slice(0,maxJobs).map(j=>itemCard(j,true)).join("")+(items.length>maxJobs?btn("nextJobs","더 보기 · "+(items.length-maxJobs)+"건","secondary"):""):`<div class="lifeCard blank">일치하는 공고가 없어요. ${btn("directJob","직접 입력")}</div>`;
+    }
+    function profileStats(goals){
+      go("viewStatus");$("targetPanel").open=goals;
+      requestAnimationFrame(()=>{(goals?$("targetPanel"):$("inName").closest(".board-card")).scrollIntoView({block:"start"})});
+    }
+    function annualMajor(){
+      const p=S().profile,year=C.yearly(p);
+      if(!year)return profileStats(true);
+      const list=Object.keys(year.majors);
+      const f=form("요람의 학과 선택",`<p class="miniCopy">${e(C.entry(p))}년 요람에 표기된 전공을 직접 선택하세요. 프로필 소속과 학과 공지는 바뀌지 않아요.</p>
+        ${select("졸업 기준 전공","major",{"":"현재 소속과 동일",...Object.fromEntries(list.map(k=>[k,k]))},C.catalogName(p)===p.department?"":C.catalogName(p))}
+        <p id="yearNote" class="softNote"></p>`,v=>{
+          p.bulletinChoice={...p.bulletinChoice,[C.entry(p)+":"+p.department]:v.major};
+          clearJob();finish("시뮬레이션 기준을 저장했어요.");
+        });
+      const note=()=>{const row=year.majors[f.elements.major.value||p.department];$("yearNote").textContent=row?`${row.mode||year.mode||"단일전공"} · 총 ${row.total} · 전공 ${row.major} · 교양 ${row.liberal}${row.isAbeek?" · 공학인증":""}`:"졸업요건은 직접 입력할 수 있어요."};
+      f.elements.major.onchange=note;note();
+    }
+    $("openTools").onclick=()=>menu.showModal();
+    document.addEventListener("click",evt=>{
+      const b=evt.target.closest("button[data-act], button[data-open], button[data-close]");
+      if(!b)return;
+      const {act,id,open:dest}=b.dataset;
+      if(b.hasAttribute("data-close")){b.closest("dialog")?.close();return}
+      if(dest){go(dest);return}
+      const s=S();
+      switch(act){
+        case "back":go(home);break;
+        case "menu":menu.showModal();break;
+        case "profile":menu.close();campus.openProfile();break;
+        case "profileStats":profileStats(false);break;
+        case "goals":profileStats(true);break;
+        case "annualMajor":annualMajor();break;
+        case "base":baseline();break;
+        case "plan":goal();break;
+        case "course":course(id);break;
+        case "dropCourse":updatePlan({courses:loadPlan(s).courses.filter((_,i)=>i!==Number(id))},"과목을 제외했어요.");break;
+        case "manual":editRecord("",active==="viewWein"?"wein":"contest");break;
+        case "category":Object.assign(filter(),{kind:id,limit:8});catalog();break;
+        case "mine":Object.assign(filter(),fresh(),{saved:id==="1"});catalog();break;
+        case "resetFilter":Object.assign(filter(),fresh());catalog();break;
+        case "record":editRecord(id);break;
+        case "dropRecord":
+          if(confirm("이 지원 기록과 연결된 경험을 지울까요?")){
+            if(s.jobTarget?.id===id&&s.jobTarget.own){
+              if(s.jobPosting===formatJob(s.jobTarget))s.jobPosting="";
+              delete s.jobTarget;
+            }
+            delete s.tracked[id];s.experiences=s.experiences.filter(t=>t.sourceRecord!==id);
+            clearJob();finish("기록을 삭제했어요.");
+          }
+          break;
+        case "more":filter().limit+=8;drawList();break;
+        case "quest":addQuest(id);break;
+        case "reloadJobs":reloadJobs(b);break;
+        case "nextJobs":maxJobs+=5;drawJobs();break;
+        case "chooseJob":$("careerJobs").scrollIntoView({block:"start"});break;
+        case "pickJob":pickJob(jobs().find(j=>j.id===id)||resolve(id));break;
+        case "directJob":directJob();break;
+        case "playJob":{
+          const job=targetJob();
+          if(s.jobPosting.trim()&&s.jobPosting!==formatJob(job)&&!confirm("AI 공략집의 기존 공고를 이 직무로 바꿀까요?"))return;
+          if(s.jobPosting!==formatJob(job)){s.jobTarget=job;s.jobPosting=formatJob(job);clearJob();save();sync();render()}
+          go("viewPlaybook");break;
+        }
+      }
+    });
+    return {show,draw,editRecord,jobContext};
+  }
+  window.KUHub={connect};
+})();

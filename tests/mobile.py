@@ -35,7 +35,11 @@ with sync_playwright() as playwright:
     page.route("https://generativelanguage.googleapis.com/**",intercept)
     page.goto(TARGET,wait_until="domcontentloaded")
     def tab(name):
-        page.click('[data-tab="view'+name+'"]')
+        if name in ["Spec","Wein","Grad","Career"]:
+            page.click('[data-tab="view'+name+'"]')
+        else:
+            page.click("#openTools")
+            page.click('#appMenu [data-open="view'+name+'"]')
     def state():
         return page.evaluate("JSON.parse(localStorage.getItem('ku_spec_rpg_state_v2'))")
     def click(selector):
@@ -52,6 +56,7 @@ with sync_playwright() as playwright:
     page.select_option("#ageType","year")
     page.fill("#ageInput","23")
     click("#saveProfile")
+    tab("Status")
     page.wait_for_selector('#kuViewport [data-renderer="three"]')
     assert "132" in page.inner_text("#kpiTotalCred")
     assert "전공선택 72" in page.inner_text("#deptBreakdownHint")
@@ -78,6 +83,7 @@ with sync_playwright() as playwright:
     click("#btnTogglePromptPreview")
     preview=page.inner_text("#promptPreviewCode")
     assert all(k in preview for k in [title,"컴퓨터공학부","연나이 23세","kuStage","notices"])
+    click("#openTools")
     page.select_option("#sampleChoice","0")
     click("#btnLoadSample")
     assert state()["profile"]["department"]=="경영학과" and "롯데" in state()["jobPosting"]
@@ -90,6 +96,7 @@ with sync_playwright() as playwright:
     assert not page.is_visible("#jobRefLinks") and not page.is_visible("#playbookResultWrap")
     click("#btnLoadDemoPlaybook")
     assert "롯데e커머스" not in page.inner_text("#playbookResultWrap")
+    click("#openTools")
     page.select_option("#sampleChoice","1")
     click("#btnLoadSample")
     assert len(state()["experiences"])==5 and "카카오" in state()["jobPosting"]
@@ -123,7 +130,7 @@ with sync_playwright() as playwright:
     assert state()["profile"]["age"]==23 and len(state()["customQuests"])==1
     for width in (320,390):
         page.set_viewport_size({"width":width,"height":820})
-        for name in ("Quests","Status","Feed","Exp","Playbook"):
+        for name in ("Quests","Status","Feed","Exp","Playbook","Grad","Wein","Spec","Career"):
             tab(name)
             overflow=page.evaluate("document.documentElement.scrollWidth-window.innerWidth")
             assert overflow<=1,(width,name,overflow)
