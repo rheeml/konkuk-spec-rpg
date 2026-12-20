@@ -25,9 +25,11 @@
     const memo=(label,key,v,ph="",max=1200)=>`<label class="field">${label}<textarea name="${key}" maxlength="${max}" rows="3" placeholder="${e(ph)}">${e(v)}</textarea></label>`;
     const warn=msg=>{const node=$("formNotice");if(node){node.textContent=msg;node.scrollIntoView({block:"nearest"})}};
     const finish=(msg,previous)=>{if(!save()){warn("저장 공간을 확인해 주세요.");return}sheet.close();sync();render(previous);toast(msg)};
-    let active="viewGrad",home=active,identity=null, filters={}, jobFilter="", maxJobs=5;
-    const fresh=()=>({q:"",kind:"all",saved:false,status:"all",include:false,matchStudent:false,limit:8});
+    let active="viewGrad",home=active,identity=null, filters={}, jobFilter="", jobStatus="all", jobSort="recommend", maxJobs=5;
+    const fresh=()=>({q:"",kind:"all",saved:false,status:"all",include:false,matchStudent:false,sort:"recommend",limit:8});
     const filter=()=>filters[active]??=fresh();
+    const searchIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`;
+    const refreshIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>`;
     function form(title,body,onSave,action="저장하기"){
       sheet.innerHTML=`<form id="lifeForm"><div class="lifeHeading"><h2 id="sheetLabel">${e(title)}</h2><button type="button" data-close aria-label="닫기" class="x-btn">×</button></div>
         ${body}<div role="alert" id="formNotice"></div><button type="submit" class="primary">${e(action)}</button></form>`;
@@ -55,7 +57,7 @@
     }
     function draw(m){
       const s=S(),p=s.profile;
-      if(identity!==s){filters={};jobFilter="";maxJobs=5;identity=s}
+      if(identity!==s){filters={};jobFilter="";jobStatus="all";jobSort="recommend";maxJobs=5;identity=s}
       if(active==="viewGrad")graduation(p,m);
       if(active==="viewWein"||active==="viewSpec")catalog();
       if(active==="viewCareer")career();
@@ -193,6 +195,18 @@
     const allSources=()=>[...outside(),...certs(),...school(),...jobs()];
     const resolve=id=>S().tracked?.[id]||allSources().find(i=>i.id===id)||(S().jobTarget?.id===id?S().jobTarget:null);
     const expired=r=>r.deadline&&r.deadline<L.today() || !r.deadline&&r.endsOn&&r.endsOn<L.today();
+    function ddayInfo(row){
+      if(row.kind==="certificate")return {text:row.source==="Q-Net"?"국가자격":"공인·민간",tone:"cert"};
+      if(row.format==="catalog")return {text:"연간 안내",tone:"neutral"};
+      if(expired(row))return {text:"마감"+(row.deadline||row.endsOn?" "+short(row.deadline||row.endsOn):""),tone:"closed"};
+      if(row.opensOn>L.today())return {text:short(row.opensOn)+" 예정",tone:"soon"};
+      if(!row.deadline)return {text:row.rolling?"채용 시 마감":"상시·원문확인",tone:row.rolling?"open":"neutral"};
+      const delta=Math.round((Date.parse(row.deadline)-Date.parse(L.today()))/86400000);
+      if(delta<=0)return {text:"오늘 마감",tone:"urgent"};
+      if(delta<=3)return {text:"D-"+delta,tone:"urgent"};
+      if(delta<=7)return {text:"D-"+delta,tone:"soon"};
+      return {text:"D-"+delta,tone:"open"};
+    }
     function timing(row){
       if(row.format==="catalog")return "연간 안내";
       if(row.kind==="certificate")return "시험 일정 ↗";
@@ -209,42 +223,69 @@
     }
     function resultBadge(obj){
       const exp=S().experiences.find(r=>r.sourceRecord===obj.id);
-      return exp?`<span class="token">${e(exp.id)}</span>`:"";
+      return exp?`<span class="token cat-exp">${e(exp.id)}</span>`:"";
     }
     function itemCard(o,careerItem=false){
       const rec=S().tracked?.[o.id], isClosed=expired(o), kind=o.kind, info=kind==="wein";
       const tag=info?(o.category||"비교과"):L.labels[kind], isCert=kind==="certificate";
-      const detail=info?[o.season,o.grades?.length&&o.grades.length<4?o.grades.join("·")+"학년":"",o.mileage?"KUM "+o.mileage:"",o.certification].filter(Boolean).join(" · "):"";
+      const badge=ddayInfo(o);
+      const org=o.organizer||o.organization||o.source||"직접 등록";
+      const orgRedundant=org && o.title?.startsWith("["+org+"]");
+      const metaParts=[
+        !orgRedundant?org:"",
+        info?o.season:"",
+        info&&o.grades?.length&&o.grades.length<4?o.grades.join("·")+"학년":"",
+        info&&o.mileage?"KUM "+o.mileage:"",
+        info?o.certification:"",
+        o.department?"대상 "+o.department:"",
+        o.startsOn?date(o.startsOn)+(o.endsOn&&o.endsOn!==o.startsOn?"~"+short(o.endsOn):""):"",
+        o.deadline&&!isClosed?(o.opensOn?short(o.opensOn)+"~"+short(o.deadline):short(o.deadline)+" 마감"):""
+      ].filter(Boolean);
       const age=kind==="contest"||kind==="intern"||kind==="activity"?C.ageCheck(S().profile,o):null;
       const tags=(o.tags||[]).filter(t=>t!==tag).slice(0,3);
       const srcLink=link(o.url,isCert?"종목·시험 정보":info?"학교 공지":"공고 원문");
       const canOpen=!isClosed&&!o.practice&&age!=="no";
       const dest=o.applyUrl||(isCert||!info?o.url:D.wein.portal);
-      const label=info?(o.applyLabel||"위인전에서 찾기"):isCert?"시험·접수 안내":o.applyUrl?"지원하러 가기":"원문에서 지원";
+      const label=info?(o.applyLabel||"위인전 이동"):isCert?"시험·접수 안내":o.applyUrl?"지원 페이지":"원문 보기";
       const fmtText=info&&o.format==="catalog"?"핸드북 보기":info?"학교 공지":"공고 원문";
-      return `<article class="lifeCard listing" data-entry="${e(o.id)}">
-        <div class="flexLine"><span class="token">${e(tag)}</span>
-          ${rec?`<b class="savedState">${e(rec.status)}</b>${resultBadge(o)}`:""}
-          <small class="deadline ${isClosed?"past":""}">${isCert?(o.source==="Q-Net"?"국가자격":"자격증"):e(timing(o))}</small></div>
-        <h3>${e(o.title)}</h3>
-        <p class="miniCopy">${e(o.organizer||o.organization||o.source||"직접 등록")}${detail?" · "+e(detail):""}</p>
-        ${o.startsOn?`<p class="miniCopy">활동 기간 · ${date(o.startsOn)}${o.endsOn&&o.endsOn!==o.startsOn?" ~ "+date(o.endsOn):""}</p>`:""}
-        ${o.department?`<p class="miniCopy">대상 · ${e(o.department)}</p>`:""}
-        ${o.summary?`<p class="itemBody">${e(o.summary)}</p>`:""}
-        ${o.deadline?`<p class="miniCopy">${o.opensOn?date(o.opensOn)+" ~ ":"마감 "}${date(o.deadline)} · 시간은 원문 확인</p>`:""}
-        ${age==="no"||age==="check"||age==="yes"?`<small class="ageLine">${age==="no"?"연령 범위 밖":age==="check"?"나이 기준일 확인 필요":"표시된 연령 범위 내"} · 다른 자격은 원문 확인</small>`:""}
+      const isPicked=careerItem&&S().jobTarget?.id===o.id;
+      const footer=careerItem
+        ?`<div class="nc-footer">
+            <div class="itemActions career-actions">
+              ${btn("pickJob",isPicked?"✓ 선택한 목표":"내 기록으로 분석",isPicked?"primary wide is-picked":"primary wide",o.id)}
+              ${btn("record",rec?"결과 수정":"지원 기록","secondary",o.id)}
+            </div>
+            <div class="flexLine footLinks">
+              ${canOpen&&dest?link(dest,label):srcLink}
+              ${canOpen&&o.url&&dest!==o.url?link(o.url,"링커리어 공고"):""}
+            </div>
+          </div>`
+        :`<div class="nc-footer">
+            <div class="itemActions">
+              ${btn("record",rec?"결과 수정":"관심·지원 기록","secondary",o.id)}
+              ${canOpen&&dest?link(dest,label,"primary"):link(o.url,isCert?"종목·시험 정보":info?"학교 공지":"공고 원문","secondary")}
+            </div>
+            <div class="flexLine footLinks">
+              ${canOpen&&o.url&&dest!==o.url?link(o.url,fmtText):""}
+              ${o.url&&!isClosed?btn("quest",S().customQuests.some(q=>q.id==="custom_notice_"+o.id)?"퀘스트 보기":"＋ 퀘스트","plain",o.id):""}
+              ${kind==="job"?btn("pickJob","준비도 분석","plain",o.id):""}
+            </div>
+          </div>`;
+      return `<article class="lifeCard listing notice-card ${isClosed?"is-closed":""}" data-entry="${e(o.id)}">
+        <div class="nc-head">
+          <div class="nc-badges">
+            <span class="token cat-${e(kind)}">${e(tag)}</span>
+            ${rec?`<b class="savedState">${e(rec.status)}</b>${resultBadge(o)}`:""}
+          </div>
+          <span class="dday-pill tone-${badge.tone}">${e(badge.text)}</span>
+        </div>
+        <h3 class="nc-title">${e(o.title)}</h3>
+        ${metaParts.length?`<div class="nc-meta">${metaParts.map(p=>`<span>${e(p)}</span>`).join('<span class="meta-dot">·</span>')}</div>`:""}
+        ${o.summary?`<p class="itemBody nc-summary">${e(o.summary)}</p>`:""}
+        ${age==="no"||age==="check"||age==="yes"?`<span class="nc-age-chip">${age==="no"?"연령 범위 밖":age==="check"?"나이 기준일 확인 필요":"연령 조건 부합"} · 세부 자격 원문 확인</span>`:""}
         ${tags.length?`<div class="wordTags">${tags.map(t=>`<span>#${e(t)}</span>`).join("")}</div>`:""}
-        ${rec&&(rec.result||rec.appliedOn)?`<p class="softNote">${rec.appliedOn?"지원일 "+date(rec.appliedOn)+"　":""}${e(rec.result)}</p>`:""}
-        ${careerItem?`<div class="flexLine">${btn("pickJob",S().jobTarget?.id===o.id?"선택한 목표":"내 기록으로 분석","primary wide",o.id)}</div>`:""}
-        <div class="itemActions">
-          ${btn("record",rec?"결과 수정":"관심·지원 기록","secondary",o.id)}
-          ${canOpen&&dest?link(dest,label,"primary"):srcLink}
-        </div>
-        <div class="flexLine footLinks">
-          ${canOpen&&o.url&&dest!==o.url?link(o.url,fmtText):""}
-          ${!careerItem&&o.url&&!isClosed?btn("quest",S().customQuests.some(q=>q.id==="custom_notice_"+o.id)?"퀘스트 보기":"＋ 퀘스트","plain",o.id):""}
-          ${kind==="job"&&!careerItem?btn("pickJob","준비도 보기","plain",o.id):""}
-        </div>
+        ${rec&&(rec.result||rec.appliedOn)?`<p class="softNote">${rec.appliedOn?"지원일 "+date(rec.appliedOn)+" · ":""}${e(rec.result)}</p>`:""}
+        ${footer}
       </article>`;
     }
     function catalog(){
@@ -264,20 +305,29 @@
         <div class="lifeHeading"><h2>${wein?"교내 비교과":"스펙 관리"}</h2>${btn("manual","＋ 직접 등록","miniBtn")}</div>
         <div class="hubBanner ${wein?"campusBlue":"specMint"}">
           <div><small>${wein?"건국대학교 · WE人傳":"내 지원 현황"}</small>
-          <h3>${wein?"위인전 프로그램":`저장 ${my.length}건　·　성과 ${done}건`}</h3>
+          <h3>${wein?"위인전 프로그램":`저장 ${my.length}건 · 성과 ${done}건`}</h3>
           ${wein?link(D.wein.portal,"위인전 바로가기","heroBtn"):open("viewExp",`경험로그 ${S().experiences.length}건 보기 ›`,"heroBtn")}</div>
           <img alt="" src="${art}"></div>
         <div class="segments">
           ${["찾아보기",(wein?"내 비교과 ":"지원·결과 ")+my.length].map((t,i)=>`<button type="button" data-act="mine" data-id="${i}" aria-pressed="${f.saved===!!i}">${t}</button>`).join("")}
         </div>
-        <div class="lifeStack dense">
-          <input id="listingSearch" type="search" class="lifeSearch" aria-label="프로그램 또는 공고 검색" value="${e(f.q)}" placeholder="${wein?"프로그램·운영 부서 검색":"공고·기업·자격증 검색"}">
+        <div class="list-toolbar">
+          <div class="search-box">${searchIcon}<input id="listingSearch" type="search" class="lifeSearch" aria-label="프로그램 또는 공고 검색" value="${e(f.q)}" placeholder="${wein?"프로그램명·운영 부서 검색":"공고·기업·자격증 검색"}"></div>
           <div class="chipStrip">${actions}</div>
-          ${showStudent?`<label class="tick"><input type="checkbox" id="matchStudent" ${f.matchStudent?"checked":""}> ${e(student.department)}${year?" · "+year+"학년":""} 대상 보기</label>`:""}
-          ${!wein&&!f.saved&&directory?`<div>${link(directory[0],"링커리어 "+directory[1]+" 전체 보기")}</div>`:""}
-          <div class="flexLine"><strong id="listedCount"></strong>
-          ${f.saved?`<select id="trackStatus" aria-label="결과별 보기">${opt({all:"모든 상태",...statuses},f.status)}</select>`:`<label class="tick"><input type="checkbox" id="closedCheck" ${f.include?"checked":""}> 마감 포함</label>`}</div>
-          <p class="miniCopy">${f.saved?"관심과 지원 내역은 이 브라우저에 저장돼요. 완료 성과만 경험로그에 연결돼요.":wein?`${date(D.wein.updatedAt)} 기준 · 학교 공개 공지와 2026 핸드북. 실제 모집·이수 내역은 위인전 로그인 후 확인하세요.`:`공고 ${date(C.feed().updatedAt)} · 자격 ${date(D.careers.updatedAt)} 기준. 지원은 원문에서 진행하고 결과를 직접 저장하세요.`}</p>
+          <div class="list-meta-bar">
+            <div class="list-meta-left">
+              <strong id="listedCount" class="list-count-text"></strong>
+              ${showStudent?`<label class="filter-pill"><input type="checkbox" id="matchStudent" ${f.matchStudent?"checked":""}> ${e(student.department)}${year?" · "+year+"학년":""}</label>`:""}
+              ${!f.saved?`<label class="filter-pill"><input type="checkbox" id="closedCheck" ${f.include?"checked":""}> 마감 포함</label>`:""}
+            </div>
+            ${f.saved
+              ?`<select id="trackStatus" class="sort-select" aria-label="결과별 보기">${opt({all:"모든 상태",...statuses},f.status)}</select>`
+              :`<select id="listingSort" class="sort-select" aria-label="정렬 기준">${opt({recommend:"추천순",deadline:"마감임박순",title:"가나다순"},f.sort||"recommend")}</select>`}
+          </div>
+          <div class="flexLine">
+            <p class="list-caption">${f.saved?"완료 성과만 경험로그에 자동 반영돼요.":wein?`${date(D.wein.updatedAt)} 스냅샷 · 모집·이수는 위인전에서 확인`:`스냅샷 ${date(C.feed().updatedAt)} · 자격 ${date(D.careers.updatedAt)} 기준`}</p>
+            ${!wein&&!f.saved&&directory?`<a class="icon-pill-btn" target="_blank" rel="noopener noreferrer" href="${e(C.safeLink(directory[0]))}">${e(directory[1])} 전체 ↗</a>`:""}
+          </div>
         </div>
         <div id="listingBody" class="lifeStack"></div>
         ${wein?open("viewFeed","학교·학과 공지 더 보기 ›","secondary"):open("viewQuests","내 퀘스트 열기 ›","secondary")}`;
@@ -285,6 +335,7 @@
       if($("matchStudent"))$("matchStudent").onchange=ev=>{f.matchStudent=ev.target.checked;f.limit=8;drawList()};
       if($("closedCheck"))$("closedCheck").onchange=ev=>{f.include=ev.target.checked;f.limit=8;drawList()};
       if($("trackStatus"))$("trackStatus").onchange=ev=>{f.status=ev.target.value;f.limit=8;drawList()};
+      if($("listingSort"))$("listingSort").onchange=ev=>{f.sort=ev.target.value;f.limit=8;drawList()};
       drawList();
     }
     function drawList(){
@@ -298,12 +349,18 @@
           const p=S().profile, year=parseInt(p.grade,10);
           source=source.filter(i=>(!i.department||i.department===p.department)&&(!year||!i.grades?.length||i.grades.map(Number).includes(year)));
         }
-        source=source.filter(i=>(f.include||!expired(i))&&C.ageCheck(S().profile,i)!=="no")
-          .sort((a,b)=>Number(!!expired(a))-Number(!!expired(b))||Number(a.format==="catalog")-Number(b.format==="catalog")||affinity(b)-affinity(a)||(a.deadline||"9999").localeCompare(b.deadline||"9999"));
+        source=source.filter(i=>(f.include||!expired(i))&&C.ageCheck(S().profile,i)!=="no");
+        if(f.sort==="deadline"){
+          source.sort((a,b)=>Number(!!expired(a))-Number(!!expired(b))||(a.deadline||"9999").localeCompare(b.deadline||"9999")||affinity(b)-affinity(a));
+        }else if(f.sort==="title"){
+          source.sort((a,b)=>Number(!!expired(a))-Number(!!expired(b))||(a.title||"").localeCompare(b.title||"","ko"));
+        }else{
+          source.sort((a,b)=>Number(!!expired(a))-Number(!!expired(b))||Number(a.format==="catalog")-Number(b.format==="catalog")||affinity(b)-affinity(a)||(a.deadline||"9999").localeCompare(b.deadline||"9999"));
+        }
       }
-      $("listedCount").textContent=source.length+"건 · "+(f.saved?"최근 수정순":"전공 우선");
+      $("listedCount").textContent=source.length+"건";
       $("listingBody").innerHTML=source.length?source.slice(0,f.limit).map(i=>itemCard(i)).join("")+(source.length>f.limit?btn("more","더 보기 · "+(source.length-f.limit)+"건","secondary"):""):
-        `<div class="lifeCard blank">${f.saved?"조건에 맞는 기록이 없어요. 관심 있는 활동을 저장해 보세요.":"검색어나 마감 포함 설정을 바꿔 보세요."}${btn("resetFilter","전체 보기","plain")}</div>`;
+        `<div class="lifeCard blank">${f.saved?"조건에 맞는 기록이 없어요. 관심 있는 활동을 저장해 보세요.":"검색어나 마감 포함 설정을 바꿔 보세요."}${btn("resetFilter","필터 초기화","plain")}</div>`;
     }
     function editRecord(id="",initialKind){
       const old=id?resolve(id):null;
@@ -430,16 +487,34 @@
           ${job.id!=="major-role"?`<div class="flexLine spaceTop">${btn("record",s.tracked?.[job.id]?"지원 결과 수정":"지원 기록 저장","plain",job.id)}${expired(job)?link(job.url,"마감 공고"):link(job.applyUrl||job.url,job.applyUrl?"지원하러 가기":"원문에서 지원")}</div>`:""}
         </section>
         <div class="lifeStack dense" id="careerJobs">
-          <div class="flexLine"><h3>링커리어 신입 공고</h3>${location.protocol==="file:"?"":btn("reloadJobs","목록 새로고침")}${link(D.careers.portal,"전체 보기")}</div>
-          <input class="lifeSearch" type="search" id="jobFilter" aria-label="신입 채용 공고 검색" placeholder="기업명, 직무 또는 링커리어 주소" value="${e(jobFilter)}">
-          <p class="miniCopy">${date(D.careers.updatedAt)} 수집 · 전공 우선 · 마감 공고는 실습용이에요. 다른 공고는 직접 입력할 수 있어요.</p>
+          <div class="list-header">
+            <div class="list-header-title">
+              <h3>링커리어 신입 공고</h3>
+              <span class="count-pill" id="careerCount"></span>
+            </div>
+            <div class="list-header-actions">
+              ${location.protocol==="file:"?"":`<button type="button" class="icon-pill-btn" data-act="reloadJobs">${refreshIcon}<span>새로고침</span></button>`}
+              <a class="icon-pill-btn" target="_blank" rel="noopener noreferrer" href="${e(C.safeLink(D.careers.portal))}">전체 보기 ↗</a>
+            </div>
+          </div>
+          <div class="list-toolbar">
+            <div class="search-box">${searchIcon}<input class="lifeSearch" type="search" id="jobFilter" aria-label="신입 채용 공고 검색" placeholder="기업명, 직무 또는 링커리어 주소" value="${e(jobFilter)}"></div>
+            <div class="chipStrip" role="group" aria-label="채용 상태 필터">
+              ${Object.entries({all:"전체",open:"모집중",closed:"마감·실습"}).map(([k,v])=>`<button type="button" data-act="jobStatus" data-id="${k}" aria-pressed="${jobStatus===k}">${v}</button>`).join("")}
+            </div>
+            <div class="list-meta-bar">
+              <p class="list-caption">${date(D.careers.updatedAt)} 스냅샷 · 마감 공고는 분석 실습용</p>
+              <select id="jobSort" class="sort-select" aria-label="채용 공고 정렬">${opt({recommend:"추천순",deadline:"마감임박순"},jobSort)}</select>
+            </div>
+          </div>
         </div>
         <div id="careerItems" class="lifeStack"></div>`;
       $("jobFilter").oninput=ev=>{jobFilter=ev.target.value;maxJobs=5;drawJobs()};
+      $("jobSort").onchange=ev=>{jobSort=ev.target.value;maxJobs=5;drawJobs()};
       drawJobs();
     }
     async function reloadJobs(button){
-      button.disabled=true;button.textContent="확인 중…";
+      button.disabled=true;button.innerHTML=`${refreshIcon}<span>확인 중…</span>`;
       try{
         const res=await fetch("data/careers.json",{cache:"no-store",signal:AbortSignal.timeout(12000)});
         if(!res.ok)throw Error();
@@ -450,11 +525,17 @@
         if(active==="viewCareer")career();
         toast("서버의 채용 목록을 불러왔어요.");
       }catch{toast("새 목록을 받지 못해 저장된 목록을 유지해요.")}
-      finally{button.disabled=false;button.textContent="목록 새로고침"}
+      finally{button.disabled=false;button.innerHTML=`${refreshIcon}<span>새로고침</span>`}
     }
     function drawJobs(){
-      const items=orderedJobs().filter(j=>L.norm(linkText(j)+" "+j.url).includes(L.norm(jobFilter).split("?")[0]));
-      $("careerItems").innerHTML=items.length?items.slice(0,maxJobs).map(j=>itemCard(j,true)).join("")+(items.length>maxJobs?btn("nextJobs","더 보기 · "+(items.length-maxJobs)+"건","secondary"):""):`<div class="lifeCard blank">일치하는 공고가 없어요. ${btn("directJob","직접 입력")}</div>`;
+      let items=orderedJobs().filter(j=>L.norm(linkText(j)+" "+j.url).includes(L.norm(jobFilter).split("?")[0]));
+      if(jobStatus==="open")items=items.filter(j=>!expired(j));
+      else if(jobStatus==="closed")items=items.filter(j=>expired(j));
+      if(jobSort==="deadline"){
+        items=[...items].sort((a,b)=>Number(!!expired(a))-Number(!!expired(b))||(a.deadline||"9999").localeCompare(b.deadline||"9999")||affinity(b)-affinity(a));
+      }
+      if($("careerCount"))$("careerCount").textContent=items.length+"건";
+      $("careerItems").innerHTML=items.length?items.slice(0,maxJobs).map(j=>itemCard(j,true)).join("")+(items.length>maxJobs?btn("nextJobs","더 보기 · "+(items.length-maxJobs)+"건","secondary"):""):`<div class="lifeCard blank">일치하는 공고가 없어요. ${btn("directJob","공고 직접 입력")}</div>`;
     }
     function profileStats(goals){
       go("viewStatus");$("targetPanel").open=goals;
@@ -510,6 +591,7 @@
         case "more":filter().limit+=8;drawList();break;
         case "quest":addQuest(id);break;
         case "reloadJobs":reloadJobs(b);break;
+        case "jobStatus":jobStatus=id;maxJobs=5;career();break;
         case "nextJobs":maxJobs+=5;drawJobs();break;
         case "chooseJob":$("careerJobs").scrollIntoView({block:"start"});break;
         case "pickJob":pickJob(jobs().find(j=>j.id===id)||resolve(id));break;

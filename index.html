@@ -1794,12 +1794,26 @@
           <div class="line"><small id="feedTime"></small><a id="boardOrigin" target="_blank" rel="noopener noreferrer">학과 공지 ↗</a></div>
         </div>
         <div id="feedTools">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="feedSearch" type="search" class="lifeSearch" aria-label="공지 검색" placeholder="공지 제목, 부서, 키워드 검색">
+          </div>
           <div id="feedFilters" role="group" aria-label="알림 종류"></div>
-          <div class="line"><span id="feedCount" aria-live="polite"></span><label><input id="focusMajor" type="checkbox" checked> 전공 우선</label><label><input id="includeExpired" type="checkbox"> 마감 포함</label></div>
+          <div class="list-meta-bar">
+            <span id="feedCount" aria-live="polite"></span>
+            <select id="feedSort" class="sort-select" aria-label="공지 정렬">
+              <option value="recommend">추천순</option>
+              <option value="recent">최신순</option>
+              <option value="deadline">마감임박순</option>
+            </select>
+          </div>
+          <div class="list-meta-left">
+            <label class="filter-pill"><input id="focusMajor" type="checkbox" checked> 전공 우선</label>
+            <label class="filter-pill"><input id="includeExpired" type="checkbox"> 마감 포함</label>
+          </div>
         </div>
         <div id="feedList"></div>
         <button id="moreFeed" type="button" class="btn btn-ghost hidden">더 보기</button>
-        <p class="app-disclaimer">본 서비스는 건국대학교 공개 공지사항과 공식 마스코트(KU)를 활용한 비상업적 교내 공모전 프로토타입이며, 학교 공식 앱이 아닙니다. 상세 내용 확인 및 신청은 원문 페이지에서 진행됩니다.</p>
       </section>
       <footer class="app-disclaimer" aria-label="비공식 프로토타입 고지">
         본 서비스는 건국대학교 공개 공지사항과 공식 마스코트(KU)를 활용한 비상업적 교내 공모전 프로토타입이며, 학교 공식 앱이 아닙니다. 상세 내용 확인 및 신청은 원문 페이지에서 진행됩니다.

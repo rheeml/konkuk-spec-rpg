@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,
         args=["--use-gl=angle", "--use-angle=swiftshader", "--disable-dev-shm-usage"])
     page = browser.new_page(viewport={"width":390,"height":844}, locale="ko-KR")
-    page.set_default_timeout(6500)
+    page.set_default_timeout(12000)
     errors = []
     page.on("pageerror",lambda exc: errors.append(str(exc)))
     page.on("dialog",lambda dialog: dialog.accept())

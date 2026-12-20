@@ -100,7 +100,7 @@
   const kinds={all:"전체",contest:"공모전",recruit:"모집",school:"학교",department:"학과",policy:"청년정책"};
   const safeLink=s=>{try{const u=new URL(s);return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?u.href:""}catch{return ""}};
   const dateKR=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
-  let feed=window.KU_DATA.feed,category="all",count=8,preview=0,loading=false,loadNote="";
+  let feed=window.KU_DATA.feed,category="all",feedQuery="",feedSort="recommend",count=8,preview=0,loading=false,loadNote="";
   const forProfile=p=>JSON.stringify([majorOf(p),p.age,p.ageType]);
   let personal=null;
   function matching(p,expired=false) {
@@ -285,16 +285,48 @@
       if(status)showKu(m);
       drawFeed();
     }
+    function ddayFeed(i){
+      const today=dateKR();
+      if(i.closed)return {text:"마감",tone:"closed"};
+      if(i.deadline){
+        const d=i.deadline.slice(0,10);
+        const delta=Math.round((Date.parse(d)-Date.parse(today))/86400000);
+        if(delta<=0)return {text:"오늘 마감",tone:"urgent"};
+        if(delta<=3)return {text:"D-"+delta,tone:"urgent"};
+        if(delta<=7)return {text:"D-"+delta,tone:"soon"};
+        return {text:"D-"+delta,tone:"open"};
+      }
+      if(i.rolling)return {text:"채용 시 마감",tone:"open"};
+      return {text:"원문 확인",tone:"neutral"};
+    }
     function drawFeed(){
       const s=getState(),p=s.profile,name=majorOf(p), board=boards[name];
-      const all=matching(p,$("includeExpired").checked), list=all.filter(i=>category==="all"||i.type===category);
+      const all=matching(p,$("includeExpired").checked);
+      const q=feedQuery.trim().toLowerCase().replace(/\s+/g,"");
+      const seenKeys=new Set();
+      let list=all.filter(i=>{
+        if(category!=="all"&&i.type!==category)return false;
+        if(q){
+          const hay=[i.title,i.source,...(i.tags||[]),...(i.hits||[])].join(" ").toLowerCase().replace(/\s+/g,"");
+          if(!hay.includes(q))return false;
+        }
+        const dedupKey=i.type+"::"+i.title.trim().toLowerCase().replace(/\s+/g,"");
+        if(seenKeys.has(dedupKey))return false;
+        seenKeys.add(dedupKey);
+        return true;
+      });
+      if(feedSort==="recent"){
+        list=[...list].sort((a,b)=>Number(a.closed)-Number(b.closed)||(b.publishedAt||"").localeCompare(a.publishedAt||"")||b.score-a.score);
+      }else if(feedSort==="deadline"){
+        list=[...list].sort((a,b)=>Number(a.closed)-Number(b.closed)||(a.deadline||"9999").localeCompare(b.deadline||"9999")||b.score-a.score);
+      }
       $("feedProfile").textContent=(name||"프로필 설정")+" · "+ageText(p)+"  ›";
-      $("feedTime").textContent=loadNote||((feed.updatedAt||"").slice(0,10)+" 수집"+(feed.errors?.length?" · 일부 지연":""));
+      $("feedTime").textContent=loadNote||((feed.updatedAt||"").slice(0,10)+" 스냅샷"+(feed.errors?.length?" · 일부 지연":""));
       const origin=$("boardOrigin");
       origin.hidden=!safeLink(board?.url);
       if(!origin.hidden){origin.href=safeLink(board.url);origin.textContent=({department:"학과",college:"단과대",program:"전공",university:"학교"}[board.scope]||"학과")+" 게시판 ↗"}
       $("feedFilters").innerHTML=Object.entries(kinds).map(([id,label])=>`<button type="button" data-filter="${id}" aria-pressed="${category===id}">${label}</button>`).join("");
-      $("feedCount").textContent=`${kinds[category]} ${list.length}건 · 추천순`;
+      $("feedCount").textContent=`${kinds[category]} ${list.length}건`;
       $("moreFeed").classList.toggle("hidden",list.length<=count);
       const seen=new Set(s.seenFeed||[]),pending=all.filter(i=>!seen.has(i.id)&&!i.closed).length;
       $("newsBadge").textContent=pending>9?"9+":pending;
@@ -306,24 +338,35 @@
         const ageRange=bounds?`${i.ageType==="year"?"연나이":i.ageType==="full"?"만":"연령"} ${bounds} · `:"";
         const tags=[...new Set([...i.hits,...i.tags])].slice(0,3);
         const lines=(Array.isArray(i.summary)?i.summary:[i.summary]).filter(l=>l&&l.trim()!==i.title.trim());
-        const guideLine=lines.find(l=>!/^등록일\s/.test(l))||"상세 자격·일정 및 신청 방법은 원문 페이지에서 확인하세요.";
-        const ageLine=(ageRange||i.age==="check"||i.age==="yes")?`<p>${esc(ageRange)}${esc(i.ageAsOf?i.ageAsOf+" 기준 · ":"")}${i.age==="check"?"나이 기준 확인 필요":i.age==="yes"?"연령 조건 부합":""}</p>`:"";
+        const guideLine=lines.find(l=>!/^등록일\s/.test(l))||"";
+        const genericGuide=/^(본인에게 적용되는 학년과 학적 조건을 확인하세요\.|소속 전공과 이수 학년에 해당하는 공지인지 확인하세요\.|상세 자격·일정 및 신청 방법은 원문 페이지에서 확인하세요\.)$/.test(guideLine);
+        const ageLine=(ageRange||i.age==="check"||i.age==="yes")?`<span class="nc-age-chip">${esc(ageRange)}${esc(i.ageAsOf?i.ageAsOf+" 기준 · ":"")}${i.age==="check"?"나이 기준 확인 필요":i.age==="yes"?"연령 조건 부합":""}</span>`:"";
         const originUrl=safeLink(i.url);
-        return `<article class="board-card feedItem">
-         <div class="line"><span class="ku-tag">${esc(kinds[i.type])}</span><small>${esc(i.source)} ${i.stale?"· 이전 스냅샷":""} · ${esc(i.publishedAt||"등록일 미상")}</small></div>
+        const badge=ddayFeed(i);
+        const deadlineSub=i.deadline&&!i.closed?` · 마감 ${i.deadline.slice(5).replace("-",".")}`:"";
+        return `<article class="board-card feedItem ${i.closed?"is-closed":""}">
+         <div class="line">
+           <div class="nc-badges">
+             <span class="ku-tag feed-cat-${esc(i.type)}">${esc(kinds[i.type])}</span>
+             <small>${esc(i.source)}${i.stale?" · 이전":""} · ${esc((i.publishedAt||"미상").replaceAll("-","."))}${esc(deadlineSub)}</small>
+             ${i.score>=75&&!i.closed?`<span class="match-pill">맞춤 ${i.score}%</span>`:""}
+           </div>
+           <span class="dday-pill tone-${badge.tone}">${esc(badge.text)}</span>
+         </div>
          <a class="feedTitle" href="${esc(originUrl)}" target="_blank" rel="noopener noreferrer">${esc(i.title)} ↗</a>
-         <div class="line"><b>${esc(i.closed?"마감":i.deadline?i.deadline+" 마감":i.rolling?"채용 시 마감":"원문 확인")}</b><span>추천 ${i.score}점</span></div>
+         ${guideLine&&!genericGuide?`<div class="nc-guide">${i.summaryMode==="openai"?"AI 요약 · ":""}${esc(guideLine)}</div>`:""}
          ${ageLine}
          ${tags.length?`<div class="tags">${tags.map(t=>`<span>#${esc(t)}</span>`).join("")}</div>`:""}
-         <details><summary>${i.summaryMode==="openai"?"AI 1줄 준비 가이드":"1줄 준비 가이드"}</summary><p>${esc(guideLine)}</p></details>
-         <div class="line" style="margin-top:6px;">
-           <a class="btn btn-sm btn-ghost" href="${esc(originUrl)}" target="_blank" rel="noopener noreferrer" style="flex:1;">원문 보기 · 신청 ↗</a>
-           <button class="btn btn-sm btn-ku" data-add="${esc(i.id)}" ${added||i.closed?"disabled":""} style="flex:1;">${added?"✓ 추가됨":i.closed?"마감":"+ 퀘스트 추가"}</button>
+         <div class="feed-actions">
+           <a class="btn btn-sm btn-ghost" href="${esc(originUrl)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
+           <button class="btn btn-sm btn-ku" data-add="${esc(i.id)}" ${added||i.closed?"disabled":""}>${added?"✓ 퀘스트 추가됨":i.closed?"마감":"+ 퀘스트 추가"}</button>
          </div>
         </article>`;
-      }).join("")||`<div class="board-card emptyFeed">현재 조건에 맞는 ${esc(kinds[category])} 알림이 없어요.<br>전공 우선을 끄거나 위의 공식 게시판을 확인하세요.</div>`;
+      }).join("")||`<div class="board-card emptyFeed">현재 조건에 맞는 ${esc(kinds[category])} 알림이 없어요.<br>검색어나 전공 우선 필터를 조정해 보세요.</div>`;
     }
     $("feedFilters").onclick=e=>{if(e.target.dataset.filter){category=e.target.dataset.filter;count=8;drawFeed()}};
+    if($("feedSearch"))$("feedSearch").oninput=e=>{feedQuery=e.target.value;count=8;drawFeed()};
+    if($("feedSort"))$("feedSort").onchange=e=>{feedSort=e.target.value;count=8;drawFeed()};
     $("focusMajor").onchange=$("includeExpired").onchange=()=>{count=8;drawFeed()};
     $("moreFeed").onclick=()=>{count+=8;drawFeed()};
     $("feedList").onclick=e=>{
