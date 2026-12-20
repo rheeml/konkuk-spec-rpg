@@ -1333,12 +1333,22 @@
 
     <!-- Main Mobile Content Area -->
     <main class="app-main">
-      <!-- Top Quick Bar: Sample Preset + Reset -->
-      <div class="quick-bar">
-        <button id="btnLoadSample" class="btn btn-ku btn-sm" type="button" style="flex:1;">
-          ⚡ 건국대 공학부 샘플 불러오기
-        </button>
-        <button id="btnReset" class="btn btn-ghost btn-sm" type="button">초기화</button>
+      <!-- Top Quick Bar: Sample Presets + Reset -->
+      <div class="quick-bar" style="flex-direction:column;align-items:stretch;gap:7px;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <button id="btnLoadSample" class="btn btn-ku btn-sm" type="button" style="flex:1;">
+            ⚡ 건국대 공학부 샘플 불러오기
+          </button>
+          <button id="btnReset" class="btn btn-ghost btn-sm" type="button">초기화</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button id="btnLoadBizSample" class="btn btn-ghost btn-xs" type="button" style="width:100%;">
+            📊 경영·마케팅 샘플
+          </button>
+          <button id="btnLoadCseSample" class="btn btn-ghost btn-xs" type="button" style="width:100%;">
+            💻 컴공·백엔드 샘플
+          </button>
+        </div>
       </div>
 
       <!-- =====================================================
@@ -1556,6 +1566,7 @@
             <div class="form-field full">
               <label class="form-label" for="inDept">소속 학과 (건국대 요람 자동 적용)</label>
               <select id="inDept" class="select"></select>
+              <div id="deptBreakdownHint" class="form-hint hidden" style="margin-top:2px;line-height:1.4;"></div>
             </div>
             <div class="form-field">
               <label class="form-label" for="inTotalCred">총 이수학점 <span id="hintTotal" class="form-hint font-mono-num">/ 132</span></label>
@@ -1686,6 +1697,9 @@
 
           <div class="preset-chips">
             <button class="preset-chip" type="button" data-job="kwater">💧 K-water 수자원</button>
+            <button class="preset-chip" type="button" data-job="ku26_lotte_marketing">🛍️ 롯데e커머스 · 마케팅</button>
+            <button class="preset-chip" type="button" data-job="ku26_kakaobank_backend">🏦 카카오뱅크 · 백엔드</button>
+            <button class="preset-chip" type="button" data-job="ku26_kepco_office">⚡ 한전 · 사무</button>
             <button class="preset-chip" type="button" data-job="samsung">🏗️ 삼성E&amp;A 인턴</button>
             <button class="preset-chip" type="button" data-job="it">💻 IT 데이터·백엔드</button>
           </div>
@@ -1693,6 +1707,7 @@
           <div class="form-field" style="margin-bottom:10px;">
             <label class="form-label" for="jobPostingInput">목표 기업 / 직무 또는 현장실습 공고</label>
             <textarea id="jobPostingInput" class="textarea" rows="4" placeholder="지원하려는 기업명, 직무, 우대사항을 붙여넣어 주세요."></textarea>
+            <div id="jobRefLinks" class="ref-links hidden" style="margin-top:6px;"></div>
           </div>
 
           <!-- Mode A & Mode B Action Buttons -->
@@ -1799,6 +1814,45 @@
           engCourses: 2,
           sampleDesignCourses: "사회환경공학입문설계(2), GIS및설계(2), 수자원시스템공학(2), 기후변화물순환설계(2), 사회환경공학종합설계(2)"
         },
+        ku23_cse: {
+          label: "공과대학 컴퓨터공학부 (23학번 단일전공)",
+          college: "공과대학",
+          isAbeek: false,
+          total: 132,
+          major: 72,
+          liberal: 47,
+          msc: 0,
+          design: 0,
+          engCourses: 2,
+          sampleDesignCourses: "",
+          breakdownText: "23학번 요람 기준 · 교양 47(기교15+심교12+지필2+지교18) · 전선 72 · 전공영어 2과목"
+        },
+        ku23_biz: {
+          label: "경영대학 경영학과 (23학번 단일전공)",
+          college: "경영대학",
+          isAbeek: false,
+          total: 124,
+          major: 57,
+          liberal: 43,
+          msc: 0,
+          design: 0,
+          engCourses: 2,
+          sampleDesignCourses: "",
+          breakdownText: "23학번 요람 기준 · 교양 43(기교15+심교12+지필2+지교14) · 전필 22 + 전선 35 · 전공영어 2과목"
+        },
+        ku23_ee_abeek: {
+          label: "공과대학 전기전자공학부 (23학번·ABEEK 심화)",
+          college: "공과대학",
+          isAbeek: true,
+          total: 132,
+          major: 60,
+          liberal: 59,
+          msc: 24,
+          design: 9,
+          engCourses: 2,
+          sampleDesignCourses: "전기전자기초실험1(1), 전기전자기초실험2(1), 전기전자기초설계및소프트웨어실습(2), 전기전자심화설계및소프트웨어실습(3), 전기전자종합설계및소프트웨어실습(3)",
+          breakdownText: "23학번 요람 기준 · 교양 59(기교15+심교12+지필2+지교30) · 전필 12 + 전선 48 · ABEEK 전공 45+/설계 9+"
+        },
         cse_abeek: {
           label: "공과대학 컴퓨터공학부 (ABEEK 심화)",
           college: "공과대학",
@@ -1899,6 +1953,18 @@
 - 주요 업무: 상수도 유수율 제고 및 누수 탐지 데이터 분석, 기후변화 대응 수자원·홍수 시뮬레이션, GIS 기반 시설물 관리
 - 지원 자격: 토목·사회환경·수자원·데이터 관련 전공자
 - 우대 사항: 토목기사/수질환경기사/ADsP 자격증, Python·QGIS·SWMM 활용 프로젝트, 공공데이터 공모전 수상 및 팀 협업 문제해결 경험`,
+        ku26_kepco_office: `[공기업 · 마감 공고로 연습] 한국전력공사 | 2026년 2차 체험형 청년인턴 · 일반 사무 | 2026.10.29~11.05 접수
+일반 사무 235명 모집. 일반 전형은 학력·연령 제한이 없고 근무 시작일부터 근무가 가능해야 한다. 우대 항목에는 취업지원대상자, 장애인, 고급자격증 보유자 등이 있다. 전형별 조건은 원문 확인.
+공개 문항 요지 | 지원 이유와 인턴 기간의 성장 목표, 한전의 사업이나 현안에 경험을 활용할 방법을 각각 300~600자로 설명한다.
+연습 포인트 | 경험로그에서 누락을 줄이거나 협업 기준을 바꾼 사례를 찾는다. 본인이 확인한 자료·판단·결과를 구분하고, 사업 근거가 없으면 확인할 질문으로 남긴다.`,
+        ku26_lotte_marketing: `[대기업 · 마감 공고로 연습] 롯데쇼핑 롯데e커머스 | 2026년 10월 신입사원 채용연계형 인턴십 · 영업/마케팅 | 2026.10.19~11.02 접수
+상품과 브랜드를 발굴하고 입점을 지원한다. SNS·광고 콘텐츠로 유입을 늘리고 기획전과 프로모션을 운영한다. 2027년 1~2월 인턴 근무, 2월까지 학사 취득, 3월 입사 가능 및 유효한 영어 성적 등 조건이 있다.
+공개 문항 요지 | 가치관을 보여 주는 성장 과정과 직무 목표를 설명하고, 관련 경험으로 관심과 준비를 뒷받침한다.
+연습 포인트 | 전환 지표의 분모와 기간을 밝히고 직접 바꾼 요소, 관찰 결과, 다음 실험을 연결한다. 행사 신청률을 구매율로 바꾸거나 원인을 단정하지 않는다.`,
+        ku26_kakaobank_backend: `[IT · 마감 공고로 연습] 카카오뱅크 | 사내 서비스 백엔드 엔지니어 · 채용연계형 인턴 | 2026.12.02~12.16 접수
+사내 서비스 개발·운영, 사용자 불편 분석, 성능 개선과 자동화 업무. 백엔드 프로젝트, API·DB 설계와 구현, AI 생성 코드의 검증 경험 등이 필요하다. 컨테이너 배포와 운영 경험을 우대한다. 졸업·수료 요건과 3개월 전일 근무 조건은 원문 확인.
+공개 문항 요지 | 공들인 목표와 배움, 진도가 막혔을 때 원인을 찾고 필요한 정보나 도움을 활용한 과정을 설명한다.
+연습 포인트 | 로그에서 발견한 문제, 본인의 변경, 같은 조건의 재측정과 회귀 테스트를 연결한다. 부하 테스트 결과와 실제 사용자 성과를 구분한다.`,
         samsung: `[삼성E&A] 2026 하반기 글로벌 플랜트 설계·엔지니어링 현장실습 인턴
 - 주요 업무: 친환경·수처리 플랜트 공정/구조 설계 보조, 디지털 트윈 및 데이터 기반 공정 최적화 지원
 - 지원 자격: 공과대학 재학생(3~4학년), 공학인증(ABEEK) 이수자 우대, 글로벌 커뮤니케이션 역량(OPIc IH 이상 우대)
@@ -1907,6 +1973,24 @@
 - 주요 업무: 실시간 데이터 파이프라인 구축, 시계열 예측 모델 서빙 및 API 성능 최적화
 - 지원 자격: Python/SQL 활용 가능자, Git 기반 팀 프로젝트 경험
 - 우대 사항: 데이터 경진대회·공모전 입상, 정량적 지표 개선 경험, 주도적 문제 정의 및 문서화 역량`
+      };
+
+      const JOB_META = {
+        ku26_kepco_office: {
+          sourceUrl: "https://job.alio.go.kr/recruitview.do?idx=306259",
+          listingUrl: "https://linkareer.com/activity/358945",
+          coverLetterUrl: "https://linkareer.com/cover-letter/36908?keyword=%EC%97%AD%EB%9F%89&page=1&sort=RELEVANCE&tab=all"
+        },
+        ku26_lotte_marketing: {
+          sourceUrl: "https://recruit.lotte.co.kr/apply/announcement/detail/21994893",
+          listingUrl: "https://linkareer.com/activity/358066",
+          coverLetterUrl: "https://linkareer.com/cover-letter/37228?keyword=%3C%EC%9E%90%EA%B8%B0%EC%86%8C%EA%B0%9C%EC%84%9C+&page=1&sort=RELEVANCE&tab=all"
+        },
+        ku26_kakaobank_backend: {
+          sourceUrl: "https://recruit.kakaobank.com/jobs/274032?recruitClassNames=Engineering",
+          listingUrl: "https://linkareer.com/activity/368421",
+          coverLetterUrl: "https://linkareer.com/cover-letter/37170"
+        }
       };
 
       const STORAGE_KEY_STATE = "ku_spec_rpg_state_v2";
@@ -2012,6 +2096,139 @@
           customQuests: [],
           aiQuests: [],
           jobPosting: JOB_PRESETS.kwater,
+          selectedJobKey: "kwater",
+          lastPlaybook: null,
+          lastPlaybookSource: ""
+        };
+      }
+
+      function createBizMarketingSampleState() {
+        return {
+          profile: {
+            name: "이여름 (가상)",
+            deptKey: "ku23_biz",
+            grade: "3학년 2학기",
+            totalCred: 96,
+            majorCred: 39,
+            liberalCred: 43,
+            mscCred: 0,
+            designCred: 0,
+            gpa: 3.85,
+            engCourses: 1,
+            toeic: 880,
+            speaking: "IH",
+            capstoneDone: false,
+            internshipDone: false
+          },
+          experiences: [
+            {
+              id: "EXP-01",
+              category: "프로젝트",
+              title: "교내 플리마켓 사전 신청 페이지 개선",
+              role: "유입 분석·문구 기획 · 2026.09~10",
+              result: "신청 링크를 첫 화면으로 옮기고 안내 문구를 줄였다. 변경 전 2주는 방문 600명 중 36명(6%), 변경 후 2주는 650명 중 52명(8%)이 신청했다. 유입 경로가 달라 인과관계는 미확인이다."
+            },
+            {
+              id: "EXP-02",
+              category: "공모전",
+              title: "상권 데이터 활용 기획 공모전",
+              role: "4인 팀 데이터 담당 · 2026.05~06",
+              result: "카드 매출 공개자료 1,240행의 중복 38행을 제거했다. 남은 1,202행을 시간대별로 집계해 점심·저녁 쿠폰안 2개를 제안했다."
+            },
+            {
+              id: "EXP-03",
+              category: "대외활동",
+              title: "학생회 행사 안내 및 문의 분류",
+              role: "운영팀 · 2026.03~05",
+              result: "참여자 문의 84건을 6개 유형으로 나눴다. 운영진 4명과 함께 접수 누락을 확인할 공용 체크리스트 1개를 만들었다."
+            },
+            {
+              id: "EXP-04",
+              category: "프로젝트",
+              title: "이커머스 구매 흐름 분석 실습",
+              role: "SQL 분석·시각화 · 2025.09~12",
+              result: "실습용 로그 12,480건으로 상품 조회부터 결제까지 4단계 전환표를 작성했다. 모바일 장바구니 이탈 원인에 대한 가설 2개를 제시했다."
+            },
+            {
+              id: "EXP-05",
+              category: "대외활동",
+              title: "동아리 뉴스레터 운영",
+              role: "편집·성과 집계 · 2025.03~06",
+              result: "총 8회 발송하고 링크별 클릭을 기록했다. 다음 기획 회의에서 클릭 상위 콘텐츠 3건의 공통점을 공유했다."
+            }
+          ],
+          nextExpNum: 6,
+          completedQuests: {},
+          customQuests: [],
+          aiQuests: [],
+          jobPosting: JOB_PRESETS.ku26_lotte_marketing,
+          selectedJobKey: "ku26_lotte_marketing",
+          lastPlaybook: null,
+          lastPlaybookSource: ""
+        };
+      }
+
+      function createCseBackendSampleState() {
+        return {
+          profile: {
+            name: "한이준 (가상)",
+            deptKey: "ku23_cse",
+            grade: "3학년 2학기",
+            totalCred: 101,
+            majorCred: 48,
+            liberalCred: 44,
+            mscCred: 0,
+            designCred: 0,
+            gpa: 3.72,
+            engCourses: 2,
+            toeic: 815,
+            speaking: "IM3",
+            capstoneDone: false,
+            internshipDone: false
+          },
+          experiences: [
+            {
+              id: "EXP-01",
+              category: "프로젝트",
+              title: "동아리 공간 예약 API 응답 지연 개선",
+              role: "Java·Spring 백엔드 · 2026.09~11",
+              result: "조회 로그로 반복 쿼리를 찾아 일괄 조회로 바꿨다. 같은 테스트 데이터와 동시 사용자 30명으로 전후 각 1,000회 요청했을 때 p95 응답시간이 420ms에서 180ms로 줄었다."
+            },
+            {
+              id: "EXP-02",
+              category: "프로젝트",
+              title: "동시 예약 충돌 재현과 회귀 테스트",
+              role: "트랜잭션·DB 담당 · 2026.08~09",
+              result: "같은 시간대에 20건이 동시에 들어오도록 구성했다. 중복 예약을 재현한 뒤 고유 제약을 추가했고, 같은 실험을 30회 반복해 회차마다 1건만 저장됨을 확인했다."
+            },
+            {
+              id: "EXP-03",
+              category: "대외활동",
+              title: "학과 스터디 출결 서비스 운영",
+              role: "컨테이너 배포·문의 대응 · 2026.03~06",
+              result: "스터디원 46명이 사용한 서비스의 오류 로그와 문의 17건을 대조했다. 재현한 오류 4종을 수정하고 운영 가이드 1편을 작성했다."
+            },
+            {
+              id: "EXP-04",
+              category: "공모전",
+              title: "교내 해커톤 분실물 알림 서비스",
+              role: "4인 팀 API 설계 · 2025.11",
+              result: "팀원과 검색·등록 등 API 6개의 요청·응답 예시를 합의했다. 연동 시 발견한 필드명 불일치 3건을 고치고 시연을 마쳤다."
+            },
+            {
+              id: "EXP-05",
+              category: "프로젝트",
+              title: "AI가 제안한 날짜 필터 검증",
+              role: "테스트 설계·코드 리뷰 · 2025.05~06",
+              result: "생성형 AI가 제안한 필터에 경계값 테스트 12개를 적용해 자정 전후 오류 2건을 찾았다. 비교 기준을 통일하고 12개 모두 통과시켰다."
+            }
+          ],
+          nextExpNum: 6,
+          completedQuests: {},
+          customQuests: [],
+          aiQuests: [],
+          jobPosting: JOB_PRESETS.ku26_kakaobank_backend,
+          selectedJobKey: "ku26_kakaobank_backend",
           lastPlaybook: null,
           lastPlaybookSource: ""
         };
@@ -2301,6 +2518,8 @@
         btnClearKey: document.getElementById("btnClearKey"),
 
         btnLoadSample: document.getElementById("btnLoadSample"),
+        btnLoadBizSample: document.getElementById("btnLoadBizSample"),
+        btnLoadCseSample: document.getElementById("btnLoadCseSample"),
         btnReset: document.getElementById("btnReset"),
 
         // Mini status banner on Quest Home
@@ -2346,6 +2565,7 @@
         inGrade: document.getElementById("inGrade"),
         inDept: document.getElementById("inDept"),
         deptRuleHint: document.getElementById("deptRuleHint"),
+        deptBreakdownHint: document.getElementById("deptBreakdownHint"),
         inTotalCred: document.getElementById("inTotalCred"),
         inMajorCred: document.getElementById("inMajorCred"),
         inLiberalCred: document.getElementById("inLiberalCred"),
@@ -2376,6 +2596,7 @@
 
         // AI Playbook
         jobPostingInput: document.getElementById("jobPostingInput"),
+        jobRefLinks: document.getElementById("jobRefLinks"),
         linkareerDynamicBtn: document.getElementById("linkareerDynamicBtn"),
         btnRunGemini: document.getElementById("btnRunGemini"),
         btnRunGeminiBadge: document.getElementById("btnRunGeminiBadge"),
@@ -2523,6 +2744,12 @@
         el.hintDesign.textContent = `/ ${r.design}`;
         el.wrapMsc.classList.toggle("hidden", !r.isAbeek);
         el.wrapDesign.classList.toggle("hidden", !r.isAbeek);
+        if (r.breakdownText) {
+          el.deptBreakdownHint.textContent = r.breakdownText;
+          el.deptBreakdownHint.classList.remove("hidden");
+        } else {
+          el.deptBreakdownHint.classList.add("hidden");
+        }
 
         // Status Window (상태창)
         el.gradPctBadge.textContent = `${m.gradPct.toFixed(1)}%`;
@@ -2598,6 +2825,19 @@
         el.linkareerDynamicBtn.href = keyword
           ? `https://linkareer.com/cover-letter/search?keyword=${encodeURIComponent(keyword)}`
           : "https://linkareer.com/cover-letter/search";
+
+        const meta = JOB_META[state.selectedJobKey];
+        if (meta && state.jobPosting === JOB_PRESETS[state.selectedJobKey]) {
+          el.jobRefLinks.innerHTML = `
+            <a class="ref-link" href="${meta.sourceUrl}" target="_blank" rel="noopener noreferrer">📋 공고 원문 ↗</a>
+            <a class="ref-link" href="${meta.listingUrl}" target="_blank" rel="noopener noreferrer">📌 링커리어 공고 ↗</a>
+            <a class="ref-link" href="${meta.coverLetterUrl}" target="_blank" rel="noopener noreferrer">📄 유사 합격자소서 참고 ↗</a>
+          `;
+          el.jobRefLinks.classList.remove("hidden");
+        } else {
+          el.jobRefLinks.classList.add("hidden");
+          el.jobRefLinks.innerHTML = "";
+        }
 
         if (state.lastPlaybook) {
           renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource);
@@ -2827,7 +3067,155 @@ ${jobText}
         const existingIds = state.experiences.map(e => e.id);
         const pick = indices => indices.map(i => existingIds[i]).filter(Boolean);
         const m = computeMetrics(state);
-        const isKwater = /k-water|수자원|물관리|상수/i.test(state.jobPosting || "") || state.profile.deptKey === "civil_abeek";
+        const jobText = state.jobPosting || "";
+
+        // Tailored demo preview for Biz Marketing sample (이여름 · 롯데e커머스)
+        if (state.profile.deptKey === "ku23_biz" || /롯데e커머스|마케팅/i.test(jobText)) {
+          return {
+            fitAnalysis: {
+              fitScore: clamp(Math.round(m.statAvg * 0.65 + m.gradPct * 0.35 + 7), 60, 94),
+              fitGrade: m.statAvg >= 70 ? "A+" : "A",
+              targetRole: "롯데e커머스 영업/마케팅 · 프로모션 데이터 분석",
+              summary: `현재 보유한 ${m.highestStat.label}(${m.highestStat.score}점)과 전환 지표·데이터 전처리 경험이 e커머스 영업/마케팅 직무와 잘 맞습니다. 최저 스탯인 ${m.lowestStat.label}(${m.lowestStat.score}점)과 전공 잔여 학점 로드맵을 보강하면 실무 설득력이 더 높아집니다.`,
+              strengths: [
+                `전환율 비교(${pick([0]).join(", ") || "보유 활동"}) 시 분모·기간과 인과 한계를 명확히 구분하는 데이터 문해력`,
+                `SQL 로그 분석·상권 데이터 정제(${pick([1, 3]).join(", ") || "보유 활동"}) 및 어학(TOEIC ${state.profile.toeic} / ${state.profile.speaking}) 충족`
+              ],
+              gaps: [
+                `최저 스탯 [${m.lowestStat.label}(${m.lowestStat.score}점)] 보강 및 전공 잔여 ${m.missing.major}학점·영어강의 이수 계획 명시`,
+                `단순 행사 신청률을 넘어 실제 매출·재구매 전환으로 이어지는 후속 실험 설계 보강 권장`
+              ],
+              linkareerKeywords: ["전환율개선", "데이터기반마케팅", "프로모션기획", "고객이탈분석"]
+            },
+            storylines: [
+              {
+                itemType: "직무역량 (전환 개선)",
+                headline: "신청 동선 재설계로 신청률 6% → 8% 변화 관찰, 다음 A/B 실험까지 연결하다",
+                citedIds: pick([0, 3]).length ? pick([0, 3]) : pick([0]),
+                star: {
+                  S: "교내 플리마켓 사전 신청 페이지 유입 대비 신청률이 6%(600명 중 36명)에 머무름",
+                  T: "방문자가 첫 화면에서 즉시 신청하도록 UX·문구를 개선하고 지표를 재측정",
+                  A: "신청 링크를 최상단으로 이동·안내 문구 축소 후 2주간 650명 대상 결과 비교, 유입 경로 차이를 명시",
+                  R: "신청률 8%(52명) 관찰 및 SQL 구매흐름 전환표 분석과 결합 → 입사 후 기획전 퍼널 개선 기여"
+                },
+                winningTip: "행사 신청률을 구매율로 과장하지 않고, 분모·기간과 '유입 경로 통제 후 재실험 계획'을 함께 적으세요."
+              },
+              {
+                itemType: "데이터 기반 기획",
+                headline: "중복 38행을 먼저 걷어내다: 상권 데이터 1,202행으로 도출한 시간대별 쿠폰안",
+                citedIds: pick([1, 4]).length ? pick([1, 4]) : pick([0]),
+                star: {
+                  S: "상권 데이터 공모전에서 공개 카드 매출 1,240행에 중복 데이터가 혼재된 문제 발견",
+                  T: "정확한 시간대별 수요 패턴을 집계해 실행 가능한 프로모션 쿠폰안 제시",
+                  A: "중복 38행 제거 후 1,202행을 시간대별로 집계하고, 뉴스레터 8회 클릭 분석 경험으로 타깃 문구 구체화",
+                  R: "점심·저녁 맞춤형 쿠폰안 2종 제안 → 데이터 정합성을 중시하는 MD·마케팅 역량 입증"
+                },
+                winningTip: "분석 모델보다 '데이터 정제(전처리) → 실행 가능한 프로모션 안 도출' 흐름을 강조하세요."
+              },
+              {
+                itemType: "협업 · 운영 개선",
+                headline: "문의 84건을 6개 유형으로 구조화해 운영팀 4명의 접수 누락을 막은 체크리스트",
+                citedIds: pick([2, 4]).length ? pick([2, 4]) : pick([0]),
+                star: {
+                  S: "학생회 행사 준비 중 참여자 문의가 개별 전달되어 접수 누락 위험 발생",
+                  T: "운영진 4명이 동일한 기준으로 응대·점검할 수 있는 공용 체계 마련",
+                  A: "문의 84건을 6개 유형으로 분류하고 공용 체크리스트 1종을 설계·배포",
+                  R: "운영진 간 확인 기준 통일 → 입점 브랜드·유관부서 커뮤니케이션 표준화 역량으로 연결"
+                },
+                winningTip: "협업 항목에서는 '내가 만든 공용 문서/체크리스트'를 Action의 핵심 증거로 제시하세요."
+              }
+            ],
+            gapStrategies: [
+              {
+                targetStat: "전공·졸업요건 관리",
+                actionTitle: `경영학과 잔여 전공 ${m.missing.major}학점 및 전공 영어강의 이수 계획 확정`,
+                detail: "23학번 경영학과 단일전공 기준(전필 22 + 전선 35, 총 124학점)을 점검해 인턴·졸업 일정을 맞추세요.",
+                bonusExp: 280
+              },
+              {
+                targetStat: "실무 지표 확장",
+                actionTitle: "롯데e커머스 유사 합격자소서 분석 및 GA4/SQL 포트폴리오 정리",
+                detail: "링커리어 참고 합격작에서 마케팅 직무 키워드를 추출해 3개 스토리라인의 입사 후 포부를 구체화하세요.",
+                bonusExp: 300
+              }
+            ]
+          };
+        }
+
+        // Tailored demo preview for CSE Backend sample (한이준 · 카카오뱅크)
+        if (state.profile.deptKey === "ku23_cse" || /카카오뱅크|백엔드/i.test(jobText)) {
+          return {
+            fitAnalysis: {
+              fitScore: clamp(Math.round(m.statAvg * 0.65 + m.gradPct * 0.35 + 8), 60, 94),
+              fitGrade: m.statAvg >= 70 ? "A+" : "A",
+              targetRole: "카카오뱅크 사내 서비스 백엔드 엔지니어",
+              summary: `로그 기반 성능 개선, 동시성 제어, AI 생성 코드 검증까지 카카오뱅크 공고의 핵심 요구역량이 경험로그(${pick([0, 1, 4]).join(", ") || "보유 활동"})에 정확히 매칭됩니다. 최저 스탯인 ${m.lowestStat.label}(${m.lowestStat.score}점)과 잔여 전공 학점을 보강하면 최상위 경쟁력을 갖춥니다.`,
+              strengths: [
+                `동일 조건 부하 테스트(p95 420ms→180ms) 및 동시 예약 30회 회귀 테스트(${pick([0, 1]).join(", ")})로 검증 습관 입증`,
+                `컨테이너 운영 경험과 AI 제안 코드 경계값 테스트 12건 검증(${pick([2, 4]).join(", ")})이 공고 우대사항과 직결됨`
+              ],
+              gaps: [
+                `최저 스탯 [${m.lowestStat.label}(${m.lowestStat.score}점)] 및 23학번 컴공 잔여 전공 ${m.missing.major}학점 관리 필요`,
+                `부하 테스트 수치와 실제 운영 트래픽 환경의 차이를 명확히 구분해 기술하는 서술 전략 유지 권장`
+              ],
+              linkareerKeywords: ["성능최적화", "동시성제어", "트러블슈팅", "AI코드검증"]
+            },
+            storylines: [
+              {
+                itemType: "성능 개선 · 문제해결",
+                headline: "반복 쿼리 로그 추적부터 동일 조건 재측정까지: 예약 API p95 지연 420ms → 180ms 단축",
+                citedIds: pick([0, 1]).length ? pick([0, 1]) : pick([0]),
+                star: {
+                  S: "동아리 공간 예약 API에서 동시 요청 시 응답 지연과 중복 예약 충돌 발생",
+                  T: "조회 병목과 동시성 결함을 재현 가능한 테스트로 증명하고 구조적으로 해결",
+                  A: "조회 로그로 반복 쿼리를 일괄 조회로 개선하고, DB 고유 제약 추가 후 동시 20건 충돌을 30회 회귀 검증",
+                  R: "동일 데이터·동시 30명 1,000회 기준 p95 420ms→180ms 단축 및 회차당 1건 정합성 확보"
+                },
+                winningTip: "부하 테스트 결과와 실제 운영 환경의 차이를 분명히 구분해 적으면 시니어 개발자 면접관 신뢰도가 높아집니다."
+              },
+              {
+                itemType: "AI 코드 검증 · 엔지니어링",
+                headline: "생성형 AI 코드를 그대로 쓰지 않는다: 경계값 테스트 12건으로 자정 오류 2건 차단",
+                citedIds: pick([4, 3]).length ? pick([4, 3]) : pick([0]),
+                star: {
+                  S: "프로젝트 개발 중 생성형 AI가 제안한 날짜 필터 로직의 엣지 케이스 누락 가능성 포착",
+                  T: "실제 서비스 장애로 이어지기 전에 날짜 경계 조건과 API 명세 불일치를 사전 검증",
+                  A: "자정 전후 경계값 테스트 12개를 설계해 오류 2건을 수정하고, 해커톤 API 6개 명세 합의로 필드 불일치 3건 해소",
+                  R: "테스트 12건 100% 통과 → 금융·사내 서비스의 무결성과 AI 코드 리뷰 역량 증명"
+                },
+                winningTip: "카카오뱅크 공고 핵심 요건인 'AI 생성 코드 검증 경험'을 정면으로 공략하는 킬러 문항으로 배치하세요."
+              },
+              {
+                itemType: "서비스 운영 · 사용자 불편 분석",
+                headline: "스터디원 46명 문의 17건과 오류 로그를 대조해 재현 오류 4종과 운영 가이드를 완성하다",
+                citedIds: pick([2, 3]).length ? pick([2, 3]) : pick([0]),
+                star: {
+                  S: "학과 스터디 출결 서비스 컨테이너 운영 중 사용자 문의 17건이 반복 접수됨",
+                  T: "단순 응대를 넘어 로그 기반 근본 원인을 재현하고 재발 방지 문서화 달성",
+                  A: "오류 로그와 사용자 문의를 1:1 대조해 재현 가능한 오류 4종을 수정하고 운영 가이드 1편 작성",
+                  R: "서비스 안정화 및 운영 인수인계 체계 마련 → 사내 서비스 운영·자동화 직무 적합성 어필"
+                },
+                winningTip: "컨테이너 배포·로그 분석·문서화까지 'End-to-End 운영 책임감'을 강조하세요."
+              }
+            ],
+            gapStrategies: [
+              {
+                targetStat: "어학·자격 보완",
+                actionTitle: "정보처리기사 / SQLD 취득 및 OPIc IH 등급 보강",
+                detail: "대기업·금융 IT 공채 서류 기준을 안정적으로 넘기기 위해 자격 1건과 스피킹 등급을 보완하세요.",
+                bonusExp: 300
+              },
+              {
+                targetStat: "전공·졸업요건 관리",
+                actionTitle: `컴공 23학번 잔여 전공 ${m.missing.major}학점 및 캡스톤 로드맵 점검`,
+                detail: "23학번 컴퓨터공학부 단일전공 기준(총 132 / 전공 72 / 교양 47)에 맞춰 4학년 수강 계획을 확정하세요.",
+                bonusExp: 280
+              }
+            ]
+          };
+        }
+
+        const isKwater = /k-water|수자원|물관리|상수/i.test(jobText) || state.profile.deptKey === "civil_abeek";
 
         return {
           fitAnalysis: {
@@ -3135,7 +3523,7 @@ ${jobText}
         showToast("API 키 삭제됨 · 모드 B 전환");
       });
 
-      // Sample Preset & Reset
+      // Sample Presets & Reset
       el.btnLoadSample.addEventListener("click", () => {
         state = createEngineeringSampleState();
         saveState();
@@ -3143,6 +3531,24 @@ ${jobText}
         clearPlaybookError();
         renderAll();
         showToast("⚡ 건국대 사회환경공학부(ABEEK) + K-water 샘플 로드 완료!");
+      });
+
+      el.btnLoadBizSample.addEventListener("click", () => {
+        state = createBizMarketingSampleState();
+        saveState();
+        syncInputsFromState();
+        clearPlaybookError();
+        renderAll();
+        showToast("📊 경영학과(23학번) + 롯데e커머스 마케팅 샘플 로드 완료!");
+      });
+
+      el.btnLoadCseSample.addEventListener("click", () => {
+        state = createCseBackendSampleState();
+        saveState();
+        syncInputsFromState();
+        clearPlaybookError();
+        renderAll();
+        showToast("💻 컴퓨터공학부(23학번) + 카카오뱅크 백엔드 샘플 로드 완료!");
       });
 
       el.btnReset.addEventListener("click", () => {
@@ -3274,12 +3680,16 @@ ${jobText}
       // Playbook Controls
       el.jobPostingInput.addEventListener("input", () => {
         state.jobPosting = el.jobPostingInput.value;
+        state.selectedJobKey = "";
         saveState();
+        el.jobRefLinks.classList.add("hidden");
       });
 
       document.querySelectorAll(".preset-chip[data-job]").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.jobPosting = JOB_PRESETS[btn.dataset.job] || "";
+          const key = btn.dataset.job;
+          state.selectedJobKey = key;
+          state.jobPosting = JOB_PRESETS[key] || "";
           el.jobPostingInput.value = state.jobPosting;
           saveState();
           renderAll();
