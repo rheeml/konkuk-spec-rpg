@@ -2474,7 +2474,10 @@
           renderAll();
           campus.refresh();
         },
-        toast: showToast
+        toast: showToast,
+        onReadyAfterAuth: () => {
+          if (!state.profile.department || !state.profile.age) campus.openProfile();
+        }
       }) : null;
 
       function switchTab(tabId) {
@@ -3690,7 +3693,7 @@ ${jobText}
       syncInputsFromState();
       life.show(activeTabId);
       renderAll();
-      if (!state.profile.department || !state.profile.age) campus.openProfile();
+      if (!authCtrl && (!state.profile.department || !state.profile.age)) campus.openProfile();
       campus.refresh();
     })();
   </script>

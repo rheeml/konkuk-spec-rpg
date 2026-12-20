@@ -12,6 +12,7 @@
 
   const SB_CFG_KEY = "ku_supabase_cfg_v1";
   const GUEST_SESSION_KEY = "ku_guest_session_state_v1";
+  const GUEST_ACK_KEY = "ku_guest_ack_v1";
   const USERNAME_REGEX = /^[a-z0-9]{3,20}$/;
 
   function toInternalEmail(username) {
@@ -33,7 +34,7 @@
   }
 
   function createController(opts) {
-    const { getState, applyState, toast } = opts;
+    const { getState, applyState, toast, onReadyAfterAuth } = opts;
 
     let sb = null;
     let currentUser = null;
@@ -41,9 +42,16 @@
     let saveTimer = null;
     let syncStatus = "idle"; // idle | saving | saved | error
     let pendingGuestState = null;
-    let tab = "signup"; // signup | login
+    let tab = "login"; // login | signup
     let checkedUsername = null;
     let isUsernameOk = null;
+    let readyTriggered = false;
+
+    function triggerReadyOnce() {
+      if (readyTriggered) return;
+      readyTriggered = true;
+      if (typeof onReadyAfterAuth === "function") onReadyAfterAuth();
+    }
 
     const banner = document.getElementById("authBanner");
     const dialog = document.getElementById("authDialog");
@@ -125,8 +133,6 @@
 
     function renderModal(errorText = "") {
       if (!dialog) return;
-      const cfg = readSavedConfig();
-      const hasConfig = Boolean(cfg.url && cfg.anonKey);
       const isSignup = tab === "signup";
 
       dialog.innerHTML = `
@@ -184,19 +190,6 @@
           <button type="button" class="auth-guest-btn" data-auth-close>
             로그인 없이 체험 계속하기 →
           </button>
-
-          <details class="auth-sb-details">
-            <summary>⚙️ DB 연결 상태 (${hasConfig ? "Supabase Seoul 리전 연결됨" : "연결 필요"})</summary>
-            <div class="auth-sb-box">
-              <input id="sbUrlInput" class="auth-input" type="url" placeholder="https://xxxx.supabase.co" value="${escapeHtml(cfg.url)}" />
-              <input id="sbKeyInput" class="auth-input" type="password" placeholder="Supabase anon public key" value="${escapeHtml(cfg.anonKey)}" />
-              <div class="auth-row">
-                <button type="button" id="sbSaveCfgBtn" class="auth-banner-btn" style="flex:1;">연결 저장</button>
-                <button type="button" id="sbClearCfgBtn" class="auth-banner-btn ghost">초기화</button>
-              </div>
-              <small style="line-height:1.45;">※ <code>supabase/schema.sql</code> 실행 후 Confirm email을 끄면 이메일 인증 없이 즉시 가입됩니다.</small>
-            </div>
-          </details>
         </div>
       `;
 
@@ -211,8 +204,19 @@
     }
 
     function bindModalEvents() {
+      const enterGuestAndClose = () => {
+        try { sessionStorage.setItem(GUEST_ACK_KEY, "1"); } catch (_) {}
+        if (dialog.open) dialog.close();
+        triggerReadyOnce();
+      };
+
+      dialog.oncancel = (e) => {
+        e.preventDefault();
+        enterGuestAndClose();
+      };
+
       dialog.querySelectorAll("[data-auth-close]").forEach((btn) => {
-        btn.addEventListener("click", () => dialog.close());
+        btn.addEventListener("click", enterGuestAndClose);
       });
 
       dialog.querySelectorAll("[data-auth-tab]").forEach((btn) => {
@@ -379,12 +383,16 @@
                 guestSnapshot.profile.name = nick;
               }
               await handleAuthenticated(data.user, guestSnapshot, true);
+              try { sessionStorage.setItem(GUEST_ACK_KEY, "1"); } catch (_) {}
               dialog.close();
+              triggerReadyOnce();
             } else {
               const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
               if (error) throw new Error("아이디 또는 비밀번호가 일치하지 않습니다.");
               await handleAuthenticated(data.user, guestSnapshot, true);
+              try { sessionStorage.setItem(GUEST_ACK_KEY, "1"); } catch (_) {}
               dialog.close();
+              triggerReadyOnce();
             }
           } catch (err) {
             showModalError(err.message || "인증 처리 중 오류가 발생했습니다.");
@@ -542,16 +550,29 @@
       }
     }
 
-    // 초기 세션 복구
+    // 초기 세션 복구 및 첫 접속 시 로그인 창 자동 표시
     async function boot() {
       renderBanner();
-      if (!initSupabaseClient()) return;
-      try {
-        const { data } = await sb.auth.getSession();
-        if (data?.session?.user) {
-          await handleAuthenticated(data.session.user, null, false);
-        }
-      } catch (_) {}
+      const guestAcked = (() => {
+        try { return sessionStorage.getItem(GUEST_ACK_KEY) === "1"; } catch (_) { return false; }
+      })();
+
+      if (initSupabaseClient()) {
+        try {
+          const { data } = await sb.auth.getSession();
+          if (data?.session?.user) {
+            await handleAuthenticated(data.session.user, null, false);
+            triggerReadyOnce();
+            return;
+          }
+        } catch (_) {}
+      }
+
+      if (!guestAcked) {
+        openModal("login");
+      } else {
+        triggerReadyOnce();
+      }
     }
 
     boot();

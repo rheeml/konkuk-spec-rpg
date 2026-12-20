@@ -34,6 +34,8 @@ with sync_playwright() as playwright:
     page.route("https://api.openai.com/**",intercept)
     page.route("https://generativelanguage.googleapis.com/**",intercept)
     page.goto(TARGET,wait_until="domcontentloaded")
+    if page.is_visible("#authDialog"):
+        page.click(".auth-guest-btn")
     def tab(name):
         if name in ["Status","Spec","Wein","Grad","Career"]:
             page.click('[data-tab="view'+name+'"]')

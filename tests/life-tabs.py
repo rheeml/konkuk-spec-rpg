@@ -16,6 +16,9 @@ with sync_playwright() as pw:
     page.on("dialog",lambda dialog: dialog.accept())
     page.route("**/*",lambda r: r.abort() if r.request.url.startswith("https://") else r.continue_())
     page.goto(TARGET,wait_until="domcontentloaded")
+    assert page.is_visible("#authDialog")
+    assert "DB 연결 상태" not in page.inner_text("#authDialog")
+    page.click(".auth-guest-btn")
 
     def state():
         return page.evaluate("JSON.parse(localStorage.getItem('ku_spec_rpg_state_v2'))")

@@ -97,11 +97,52 @@ APPLY_HOSTS = ("recruiter.co.kr", "greetinghr.com", "ninehire.site", "careers.lg
                "www.jobkorea.co.kr", "toss.im", "careers.merckgroup.com", "www.ajou.ac.kr")
 
 
+POPULAR_NATIONAL_CERTS = [
+    ("cert-korcham-com1", "컴퓨터활용능력 1급", "대한상공회의소", "대한상공회의소", "https://license.korcham.net/",
+     "OA 엑셀 액세스 데이터 공기업 사무", "스프레드시트 함수·매크로와 데이터베이스 쿼리 실기 기출 5회분 반복 풀이"),
+    ("cert-korcham-com2", "컴퓨터활용능력 2급", "대한상공회의소", "대한상공회의소", "https://license.korcham.net/",
+     "OA 엑셀 사무 행정 공기업", "실무 엑셀 함수·피벗테이블·차트 작업형 기출 시간 내 풀이 연습"),
+    ("cert-history-adv", "한국사능력검정시험 (심화)", "국사편찬위원회", "국사편찬위원회", "https://www.historyexam.go.kr/",
+     "한국사 공기업 공무원 인문 교양", "시대별 핵심 사건 연표 정리 후 최근 10회차 기출 오답 키워드 암기"),
+    ("cert-klt-kbs", "KBS 한국어능력시험", "KBS 한국어진흥원", "KBS 한국어진흥원", "https://www.klt.or.kr/",
+     "한국어 언론 공기업 문서작성 미디어", "어휘·어법 빈출 유형과 읽기·쓰기 기출 지문 시간 배분 연습"),
+    ("cert-dataq-sqld", "SQLD (SQL 개발자)", "데이터자격검정", "한국데이터산업진흥원", "https://www.dataq.or.kr/",
+     "SQL 데이터 백엔드 DB 분석", "데이터 모델링 정규화와 JOIN·윈도우 함수 기출 쿼리 직접 실행 연습"),
+    ("cert-dataq-adsp", "ADsP (데이터분석 준전문가)", "데이터자격검정", "한국데이터산업진흥원", "https://www.dataq.or.kr/",
+     "데이터 통계 분석 마케팅 기획", "데이터 분석 기획·기초 통계·머신러닝 핵심 개념과 기출 요약 정리"),
+    ("cert-dataq-bigdata", "빅데이터분석기사", "데이터자격검정", "한국데이터산업진흥원", "https://www.dataq.or.kr/",
+     "빅데이터 데이터 AI 통계 파이썬", "Python pandas 전처리부터 회귀·분류 모델링 작업형 1·2·3유형 완주"),
+    ("cert-kacpta-acc1", "전산회계 1급", "한국세무사회", "한국세무사회", "https://license.kacpta.or.kr/",
+     "회계 재무 경영 사무 공기업", "분개·부가가치세 이론 정리와 케이렙(KcLep) 실무 전표 입력 연습"),
+    ("cert-kacpta-tax2", "전산세무 2급", "한국세무사회", "한국세무사회", "https://license.kacpta.or.kr/",
+     "세무 회계 재무 경영 금융", "원가회계·부가세 부속서류·연말정산 실무 입력 기출 반복"),
+    ("cert-samil-fin", "재경관리사", "삼일회계법인", "삼일회계법인", "https://www.samilexam.com/",
+     "재무 회계 세무 금융 경영", "재무회계·세무회계·원가관리회계 3과목 핵심 계산 문제 회독"),
+    ("cert-korcham-trade", "무역영어 1급", "대한상공회의소", "대한상공회의소", "https://license.korcham.net/",
+     "무역 영어 해외영업 물류 국제무역", "Incoterms·신용장(L/C) 실무 용어와 영문 무역 서신 독해 기출 풀이"),
+    ("cert-kita-trade1", "국제무역사 1급", "한국무역협회", "한국무역협회", "https://www.tradecampus.com/",
+     "무역 통관 해외영업 물류 국제무역", "무역규범·무역결제·무역계약·무역영어 4영역 핵심 사례 정리"),
+    ("cert-korcham-word", "워드프로세서", "대한상공회의소", "대한상공회의소", "https://license.korcham.net/",
+     "OA 문서작성 사무 행정 공기업", "한글(HWP) 스타일·표·차트 단축키 숙달 및 30분 내 문서 작성 연습"),
+    ("cert-kpc-gtq1", "GTQ 그래픽기술자격 1급", "한국생산성본부", "한국생산성본부", "https://license.kpc.or.kr/",
+     "포토샵 디자인 그래픽 콘텐츠 마케팅", "포토샵 펜툴·레이어 마스크·합성 4문항 90분 실전 타임어택 연습"),
+    ("cert-kbi-credit", "신용분석사", "한국금융연수원", "한국금융연수원", "https://www.kbi.or.kr/",
+     "금융 은행 재무 회계 자산관리", "기업 재무제표 분석·현금흐름표·신용평가 핵심 공식과 기출 풀이"),
+    ("cert-9620", "물류관리사", "Q-Net", "한국산업인력공단", "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=9620",
+     "물류 유통 SCM 무역 생산관리", "물류관리론·화물운송·보관하역·물류법규 5과목 기출 핵심 정리"),
+]
+
+
 def certificates():
-    return [{"id": "cert-" + code, "type": "certificate", "title": title, "source": "Q-Net",
+    popular = [{"id": cid, "type": "certificate", "title": title, "source": src,
+                "organization": org, "url": url, "deadline": None,
+                "tags": words.split(), "summary": "준비 예시 · " + task}
+               for cid, title, src, org, url, words, task in POPULAR_NATIONAL_CERTS]
+    qnet = [{"id": "cert-" + code, "type": "certificate", "title": title, "source": "Q-Net",
              "organization": "한국산업인력공단", "url": QNET + code, "deadline": None,
              "tags": words.split(), "summary": "준비 예시 · " + task}
             for code, title, words, task in CERTS]
+    return popular + qnet
 
 
 def verify_certificate(item):
