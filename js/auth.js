@@ -89,9 +89,9 @@
       if (currentUser && pendingGuestState) {
         banner.className = "auth-banner conflict";
         banner.innerHTML = `
-          <div class="auth-banner-text">기존 저장 데이터가 있습니다. 방금 체험한 내용으로 덮어쓸까요?</div>
+          <div class="auth-banner-text">기존 저장 데이터가 있습니다. 게스트 모드 데이터로 덮어쓸까요?</div>
           <div class="auth-banner-actions">
-            <button type="button" class="auth-banner-btn" data-auth-act="overwrite">체험 데이터로 저장</button>
+            <button type="button" class="auth-banner-btn" data-auth-act="overwrite">게스트 데이터로 저장</button>
             <button type="button" class="auth-banner-btn ghost" data-auth-act="keepdb">기존 데이터 유지</button>
           </div>
         `;
@@ -120,10 +120,10 @@
         return;
       }
 
-      // 3) 비로그인 체험 모드 (게스트)
+      // 3) 비로그인 게스트 모드
       banner.className = "auth-banner";
       banner.innerHTML = `
-        <div class="auth-banner-text">현재 체험 모드입니다. 데이터는 서버에 저장되지 않습니다.</div>
+        <div class="auth-banner-text">현재 게스트 모드입니다. 데이터는 서버에 저장되지 않습니다.</div>
         <div class="auth-banner-actions">
           <button type="button" class="auth-banner-btn" data-auth-act="open-signup">로그인하고 저장하기</button>
         </div>
@@ -188,7 +188,7 @@
           </form>
 
           <button type="button" class="auth-guest-btn" data-auth-close>
-            로그인 없이 체험 계속하기 →
+            게스트 모드로 계속하기 →
           </button>
         </div>
       `;
@@ -460,7 +460,7 @@
           applyState(guestSnapshot);
           await upsertStateToDb(user.id, guestSnapshot);
           sessionStorage.removeItem(GUEST_SESSION_KEY);
-          toast("체험 중이던 데이터가 계정에 영구 저장되었습니다!");
+          toast("게스트 모드 데이터가 계정에 영구 저장되었습니다!");
         } else if (hasGuestWork) {
           // 기존 DB 데이터가 이미 있으면 덮어쓰기 전 확인 배너 표시
           applyState(row.state_json);
@@ -497,14 +497,14 @@
           pendingGuestState = null;
           syncStatus = "idle";
           renderBanner();
-          toast("로그아웃되어 체험 모드로 전환되었습니다.");
+          toast("로그아웃되어 게스트 모드로 전환되었습니다.");
         } else if (act === "overwrite" && currentUser && pendingGuestState) {
           const snap = pendingGuestState;
           pendingGuestState = null;
           applyState(snap);
           await upsertStateToDb(currentUser.id, snap);
           sessionStorage.removeItem(GUEST_SESSION_KEY);
-          toast("체험 데이터로 계정을 업데이트했습니다.");
+          toast("게스트 데이터로 계정을 업데이트했습니다.");
         } else if (act === "keepdb") {
           pendingGuestState = null;
           sessionStorage.removeItem(GUEST_SESSION_KEY);
