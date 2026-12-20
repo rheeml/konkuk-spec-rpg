@@ -56,8 +56,8 @@
   function trackQuest(p){
     const name=majorOf(p), m=majors[name];
     if(!m)return null;
-    return {id:"major_"+name,category:m.track+" · 전공 추천",title:m.task,
-      desc:m.keywords.join(" · ")+" 분야에서 활용할 결과물 1개를 경험로그에 기록하세요. "+(p.age?ageHint(p).split("\n")[0]:""),exp:300,theme:"mint"};
+    return {id:"major_"+name,category:m.track,title:m.task,
+      desc:m.keywords.join(" · "),exp:300,theme:"mint"};
   }
   function ageCheck(p,item){
     if (item.ageMin==null&&item.ageMax==null)return "open";
@@ -163,7 +163,7 @@
       $("saveProfile").disabled=!info;
       const n=$("profilePreview");
       if(!info){n.textContent="일치하는 학과가 없어요. 검색어를 줄여 보세요.";return;}
-      n.innerHTML=`<strong>${esc(info.track)}</strong>　${esc(info.keywords.join(" · "))}<p>${esc(info.task)}</p><div>${esc(note(ruleFor(p,base)))}</div><div>${esc(ageHint(p))}</div>`;
+      n.innerHTML=`<strong>${esc(info.track)}</strong> · ${esc(info.keywords.slice(0,3).join(" · "))}<div>${esc(note(ruleFor(p,base)))}</div>`;
     }
     const normalized=s=>s.toLowerCase().replace(/\s/g,"");
     const matches=()=>Object.keys(majors).filter(n=>normalized(majors[n].college+" "+n).includes(normalized($("majorSearch").value)));
@@ -180,9 +180,9 @@
       age.value=p.age||"";
       unit.value=p.ageType||"full";
       const first=!p.department;
-      $("setupTitle").textContent=first?"나만의 쿠를 만나세요":getState().sample!=null?"체험용 프로필 설정":"내 프로필 설정";
+      $("setupTitle").textContent=first?"쿠준히 시작하기":getState().sample!=null?"체험용 프로필 설정":"내 프로필 설정";
       $("dismissProfile").textContent=first?"샘플 먼저 보기":"취소";
-      $("saveProfile").textContent=first?"내 쿠로 시작하기":getState().sample!=null?"샘플 설정 변경":"변경 사항 저장";
+      $("saveProfile").textContent=first?"시작하기":getState().sample!=null?"샘플 설정 변경":"변경 사항 저장";
       refreshChoices(previous,majors[previous].college);
       dialog.showModal();dialog.scrollTop=0;
       $("setupTitle").tabIndex=-1;$("setupTitle").focus({preventScroll:true});
@@ -257,13 +257,7 @@
       }
       $("careerCard").innerHTML=`<div class="line"><strong>${esc(info.track)}</strong><span class="ku-tag">${esc(ageText(p))}</span></div>
         <p>${esc(info.keywords.join(" · "))}</p>
-        <b>${esc(info.task)}</b>
-        <p>${esc(ageHint(p))}</p>
-        <small>일반적인 입학 시점으로 추정한 학년이에요. 실제 학년은 아래에서 설정하세요. <a href="https://www.law.go.kr/법령/청년기본법/제3조" target="_blank" rel="noopener">기준 보기 ↗</a></small>
-        <hr><b>${esc(note(r))}</b>
-        <p>${r.basis==="2023 단일전공 기준"?"지정교양 포함. 세부 필수 과목과 이수 구분을 확인하세요.":"기본값은 계획용 예시입니다. 입학 연도와 이수 과정에 맞게 개인 목표를 설정하세요."} ${name.includes("연계전공")||name.includes("융합전공")?"원전공과 추가 전공의 요건을 각각 확인하세요.":""}</p>
-        <small>진행률에는 실무 경험도 반영돼요. 졸업 판정은 학교에서 확인하세요.</small>
-        <div class="line careerLinks"><a href="https://www.konkuk.ac.kr/bulletins23/32688/subview.do" target="_blank" rel="noopener">2023 요람 ↗</a><button type="button" id="setGoals">이수 목표 수정</button></div>`;
+        <div class="line careerLinks"><a href="https://www.konkuk.ac.kr/bulletins23/32688/subview.do" target="_blank" rel="noopener">요람 ↗</a><button type="button" id="setGoals">목표 수정</button></div>`;
       $("setGoals").onclick=()=>{$("targetPanel").open=true;$("targetPanel").scrollIntoView({block:"center"})};
       if(status)showKu(m);
       drawFeed();
@@ -287,16 +281,17 @@
         const bounds=i.ageMin!=null&&i.ageMax!=null?`${i.ageMin}~${i.ageMax}세`:
           i.ageMin!=null?`${i.ageMin}세 이상`:i.ageMax!=null?`${i.ageMax}세 이하`:"";
         const ageRange=bounds?`${i.ageType==="year"?"연나이":i.ageType==="full"?"만":"연령"} ${bounds} · `:"";
-        const tags=[...new Set([...i.hits,...i.tags])].slice(0,4);
+        const tags=[...new Set([...i.hits,...i.tags])].slice(0,3);
         const lines=Array.isArray(i.summary)?i.summary:[i.summary];
+        const ageLine=(ageRange||i.age==="check"||i.age==="yes")?`<p>${esc(ageRange)}${esc(i.ageAsOf?i.ageAsOf+" 기준 · ":"")}${i.age==="check"?"나이 기준 확인 필요":i.age==="yes"?"연령 조건 부합":""}</p>`:"";
         return `<article class="board-card feedItem">
          <div class="line"><span class="ku-tag">${esc(kinds[i.type])}</span><small>${esc(i.source)} ${i.stale?"· 이전 수집본":""} · ${esc(i.publishedAt||"등록일 미상")}</small></div>
          <a class="feedTitle" href="${esc(safeLink(i.url))}" target="_blank" rel="noopener noreferrer">${esc(i.title)} ↗</a>
-         <div class="line"><b>${esc(i.closed?"마감":i.deadline?i.deadline+" 마감":i.rolling?"채용 시 마감":"일정은 원문 확인")}</b><span>추천 ${i.score}점</span></div>
-         <p>${esc(ageRange)}${esc(i.ageAsOf?i.ageAsOf+" 기준 · ":"")}${i.age==="check"?"나이 기준 확인 필요":i.age==="yes"?"연령 조건 부합":"연령 제한 미확인"}</p>
+         <div class="line"><b>${esc(i.closed?"마감":i.deadline?i.deadline+" 마감":i.rolling?"채용 시 마감":"원문 확인")}</b><span>추천 ${i.score}점</span></div>
+         ${ageLine}
          ${tags.length?`<div class="tags">${tags.map(t=>`<span>#${esc(t)}</span>`).join("")}</div>`:""}
-         <details><summary>${i.summaryMode==="openai"?"AI 요약 · 3줄":"공고 요약"}</summary>${lines.filter(Boolean).slice(0,3).map(l=>`<p>${esc(l)}</p>`).join("")}</details>
-         <button class="btn btn-sm btn-ku" data-add="${esc(i.id)}" ${added||i.closed?"disabled":""}>${added?"✓ 퀘스트에 추가됨":i.closed?"마감된 공고":"+ 내 퀘스트로 추가"}</button>
+         <details><summary>${i.summaryMode==="openai"?"AI 요약":"요약"}</summary>${lines.filter(Boolean).slice(0,3).map(l=>`<p>${esc(l)}</p>`).join("")}</details>
+         <button class="btn btn-sm btn-ku" data-add="${esc(i.id)}" ${added||i.closed?"disabled":""}>${added?"✓ 추가됨":i.closed?"마감":"+ 퀘스트 추가"}</button>
         </article>`;
       }).join("")||`<div class="board-card emptyFeed">현재 조건에 맞는 ${esc(kinds[category])} 알림이 없어요.<br>전공 우선을 끄거나 위의 공식 게시판을 확인하세요.</div>`;
     }

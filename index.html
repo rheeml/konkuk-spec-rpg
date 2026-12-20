@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>건국대 스펙 육성 RPG — 내 대학생활 캐릭터 시트 & AI 자소서 공략집</title>
+  <title>쿠준히 — 건국대 스펙 육성 RPG</title>
   <!-- Pretendard Variable & JetBrains Mono -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -545,6 +545,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
       animation: popScale 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -1290,9 +1291,8 @@
   <dialog id="profileDialog" aria-labelledby="setupTitle">
   <form id="profileForm">
     <div class="welcome">
-      <div><small>KU　/　CAMPUS RPG</small>
-        <h2 id="setupTitle">나만의 쿠를 만나세요</h2>
-        <p>소속과 나이로 첫 퀘스트를 골라요.</p>
+      <div><small>KU · 쿠준히</small>
+        <h2 id="setupTitle">쿠준히 시작하기</h2>
       </div>
       <img id="setupMascot" alt="단과대 쿠">
     </div>
@@ -1310,13 +1310,27 @@
       </div>
       <div class="profileNote" id="profilePreview" aria-live="polite"></div>
       <div class="setupActions">
-        <button type="submit" id="saveProfile" class="btn btn-ku">내 쿠로 시작하기</button>
+        <button type="submit" id="saveProfile" class="btn btn-ku">시작하기</button>
         <button type="button" id="dismissProfile" class="btn btn-ghost">샘플 먼저 보기</button>
       </div>
-      <small>이 브라우저에 저장해요. 상태창에서 언제든 수정할 수 있어요.</small>
     </div>
   </form>
 </dialog>
+  <dialog id="questDetailDialog" aria-labelledby="qdTitle">
+    <div class="qd-body">
+      <div class="line">
+        <span id="qdCategory" class="dark-tag"></span>
+        <span id="qdExp" class="exp-pill font-mono-num"></span>
+      </div>
+      <h3 id="qdTitle" class="qd-title"></h3>
+      <p id="qdDesc" class="qd-desc"></p>
+      <a id="qdLink" class="ref-link hidden" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
+      <div class="qd-actions">
+        <button id="qdToggleBtn" type="button" class="btn btn-ku"></button>
+        <button id="qdCloseBtn" type="button" class="btn btn-ghost">닫기</button>
+      </div>
+    </div>
+  </dialog>
   <div class="app-shell">
     <!-- Toast Wrap -->
     <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
@@ -1326,8 +1340,8 @@
       <div class="brand-left">
         <div class="ku-emblem font-mono-num">KU</div>
         <div>
-          <h1 class="brand-title">건국대 스펙 육성 RPG</h1>
-          <p class="brand-sub">내 캐릭터 시트 &amp; AI 자소서 공략집</p>
+          <h1 class="brand-title">쿠준히</h1>
+          <p class="brand-sub">건국대 스펙 RPG</p>
         </div>
       </div>
 
@@ -1378,64 +1392,22 @@
         <button type="button" id="btnLoadSample" class="btn btn-ku btn-sm">샘플 불러오기</button>
         <button type="button" id="btnReset" class="btn btn-ghost btn-sm">초기화</button>
       </div>
-      <button type="button" id="restoreProfile" class="hidden">샘플 체험 중　·　내 기록으로 돌아가기 ↩</button>
+      <button type="button" id="restoreProfile" class="hidden">샘플 체험 중 · 복귀 ↩</button>
 
       <!-- =====================================================
-           TAB 1: 퀘스트 (기본 홈 화면 — RPG 퀘스트 보드)
+           TAB 1: 퀘스트
            ===================================================== -->
-      <section id="viewQuests" class="tab-view active" aria-label="퀘스트 보드">
-        <!-- Mini Character Banner with direct '상태창 열기' button -->
-        <div class="mini-status-card">
-          <div class="mini-status-top">
-            <div class="mini-avatar-wrap">
-              <div class="mini-avatar">
-                <span id="miniLv" class="font-mono-num" style="font-size:13px;line-height:1;">Lv.1</span>
-                <span id="miniTierShort" style="font-size:8.5px;opacity:0.9;margin-top:2px;">Bronze</span>
-              </div>
-              <div style="min-width:0;">
-                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                  <strong id="miniName" style="font-size:14px;font-weight:800;">건국대 모험가</strong>
-                  <span id="miniGradTag" class="ku-tag font-mono-num">졸업 0.0%</span>
-                </div>
-                <div id="miniDept" style="font-size:11px;font-weight:600;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                  공과대학 사회환경공학부 (ABEEK 심화)
-                </div>
-              </div>
-            </div>
-            <button id="btnOpenStatusFromHome" class="btn btn-dark btn-xs" type="button">
-              상태창 열기 ▸
-            </button>
-          </div>
-
-          <div>
-            <div class="bar-head">
-              <span style="color:var(--ink-secondary);">다음 레벨업 EXP</span>
-              <span id="miniExpText" class="font-mono-num" style="color:var(--ku-green);">0 / 260 EXP (0%)</span>
-            </div>
-            <div class="bar-track">
-              <div id="miniExpBar" class="bar-fill bar-fill-ku" style="width:0%;"></div>
-            </div>
-          </div>
-        </div>
-
+      <section id="viewQuests" class="tab-view" aria-label="퀘스트 보드">
         <!-- Quest Board -->
         <div class="board-card">
           <div class="board-head">
             <div>
-              <div class="eyebrow-row">
-                <span class="pill pill-ku">⚔️ LEVEL-UP QUEST</span>
-                <span class="pill">전공 · 진로 맞춤</span>
-              </div>
-              <h2 class="board-title">레벨업 퀘스트 보드</h2>
+              <h2 class="board-title">레벨업 퀘스트</h2>
             </div>
             <div class="live-badge">
               <span class="dot-red"></span>
               <span id="questStatusText" class="font-mono-num">진행 0</span>
             </div>
-          </div>
-
-          <div id="questSummaryCallout" class="helper-box">
-            현재 최저 스탯과 부족한 건국대 졸업·ABEEK 요건을 계산해 퀘스트를 자동 생성합니다. 완료 버튼을 누르면 실제 EXP와 레벨이 실시간 상승합니다.
           </div>
 
           <!-- Clean RPG Quest Cards List -->
@@ -1460,13 +1432,13 @@
       </section>
 
       <!-- =====================================================
-           TAB 2: 상태창 (내 캐릭터 시트 · 5대 스탯 · 학점 수정)
+           TAB 2: 상태창 (기본 홈 · 내 캐릭터 시트 · 스펙 수정)
            ===================================================== -->
-      <section id="viewStatus" class="tab-view" aria-label="내 상태창">
+      <section id="viewStatus" class="tab-view active" aria-label="내 상태창">
         <div class="kuStage">
           <div class="line"><div><span class="kicker" id="avatarCampus"></span><h2 id="avatarTitle">나의 쿠</h2></div><button type="button" data-profile class="lightPill">프로필 수정</button></div>
           <div id="kuViewport" aria-label="드래그로 돌리고 누르면 반응하는 쿠"></div>
-          <div class="line stageLegend"><strong id="stageHeading">성장 도감</strong><span id="stageHelp">드래그로 회전 · 톡 눌러 보기</span></div>
+          <div class="line stageLegend"><strong id="stageHeading">성장 도감</strong></div>
           <div id="growthBook" aria-label="성장 단계 미리보기"></div>
           <button id="backToKu" type="button" class="btn btn-xs btn-ghost hidden">내 쿠로 돌아가기</button>
         </div>
@@ -1474,11 +1446,7 @@
         <div class="board-card">
           <div class="board-head">
             <div>
-              <div class="eyebrow-row">
-                <span class="pill pill-ku">🛡️ CHARACTER STATUS</span>
-                <span class="pill">순수 JS 수학 엔진</span>
-              </div>
-              <h2 class="board-title">내 캐릭터 상태창</h2>
+              <h2 class="board-title">내 상태창</h2>
             </div>
             <div class="live-badge">
               <span class="dot-green"></span>
@@ -1520,7 +1488,7 @@
 
               <div>
                 <div class="bar-head">
-                  <span>이수 목표 진행률 · 게임용</span>
+                  <span>목표 진행률</span>
                   <span id="dispGradText" class="font-mono-num">0.0%</span>
                 </div>
                 <div class="bar-track">
@@ -1555,8 +1523,7 @@
           <!-- 5-Stat Radar Chart + Stat Bars -->
           <div class="radar-wrap">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <span style="font-size:12px;font-weight:800;">📊 5대 핵심 스탯 레이더</span>
-              <span class="soft-tag font-mono-num">0 ~ 100 pts</span>
+              <span style="font-size:12px;font-weight:800;">5대 핵심 스탯</span>
             </div>
             <div class="radar-canvas-box">
               <canvas id="statRadarCanvas" aria-label="5대 스탯 레이더 차트"></canvas>
@@ -1567,8 +1534,8 @@
 
           <!-- Konkuk Official Links -->
           <div class="ref-links">
-            <a class="ref-link" href="https://www.konkuk.ac.kr/bulletins23/33041/subview.do" target="_blank" rel="noopener noreferrer">📐 공학인증(ABEEK) 요람 ↗</a>
-            <a class="ref-link" href="https://www.konkuk.ac.kr/bulletins23/32688/subview.do" target="_blank" rel="noopener noreferrer">🎓 졸업 최저이수학점 ↗</a>
+            <a class="ref-link" href="https://www.konkuk.ac.kr/bulletins23/33041/subview.do" target="_blank" rel="noopener noreferrer">ABEEK 요람 ↗</a>
+            <a class="ref-link" href="https://www.konkuk.ac.kr/bulletins23/32688/subview.do" target="_blank" rel="noopener noreferrer">졸업요건 ↗</a>
           </div>
         </div>
 
@@ -1576,8 +1543,7 @@
         <div class="board-card">
           <div class="board-head" style="margin-bottom:10px;">
             <div>
-              <div class="eyebrow-row"><span class="pill">✏️ 내 스펙 수정</span></div>
-              <h2 class="board-title">학점 · 졸업요건 · 어학 입력</h2>
+              <h2 class="board-title">스펙 수정</h2>
             </div>
             <span id="deptRuleHint" class="soft-tag font-mono-num">총 132 · 전공 60</span>
           </div>
@@ -1604,8 +1570,7 @@
             <div class="form-field full">
               <button data-profile id="inDept" class="btn btn-ghost btn-sm" type="button">소속 학과와 나이 수정</button>
               <div id="deptBreakdownHint" class="form-hint hidden" style="margin-top:2px;line-height:1.4;"></div>
-              <details id="targetPanel"><summary>개인 이수 목표 설정</summary>
-                <p>본인 입학년도 요람을 확인한 뒤 직접 입력하세요. 0은 해당 조건을 제외한다는 뜻이에요.</p>
+              <details id="targetPanel"><summary>이수 목표 수정</summary>
                 <form id="targetForm" class="pair"></form>
               </details>
             </div>
@@ -1669,17 +1634,9 @@
         <div class="board-card">
           <div class="board-head">
             <div>
-              <div class="eyebrow-row">
-                <span class="pill pill-ku">🎒 EXP INVENTORY</span>
-                <span class="pill">ID 자동 부여 · 환각 방지</span>
-              </div>
-              <h2 class="board-title">내 경험 · 활동 기록</h2>
+              <h2 class="board-title">경험로그</h2>
             </div>
             <span id="expCountPill" class="dark-tag font-mono-num">0건</span>
-          </div>
-
-          <div class="helper-box">
-            활동을 추가하면 <strong class="font-mono-num">EXP-01, EXP-02</strong> 고유 ID가 자동 부여됩니다. AI 자소서 공략집은 이 목록에 존재하는 ID만 근거로 인용합니다.
           </div>
 
           <div class="form-grid" style="margin-bottom:14px;">
@@ -1708,7 +1665,7 @@
             </div>
             <div class="form-field full">
               <button id="btnAddExp" class="btn btn-dark" type="button" style="width:100%;">
-                + 경험 등록하기 (EXP-ID 자동 생성 · +160 EXP)
+                + 경험 등록 (+160 EXP)
               </button>
             </div>
           </div>
@@ -1725,14 +1682,10 @@
         <div class="board-card">
           <div class="board-head">
             <div>
-              <div class="eyebrow-row">
-                <span class="pill pill-ku">✨ AI PLAYBOOK</span>
-                <span class="pill">경험 기반 STAR</span>
-              </div>
-              <h2 class="board-title">AI 자소서 공략집</h2>
+              <h2 class="board-title">AI 공략집</h2>
             </div>
             <a id="linkareerDynamicBtn" class="ref-link" href="https://linkareer.com/cover-letter/search" target="_blank" rel="noopener noreferrer">
-              🔍 링커리어 ↗
+              링커리어 ↗
             </a>
           </div>
 
@@ -1752,16 +1705,16 @@
           <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
             <button id="btnRunGemini" class="cta-banner ku" type="button">
               <div>
-                <div class="cta-banner-title">모드 A · ChatGPT 실시간 분석</div>
-                <div class="cta-banner-sub">프로필·학점·활동·추천 공고를 선택한 AI에 전달해요</div>
+                <div class="cta-banner-title">모드 A · ChatGPT 분석</div>
+                <div class="cta-banner-sub">API로 바로 분석</div>
               </div>
               <span id="btnRunGeminiBadge" class="cta-banner-pill font-mono-num">키 필요</span>
             </button>
 
             <button id="btnCopyPrompt" class="cta-banner" type="button">
               <div>
-                <div class="cta-banner-title">모드 B · 프롬프트 복사하기 (키 불필요)</div>
-                <div class="cta-banner-sub">내 스탯 + EXP-ID + 공고 결합 프롬프트 복사</div>
+                <div class="cta-banner-title">모드 B · 프롬프트 복사</div>
+                <div class="cta-banner-sub">복사 후 아래에 JSON 붙여넣기</div>
               </div>
               <span class="cta-banner-pill">복사 📋</span>
             </button>
@@ -1796,24 +1749,22 @@
       </section>
       <section id="viewFeed" class="tab-view" aria-label="맞춤 알림">
         <div class="feedTop">
-          <div class="line"><span class="kicker">KU　/　CAMPUS NEWS</span><button id="reloadFeed" class="lightPill" type="button">새로고침</button></div>
-          <h2>맞춤 알림</h2>
+          <div class="line"><h2>맞춤 알림</h2><button id="reloadFeed" class="lightPill" type="button">새로고침</button></div>
           <button data-profile id="feedProfile" type="button"></button>
           <div class="line"><small id="feedTime"></small><a id="boardOrigin" target="_blank" rel="noopener noreferrer">학과 공지 ↗</a></div>
         </div>
         <div id="feedTools">
           <div id="feedFilters" role="group" aria-label="알림 종류"></div>
           <div class="line"><span id="feedCount" aria-live="polite"></span><label><input id="focusMajor" type="checkbox" checked> 전공 우선</label><label><input id="includeExpired" type="checkbox"> 마감 포함</label></div>
-          <p>전공 우선은 직무 키워드가 맞는 공모전·모집만 골라요. 학교·학과·정책은 따로 표시해요. 연령 제한 미확인 시 원문을 확인하세요.</p>
         </div>
         <div id="feedList"></div>
         <button id="moreFeed" type="button" class="btn btn-ghost hidden">더 보기</button>
       </section>
     </main>
 
-    <!-- Fixed Bottom Menu Bar (Always visible for mobile & desktop app feel) -->
+    <!-- Fixed Bottom Menu Bar (상태창 centered) -->
     <nav class="bottom-nav" aria-label="하단 메인 메뉴">
-      <button class="nav-tab active" type="button" data-tab="viewQuests">
+      <button class="nav-tab" type="button" data-tab="viewQuests">
         <span id="navQuestBadge" class="nav-badge font-mono-num">0</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 11l3 3L22 4"/>
@@ -1822,17 +1773,18 @@
         <span>퀘스트</span>
       </button>
 
-      <button class="nav-tab" type="button" data-tab="viewStatus">
+      <button class="nav-tab" type="button" data-tab="viewFeed">
+        <span id="newsBadge" class="nav-badge hidden"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg><span>맞춤 알림</span>
+      </button>
+
+      <button class="nav-tab active nav-center" type="button" data-tab="viewStatus">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
         </svg>
         <span>상태창</span>
       </button>
 
-      <button class="nav-tab" type="button" data-tab="viewFeed">
-        <span id="newsBadge" class="nav-badge hidden"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg><span>맞춤 알림</span>
-      </button>
       <button class="nav-tab" type="button" data-tab="viewExp">
         <span id="navExpBadge" class="nav-badge green font-mono-num">0</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2082,7 +2034,7 @@
       }
 
       let state = loadState();
-      let activeTabId = "viewQuests";
+      let activeTabId = "viewStatus";
       let radarChartInstance = null;
 
       function loadState() {
@@ -2374,20 +2326,17 @@
         btnLoadSample: document.getElementById("btnLoadSample"),
         btnReset: document.getElementById("btnReset"),
 
-        // Mini status banner on Quest Home
-        miniLv: document.getElementById("miniLv"),
-        miniTierShort: document.getElementById("miniTierShort"),
-        miniName: document.getElementById("miniName"),
-        miniGradTag: document.getElementById("miniGradTag"),
-        miniDept: document.getElementById("miniDept"),
-        miniExpText: document.getElementById("miniExpText"),
-        miniExpBar: document.getElementById("miniExpBar"),
-        btnOpenStatusFromHome: document.getElementById("btnOpenStatusFromHome"),
-
         // Quest Board
         questStatusText: document.getElementById("questStatusText"),
-        questSummaryCallout: document.getElementById("questSummaryCallout"),
         questList: document.getElementById("questList"),
+        questDetailDialog: document.getElementById("questDetailDialog"),
+        qdCategory: document.getElementById("qdCategory"),
+        qdExp: document.getElementById("qdExp"),
+        qdTitle: document.getElementById("qdTitle"),
+        qdDesc: document.getElementById("qdDesc"),
+        qdLink: document.getElementById("qdLink"),
+        qdToggleBtn: document.getElementById("qdToggleBtn"),
+        qdCloseBtn: document.getElementById("qdCloseBtn"),
         customQuestInput: document.getElementById("customQuestInput"),
         customQuestExp: document.getElementById("customQuestExp"),
         btnAddCustomQuest: document.getElementById("btnAddCustomQuest"),
@@ -2490,7 +2439,7 @@
         document.querySelectorAll(".nav-tab").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.tab === tabId);
         });
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "instant" });
 
         // Ensure Chart.js radar resizes cleanly when opening 상태창
         if (tabId === "viewStatus") {
@@ -2575,17 +2524,9 @@
         el.hdrLevel.textContent = `Lv.${m.level}`;
         el.hdrExp.textContent = `${m.totalExp.toLocaleString()} EXP`;
 
-        // Mini Banner on Quest Tab
-        el.miniLv.textContent = `Lv.${m.level}`;
-        el.miniTierShort.textContent = m.tier;
-        el.miniName.textContent = p.name || "건국대 모험가";
-        el.miniGradTag.textContent = `목표 ${m.gradPct.toFixed(1)}%`;
-        el.miniDept.textContent = `${r.label} · ${p.grade}`;
         const expText = m.level < 20
           ? `${m.expInLevel.toLocaleString()} / ${m.expNeededForNext.toLocaleString()} EXP (${m.levelProgressPct}%)`
           : `MAX LEVEL (${m.totalExp.toLocaleString()} EXP)`;
-        el.miniExpText.textContent = expText;
-        el.miniExpBar.style.width = `${m.levelProgressPct}%`;
 
         // Department hints & ABEEK fields
         el.deptRuleHint.textContent = r.isAbeek
@@ -2601,7 +2542,7 @@
         const b=r.basis==="2023 단일전공 기준" && r.breakdown;
         el.deptBreakdownHint.classList.toggle("hidden",!b);
         el.deptBreakdownHint.textContent=b?
-          `23학번 · 기초교양 ${b.basic} + 심화교양 ${b.advanced} + 지정교양필수 ${b.designatedRequired} + 지정교양 ${b.designated} · 전공필수 ${b.majorRequired} + 전공선택 ${b.majorElective} · 전공영어 ${r.engCourses}과목`
+          `23학번 · 기교 ${b.basic} · 심교 ${b.advanced} · 지교필 ${b.designatedRequired} · 지교 ${b.designated} · 전필 ${b.majorRequired} · 전공선택 ${b.majorElective} · 영어 ${r.engCourses}과목`
           +(b.abeekMajor?` · ABEEK 전공 ${b.abeekMajor}+ / 설계 ${r.design}+`:""):"";
 
         // Status Window (상태창)
@@ -2773,7 +2714,6 @@
         const activeCount = quests.length - doneCount;
 
         el.questStatusText.textContent = `진행 ${activeCount} · 완료 ${doneCount}`;
-        el.questSummaryCallout.innerHTML = `최저 스탯 <strong style="color:var(--accent-red);">${escapeHtml(metrics.lowestStat.label)}(${metrics.lowestStat.score}점)</strong>과 전공별 이수 목표를 반영했어요. 완료 버튼을 누르면 실제 <strong>EXP와 레벨</strong>이 즉시 올라갑니다.`;
 
         if (quests.length === 0) {
           el.questList.innerHTML = `
@@ -2789,20 +2729,19 @@
           const themeClass = `quest-${q.theme || "mint"}`;
           const isRemovable = q.id.startsWith("custom_") || q.id.startsWith("ai_");
           return `
-            <article class="quest-card ${themeClass} ${isDone ? "completed" : ""}">
+            <article class="quest-card ${themeClass} ${isDone ? "completed" : ""}" data-quest-detail="${escapeHtml(q.id)}" tabindex="0" role="button" aria-label="${escapeHtml(q.title)} 상세 보기">
               <div class="quest-top">
                 <span class="dark-tag">${escapeHtml(q.category)}</span>
                 <span class="exp-pill ${isDone ? "claimed" : ""} font-mono-num">${isDone ? "보상 수령됨" : `+${q.exp} EXP`}</span>
               </div>
               <h3 class="quest-title">${escapeHtml(q.title)}</h3>
-              <p class="quest-desc">${escapeHtml(q.desc)} ${C.safeLink(q.url)?`<a href="${escapeHtml(C.safeLink(q.url))}" target="_blank" rel="noopener noreferrer">원문 ↗</a>`:""}</p>
               <div class="quest-bottom">
                 <button type="button" class="quest-toggle-btn ${isDone ? "done" : ""}" data-quest-id="${escapeHtml(q.id)}" data-quest-exp="${q.exp}">
                   <span>${isDone ? "✓ 완료됨 (취소)" : "⚔️ 퀘스트 완료"}</span>
                 </button>
                 ${isRemovable
                   ? `<button type="button" class="btn btn-xs btn-ghost btn-del-quest" data-quest-id="${escapeHtml(q.id)}">삭제</button>`
-                  : `<span class="soft-tag font-mono-num">자동생성</span>`}
+                  : ``}
               </div>
             </article>
           `;
@@ -3222,7 +3161,7 @@ ${jobText}
                 <div><strong class="font-mono-num">A</strong>${escapeHtml(star.A || "-")}</div>
                 <div><strong class="font-mono-num">R</strong>${escapeHtml(star.R || "-")}</div>
               </div>
-              ${typeof st.draft==="string" && st.draft.trim() ? `<div class="draftText"><strong>자기소개서 초안</strong><p>${escapeHtml(st.draft)}</p><small>경험 ID가 일치해도 수치와 역할은 본인이 검토하세요.</small></div>` : ""}
+              ${typeof st.draft==="string" && st.draft.trim() ? `<div class="draftText"><strong>자기소개서 초안</strong><p>${escapeHtml(st.draft)}</p></div>` : ""}
               <div style="font-size:10.5px;font-weight:700;color:var(--ink-secondary);">💡 ${escapeHtml(st.winningTip || "")}</div>
             </article>
           `;
@@ -3252,7 +3191,7 @@ ${jobText}
           <div class="fit-card">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
               <div>
-                <div style="font-size:10.5px;font-weight:800;color:var(--ku-green);">① 내 스탯 vs 공고 적합도</div>
+                <div style="font-size:10.5px;font-weight:800;color:var(--ku-green);">① 적합도 분석</div>
                 <div style="font-size:14px;font-weight:800;">${escapeHtml(fit.targetRole || "목표 직무 매칭")}</div>
               </div>
               <div class="fit-score-badge font-mono-num">
@@ -3262,21 +3201,21 @@ ${jobText}
             </div>
             <p style="margin:0;font-size:11.5px;font-weight:600;color:var(--ink-secondary);line-height:1.5;">${escapeHtml(fit.summary || "")}</p>
             <div class="fit-subpanel">
-              <strong style="color:var(--ku-green);">✓ 어필 가능한 강점</strong>
+              <strong style="color:var(--ku-green);">✓ 강점</strong>
               <ul>${(fit.strengths || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
             </div>
             <div class="fit-subpanel">
-              <strong style="color:var(--accent-red);">! 보완이 필요한 갭</strong>
+              <strong style="color:var(--accent-red);">! 보완</strong>
               <ul>${(fit.gaps || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
             </div>
             ${keywordsHtml ? `<div class="ref-links">${keywordsHtml}</div>` : ""}
           </div>
 
-          <div style="font-size:12px;font-weight:800;margin-top:2px;">② 경험을 활용한 자소서 방향</div>
-          ${storylinesHtml || '<div class="soft-tag">인용할 경험이 없어요. 경험로그에 활동과 결과를 남긴 뒤 다시 분석하세요.</div>'}
+          <div style="font-size:12px;font-weight:800;margin-top:2px;">② 자소서 방향</div>
+          ${storylinesHtml || '<div class="soft-tag">인용할 경험이 없어요. 경험로그를 먼저 등록해 주세요.</div>'}
 
           <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:16px;padding:12px;">
-            <div style="font-size:12px;font-weight:800;">③ 부족 스탯 보완 전략 &amp; 퀘스트 연동</div>
+            <div style="font-size:12px;font-weight:800;">③ 보완 전략</div>
             ${gapsHtml}
           </div>
         `;
@@ -3360,9 +3299,8 @@ ${jobText}
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
-      // Header Status Pill & Home '상태창 열기' button -> Open 상태창
+      // Header Status Pill -> Open 상태창
       el.btnHeaderStatus.addEventListener("click", () => switchTab("viewStatus"));
-      el.btnOpenStatusFromHome.addEventListener("click", () => switchTab("viewStatus"));
 
       // API Key Drawer
       el.btnToggleApiDrawer.addEventListener("click", () => {
@@ -3378,7 +3316,7 @@ ${jobText}
         clearPlaybookError();
         el.jsonPasteInput.value="";
         renderAll();
-        switchTab("viewQuests");
+        switchTab("viewStatus");
         if(!state.profile.department)campus.openProfile();
       }
       el.btnLoadSample.addEventListener("click",()=>{
@@ -3431,22 +3369,55 @@ ${jobText}
       bindProfile(el.inCapstone, "capstoneDone", Boolean);
       bindProfile(el.inInternship, "internshipDone", Boolean);
 
-      // Quest Complete Toggle & Delete
+      // Quest Complete Toggle, Delete & Detail Dialog
+      let openQuestId = null;
+      function toggleQuestComplete(qId, qExp) {
+        const prevLv = computeMetrics(state).level;
+        if (state.completedQuests[qId]) {
+          delete state.completedQuests[qId];
+          showToast(`퀘스트 완료 취소 (-${qExp} EXP)`);
+        } else {
+          state.completedQuests[qId] = true;
+          showToast(`⚔️ 퀘스트 완료! +${qExp} EXP 획득!`);
+        }
+        saveState();
+        renderAll(prevLv);
+      }
+
+      function openQuestDetail(qId) {
+        const q = computeMetrics(state).allQuests.find(item => item.id === qId);
+        if (!q) return;
+        openQuestId = q.id;
+        const isDone = !!state.completedQuests[q.id];
+        el.qdCategory.textContent = q.category || "퀘스트";
+        el.qdExp.textContent = isDone ? "보상 수령됨" : `+${q.exp} EXP`;
+        el.qdExp.className = `exp-pill ${isDone ? "claimed" : ""} font-mono-num`;
+        el.qdTitle.textContent = q.title;
+        el.qdDesc.textContent = q.desc || "세부 설명이 없습니다.";
+        const url = C.safeLink(q.url);
+        el.qdLink.classList.toggle("hidden", !url);
+        if (url) el.qdLink.href = url;
+        el.qdToggleBtn.textContent = isDone ? "✓ 완료 취소" : "⚔️ 퀘스트 완료";
+        el.qdToggleBtn.className = isDone ? "btn btn-ghost" : "btn btn-ku";
+        if (!el.questDetailDialog.open) el.questDetailDialog.showModal();
+      }
+
+      el.qdToggleBtn.addEventListener("click", () => {
+        if (!openQuestId) return;
+        const q = computeMetrics(state).allQuests.find(item => item.id === openQuestId);
+        if (!q) return;
+        toggleQuestComplete(q.id, Number(q.exp) || 0);
+        openQuestDetail(q.id);
+      });
+      el.qdCloseBtn.addEventListener("click", () => el.questDetailDialog.close());
+      el.questDetailDialog.addEventListener("click", (e) => {
+        if (e.target === el.questDetailDialog) el.questDetailDialog.close();
+      });
+
       el.questList.addEventListener("click", (e) => {
         const toggleBtn = e.target.closest(".quest-toggle-btn");
         if (toggleBtn) {
-          const qId = toggleBtn.dataset.questId;
-          const qExp = Number(toggleBtn.dataset.questExp) || 0;
-          const prevLv = computeMetrics(state).level;
-          if (state.completedQuests[qId]) {
-            delete state.completedQuests[qId];
-            showToast(`퀘스트 완료 취소 (-${qExp} EXP)`);
-          } else {
-            state.completedQuests[qId] = true;
-            showToast(`⚔️ 퀘스트 완료! +${qExp} EXP 획득!`);
-          }
-          saveState();
-          renderAll(prevLv);
+          toggleQuestComplete(toggleBtn.dataset.questId, Number(toggleBtn.dataset.questExp) || 0);
           return;
         }
 
@@ -3458,6 +3429,20 @@ ${jobText}
           delete state.completedQuests[qId];
           saveState();
           renderAll();
+          return;
+        }
+
+        const card = e.target.closest("[data-quest-detail]");
+        if (card) openQuestDetail(card.dataset.questDetail);
+      });
+
+      el.questList.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        if (e.target.closest("button")) return;
+        const card = e.target.closest("[data-quest-detail]");
+        if (card) {
+          e.preventDefault();
+          openQuestDetail(card.dataset.questDetail);
         }
       });
 
