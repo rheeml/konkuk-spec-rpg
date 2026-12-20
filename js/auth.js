@@ -7,8 +7,8 @@
        모든 접속자가 별도 설정 없이 바로 회원가입/로그인/DB 저장을 사용할 수 있습니다.
      - 비워둔 상태에서도 모달 하단 [⚙️ Supabase DB 연결 설정]에서 브라우저에 직접 입력 가능합니다.
      ========================================================================= */
-  const DEFAULT_SUPABASE_URL = "";
-  const DEFAULT_SUPABASE_ANON_KEY = "";
+  const DEFAULT_SUPABASE_URL = "https://cgvfjyvlwmeixhsfguvr.supabase.co";
+  const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_hDqR6PE9i2VE2j8kpxGFmQ_9DvR_M4b";
 
   const SB_CFG_KEY = "ku_supabase_cfg_v1";
   const GUEST_SESSION_KEY = "ku_guest_session_state_v1";
@@ -185,8 +185,8 @@
             로그인 없이 체험 계속하기 →
           </button>
 
-          <details class="auth-sb-details" ${!hasConfig ? "open" : ""}>
-            <summary>⚙️ Supabase DB 연결 설정 (${hasConfig ? "연결됨" : "URL · Key 입력 필요"})</summary>
+          <details class="auth-sb-details">
+            <summary>⚙️ DB 연결 상태 (${hasConfig ? "Supabase Seoul 리전 연결됨" : "연결 필요"})</summary>
             <div class="auth-sb-box">
               <input id="sbUrlInput" class="auth-input" type="url" placeholder="https://xxxx.supabase.co" value="${escapeHtml(cfg.url)}" />
               <input id="sbKeyInput" class="auth-input" type="password" placeholder="Supabase anon public key" value="${escapeHtml(cfg.anonKey)}" />
