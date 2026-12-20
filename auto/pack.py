@@ -16,6 +16,8 @@ def collect():
     source["majors"] = data("majors")
     source["boards"] = data("dept_urls")
     source["feed"] = data("feed")
+    for name in ("bulletins", "wein", "careers"):
+        source[name] = data(name)
     if set(source["boards"]) != set(source["majors"]):
         raise ValueError("학과 및 공지 URL 목록 불일치")
     if len(source["majors"]) != 65 or len({v["college"] for v in source["majors"].values()}) != 13:
@@ -37,8 +39,9 @@ def build(export=None):
         return "<script>\n" + src.replace("</script", r"<\/script") + "\n</script>"
 
     html = re.sub(r'<script src="([^":]+\.js)"></script>', inline, html)
-    html = html.replace('<link rel="stylesheet" href="styles/campus.css">', '<style>' +
-                        (ROOT / "styles/campus.css").read_text(encoding="utf-8") + '</style>')
+    for style in ("campus", "life"):
+        css = (ROOT / f"styles/{style}.css").read_text(encoding="utf-8")
+        html = html.replace(f'<link rel="stylesheet" href="styles/{style}.css">', '<style>' + css + '</style>')
     html = re.sub(r'<link[^>]*href="https://[^>]+>', "", html)
     notices = "\n\n".join((ROOT / path).read_text(encoding="utf-8") for path in
                            ("assets/NOTICES.md", "assets/three.LICENSE.txt", "vendor/Chart.LICENSE.md"))

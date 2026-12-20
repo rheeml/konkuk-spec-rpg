@@ -8,7 +8,7 @@
   const code=major=>codes[major]||"ku_"+major;
   const majorOf=p=>Object.hasOwn(majors,p.department)?p.department:legacy[p.deptKey]||Object.keys(majors).find(n=>code(n)===p.deptKey)||"";
   const defaults={total:130,major:60,liberal:30,msc:0,design:0,engCourses:0,isAbeek:false};
-  const rules={}, limits={total:200,major:150,liberal:100,msc:60,design:30,engCourses:10};
+  const rules={}, limits={total:300,major:260,liberal:150,msc:100,design:80,engCourses:50};
   const text={total:"총학점",major:"전공",liberal:"교양",msc:"MSC",design:"설계",engCourses:"영어강의"};
   const stages=["새싹 쿠","탐험가 쿠","도전자 쿠","전문가 쿠","마스터 쿠"];
   const storage={
@@ -25,10 +25,26 @@
       rules[major]=base[id]={...(template||defaults),label:m.college+" "+major,college:m.college,basis};
     }
   }
+  const entry=p=>String(p.entryYear||"2023");
+  const catalogName=p=>p.bulletinChoice?.[entry(p)+":"+majorOf(p)] || majorOf(p);
+  const goalKey=p=>entry(p)+":"+majorOf(p)+(catalogName(p)===majorOf(p)?"":"@"+catalogName(p));
+  const yearly=p=>window.KU_DATA.bulletins?.[entry(p)];
   function ruleFor(p,base){
     const name=majorOf(p),r=rules[name]||base[p.deptKey]||defaults;
-    const goal=p.goals?.[name];
-    return goal ? {...r,...goal,isAbeek:!!(goal.design||goal.msc),basis:"직접 설정한 목표"}:r;
+    const row=yearly(p)?.majors?.[catalogName(p)];
+    const key=goalKey(p);
+    const goal=p.goals?.[key]||(entry(p)==="2023" && catalogName(p)===name?p.goals?.[name]:null);
+    const source=row?.url||yearly(p)?.url;
+    if(goal)return {...r,...goal,source,personal:true,isAbeek:!!(goal.design||goal.msc),basis:"직접 설정한 목표"};
+    if(row?.total && row.major!=null && row.liberal!=null){
+      const res={...r,...row,label:r.label,college:r.college,source,verified:true,
+        sampleDesignCourses:row.sampleDesignCourses||"",breakdown:row.breakdown||null,
+        basis:entry(p)+" 요람 · "+(row.mode||yearly(p).mode||"단일전공")+(row.isAbeek?" · 공학인증":"")};
+      res.englishUnknown=row.engCourses==null;
+      for(const k of ["engCourses","msc","design"])res[k]=row[k]??0;
+      return res;
+    }
+    return {...r,...defaults,source,basis:"요람 수치 미확인 · 개인 목표 예시",breakdown:null};
   }
   const stage=level=>[3,6,10,15].filter(x=>level>=x).length+1;
   function ageText(p){
@@ -46,9 +62,9 @@
     const possible=year?[age-1,age]:[age];
     const matches=possible.filter(a=>a>=19&&a<=34).length;
     const youth=matches===2||matches===1&&!year?"연령 범위 안":matches?"생일에 따라 경계":"연령 범위 밖";
-    const n=estimate(p);
-    const tip=age>=25?"직무 경험과 채용 요건 비교":n===1?"관심 직무 탐색":n===2?"소규모 팀 프로젝트":n===3?"인턴·공모전 준비":"직무 포트폴리오 완성";
-    return `${ageText(p)} · ${n}학년${n===4?" 이상":""} 예상 · ${tip}\n청년기본법 만 19~34세 ${youth}. 사업마다 기준이 달라요.`;
+    const n=parseInt(p.grade,10)||estimate(p);
+    const tip=age>=25&&!p.grade?"직무 경험과 채용 요건 비교":n===1?"관심 직무 탐색":n===2?"소규모 팀 프로젝트":n===3?"인턴·공모전 준비":"직무 포트폴리오 완성";
+    return `${ageText(p)} · ${p.grade||n+"학년 예상"} · ${tip}\n청년기본법 만 19~34세 ${youth}. 사업마다 기준이 달라요.`;
   }
   function note(r){
     return r.basis+" · "+Object.keys(text).filter(k=>r[k]).map(k=>text[k]+" "+r[k]+(k==="engCourses"?"과목":"")).join(" / ");
@@ -130,7 +146,7 @@
     const leading=["department","contest","recruit","school","policy"].map(kind=>recent.find(i=>i.type===kind)).filter(Boolean);
     const notices=[...new Set([...leading,...recent])].slice(0,5);
     return JSON.stringify({
-      college:info?.college,department:name,age:ageText(p),stageGuide:ageHint(p),
+      college:info?.college,entryYear:entry(p),department:name,creditMajor:catalogName(p),age:ageText(p),stageGuide:ageHint(p),
       track:info?.track,careerKeywords:info?.keywords,suggestedProject:info?.task,
       level:m.level,kuStage:stage(m.level),avatar:stages[stage(m.level)-1],creditBasis:m.rule.basis,
       notices:notices.map(i=>({title:i.title,deadline:i.deadline,source:i.source,tags:i.tags.slice(0,4)})),
@@ -144,18 +160,22 @@
       s={...s,profile,experiences:JSON.parse(JSON.stringify(experiences)),nextExpNum,jobPosting:jobs[jobId]};
     }
     const p=s.profile;
-    Object.assign(p,{department:majorOf(p),age:22,ageType:"full",college:majors[majorOf(p)].college});
+    Object.assign(p,{entryYear:"2023",department:majorOf(p),age:22,ageType:"full",college:majors[majorOf(p)].college});
     s.sample=index;
     return s;
   }
   function connect({getState,save,render,metrics,go,toast,escape:esc,loadSample,sync,base}){
     const dialog=$("profileDialog"), dep=$("majorChoice"),col=$("collegeChoice"),age=$("ageInput"),unit=$("ageType");
+    const year=$("profileYear"), grade=$("profileGrade");
+    grade.replaceChildren(new Option("나이로 추정",""),...[...$("inGrade").options].map(o=>new Option(o.text,o.value)));
+    const years=Object.keys(window.KU_DATA.bulletins||{}).sort().reverse();
+    year.replaceChildren(...years.map(y=>new Option(y+"학년도",y)),new Option("기타 · 직접 설정","manual"));
     const options=(node,values,selected)=>{
       node.replaceChildren(...values.map(v=>new Option(v,v)));
       if(values.includes(selected))node.value=selected;
     };
     function draft(){
-      return {department:dep.value,college:col.value,age:age.validity.valid?Number(age.value):null,ageType:unit.value,goals:getState().profile.goals};
+      return {entryYear:year.value,department:dep.value,college:col.value,age:age.validity.valid?Number(age.value):null,ageType:unit.value,bulletinChoice:getState().profile.bulletinChoice,goals:getState().profile.goals};
     }
     function updateNote(){
       const p=draft(), info=majors[p.department];
@@ -177,6 +197,8 @@
       const p=getState().profile;
       const previous=majorOf(p)||({biz_social:"경영학과",ku_convergence:"스마트ICT융합공학과",eng_general:"산업공학과"})[p.deptKey]||"사회환경공학부";
       $("majorSearch").value="";
+      year.value=entry(p);
+      grade.value=p.department||p.totalCred?p.grade||"":"";
       age.value=p.age||"";
       unit.value=p.ageType||"full";
       const first=!p.department;
@@ -190,7 +212,7 @@
     document.querySelectorAll("[data-profile]").forEach(b=>b.onclick=openProfile);
     $("majorSearch").oninput=()=>refreshChoices();
     col.onchange=()=>refreshChoices();
-    dep.onchange=age.oninput=unit.onchange=updateNote;
+    year.onchange=dep.onchange=age.oninput=unit.onchange=updateNote;
     dialog.oncancel=e=>{if(!getState().profile.department)e.preventDefault()};
     $("dismissProfile").onclick=()=>{
       dialog.close();
@@ -200,10 +222,10 @@
       e.preventDefault();
       const s=getState(),p=s.profile, next=draft(), name=next.department;
       if(!majors[name]||!next.age)return;
-      if(!p.department&&!s.experiences.length&&!p.totalCred)p.grade=estimate(next)+"학년 1학기";
+      p.grade=grade.value||estimate(next)+"학년 1학기";
       Object.assign(p,next,{deptKey:code(name)});
       s.lastPlaybook=null;$("jsonPasteInput").value="";
-      preview=0;count=8;save();sync();dialog.close();render();go("viewStatus");
+      preview=0;count=8;save();sync();dialog.close();render();go("viewGrad");
       toast(name+" 쿠가 준비됐어요.");
     };
     $("targetForm").onsubmit=e=>{
@@ -213,13 +235,13 @@
       if (g.major+g.liberal>g.total||g.design>g.major||g.msc>g.total){
         toast("전공·교양 합계와 설계·MSC 목표를 확인해 주세요.");return;
       }
-      p.goals={...p.goals,[name]:g};
+      p.goals={...p.goals,[goalKey(p)]:g};
       $("targetPanel").open=false;getState().lastPlaybook=null;save();render();toast("이수 목표를 저장했어요.");
     };
     $("targetForm").onclick=e=>{
       if(e.target.id!=="clearTargets")return;
       const p=getState().profile;
-      if(p.goals)delete p.goals[majorOf(p)];
+      if(p.goals){delete p.goals[goalKey(p)];if(entry(p)==="2023"&&catalogName(p)===majorOf(p))delete p.goals[majorOf(p)];}
       getState().lastPlaybook=null;save();render();
     };
     $("growthBook").onclick=e=>{
@@ -247,9 +269,9 @@
       const s=getState(),p=s.profile,name=majorOf(p),info=majors[name],r=m.rule;
       $("restoreProfile").classList.toggle("hidden",s.sample==null);
       $("inDept").textContent=`${name||"소속 미설정"} · ${ageText(p)}　변경`;
-      $("englishTarget").textContent=r.engCourses?`/ ${r.engCourses}과목`:"목표 없음";
+      $("englishTarget").textContent=r.engCourses?`/ ${r.engCourses}과목`:r.englishUnknown?"요람 확인":"목표 없음";
       if(!info)return;
-      const newKey=name+note(r);
+      const newKey=goalKey(p)+note(r);
       if(targetKey!==newKey){
         targetKey=newKey;
         $("targetForm").innerHTML=Object.keys(text).map(k=>`<label class="field">${text[k]}<input type="number" min="${["total","major","liberal"].includes(k)?1:0}" max="${limits[k]}" required name="${k}" value="${Number(r[k])}"></label>`).join("")+
@@ -257,7 +279,8 @@
       }
       $("careerCard").innerHTML=`<div class="line"><strong>${esc(info.track)}</strong><span class="ku-tag">${esc(ageText(p))}</span></div>
         <p>${esc(info.keywords.join(" · "))}</p>
-        <div class="line careerLinks"><a href="https://www.konkuk.ac.kr/bulletins23/32688/subview.do" target="_blank" rel="noopener">요람 ↗</a><button type="button" id="setGoals">목표 수정</button></div>`;
+        <p>${esc(note(r))}</p>
+        <div class="line careerLinks"><a href="${esc(safeLink(r.source)||"https://www.konkuk.ac.kr/konkuk/index.do")}" target="_blank" rel="noopener">${r.source?entry(p)+" 요람":"학교"} ↗</a><button type="button" id="setGoals">목표 수정</button></div>`;
       $("setGoals").onclick=()=>{$("targetPanel").open=true;$("targetPanel").scrollIntoView({block:"center"})};
       if(status)showKu(m);
       drawFeed();
@@ -424,5 +447,5 @@
     return result;
   }
 
-  window.Campus={install,ruleFor,trackQuest,ageText,context,sample,storage,ageCheck,matching,stage,connect,setupAI,aiConfig,callAI,safeLink};
+  window.Campus={entry,yearly,goalKey,catalogName,feed:()=>feed,install,ruleFor,trackQuest,ageText,context,sample,storage,ageCheck,matching,stage,connect,setupAI,aiConfig,callAI,safeLink};
 })();

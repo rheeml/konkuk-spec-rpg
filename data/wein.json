@@ -1,0 +1,1288 @@
+{
+  "updatedAt": "2026-12-20",
+  "portal": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+  "handbook": "https://job.konkuk.ac.kr/bbs/job/4083/1167181/artclView.do?layout=unknown",
+  "pdf": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do",
+  "board": "https://www.konkuk.ac.kr/konkuk/2240/subview.do",
+  "items": [
+    {
+      "id": "wein-job-1214771",
+      "kind": "notice",
+      "title": "eDISC 커리어로드맵 디벨롭 워크숍",
+      "source": "건국대 취창업 공지",
+      "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214771/view.do",
+      "publishedAt": "2026-12-15",
+      "category": "진로·취업",
+      "deadline": null,
+      "startsOn": "2026-12-30",
+      "endsOn": "2026-12-30",
+      "season": "동계",
+      "organizer": "진로취업센터",
+      "summary": "12월 30일 14~17시 온라인으로 직무를 찾고 AI로 진로 계획을 세워요. 재·휴학생 대상이며 위인전에서 신청해요.",
+      "tags": [
+        "위인전",
+        "직무 탐색",
+        "AI"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기",
+      "grades": [],
+      "department": null,
+      "mileage": "",
+      "certification": ""
+    },
+    {
+      "id": "wein-job-1213021",
+      "kind": "notice",
+      "title": "동계 JUNIOR ELITE",
+      "source": "건국대 취창업 공지",
+      "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1213021/view.do",
+      "publishedAt": "2026-11-26",
+      "category": "진로·취업",
+      "deadline": null,
+      "startsOn": "2026-12-21",
+      "endsOn": "2027-01-15",
+      "season": "동계",
+      "organizer": "대학일자리플러스센터",
+      "summary": "1~4학년 재·휴학생 등 대상. 인턴과 현장실습 지원을 연습해요. 회차 이틀 전 정오까지, 월요일 특강은 전 주 금요일 정오까지 신청해요.",
+      "tags": [
+        "자소서",
+        "인턴",
+        "면접"
+      ],
+      "applyUrl": "https://forms.gle/czzufrNkiEybmwie8",
+      "applyLabel": "신청 폼",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "mileage": "최대 80점",
+      "certification": "인증",
+      "handbookNo": 20
+    },
+    {
+      "id": "wein-job-1214029",
+      "kind": "notice",
+      "title": "동계 ELITE",
+      "source": "건국대 취창업 공지",
+      "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214029/view.do",
+      "publishedAt": "2026-12-07",
+      "category": "진로·취업",
+      "deadline": null,
+      "startsOn": "2026-12-21",
+      "endsOn": "2027-01-17",
+      "season": "동계",
+      "organizer": "대학일자리플러스센터",
+      "summary": "진로·취업·통합 중 한 과정을 선택해요. 3·4학년 재학생 중심으로 운영하며 휴학생·졸업생 등은 인증 조건을 별도로 확인하세요.",
+      "tags": [
+        "직무 분석",
+        "자소서",
+        "모의면접"
+      ],
+      "applyUrl": "https://forms.gle/qgu5KferNBVg2X1h7",
+      "applyLabel": "신청 폼",
+      "grades": [
+        3,
+        4
+      ],
+      "department": null,
+      "mileage": "인증 시 20점",
+      "certification": "인증",
+      "handbookNo": 21
+    },
+    {
+      "id": "wein-job-1214677",
+      "kind": "notice",
+      "title": "동계 반도체 실습 프로그램",
+      "source": "건국대 취창업 공지",
+      "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214677/view.do",
+      "publishedAt": "2026-12-14",
+      "category": "학습·연구",
+      "deadline": null,
+      "startsOn": "2027-01-11",
+      "endsOn": "2027-01-16",
+      "season": "동계",
+      "organizer": "대학일자리플러스센터",
+      "summary": "12월 22일 오전 10시 접수 시작. 이론과 실습을 함께 듣는 과정은 건국대생 12명을 선발해요. 신청서와 전 일정 참석이 필요해요.",
+      "tags": [
+        "반도체",
+        "직무 분석",
+        "공정"
+      ],
+      "applyUrl": "https://forms.gle/SBhTPek84SMQVuw27",
+      "applyLabel": "신청 폼",
+      "grades": [],
+      "department": null,
+      "mileage": "",
+      "certification": "",
+      "opensOn": "2026-12-22"
+    },
+    {
+      "id": "wein-2026-01",
+      "kind": "catalog",
+      "handbookNo": 1,
+      "title": "전공 및 진로탐색 구슬(KUSLS) 길잡이",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "KU자유전공학부",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=12",
+      "page": 22,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "진로·취업",
+      "summary": "흥미와 적성을 바탕으로 전공 선택과 수강 계획을 세워요.",
+      "certification": "조건부 인증",
+      "season": "1학기·2학기",
+      "mileage": "10~40점",
+      "grades": [
+        1
+      ],
+      "department": "KU자유전공학부",
+      "tags": [
+        "종합적 사고력",
+        "KU자유전공학부"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-02",
+      "kind": "catalog",
+      "handbookNo": 2,
+      "title": "학[學]-UP! 프로그램",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "WE人교육센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=12",
+      "page": 23,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "학습·연구",
+      "summary": "매주 공부 계획을 실행하고 점검하는 습관을 만들어요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "10~60점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "성실성",
+        "WE人교육센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-03",
+      "kind": "catalog",
+      "handbookNo": 3,
+      "title": "학습법 워크숍",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "WE人교육센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=13",
+      "page": 24,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "학습·연구",
+      "summary": "대면 워크숍이나 온라인 특강에서 공부 방법을 익혀요.",
+      "certification": "인증",
+      "season": "1학기·2학기·하계·동계",
+      "mileage": "10~30점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "주도성",
+        "WE人교육센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-04",
+      "kind": "catalog",
+      "handbookNo": 4,
+      "title": "학습공동체 Learning & Sharing +",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "WE人교육센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=13",
+      "page": 25,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "학습·연구",
+      "summary": "동료와 함께 전공 또는 융합 주제를 정해 공부해요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "40~80점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "주도성",
+        "WE人교육센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-05",
+      "kind": "catalog",
+      "handbookNo": 5,
+      "title": "자기주도 및 창의적 경험을 지원하는 학생 공모전",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "WE人교육센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=14",
+      "page": 26,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "공모·창작",
+      "summary": "사회 문제를 분석하고 직접 구상한 해법을 공모전에 제출해요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "20점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "종합적 사고력",
+        "WE人교육센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-06",
+      "kind": "catalog",
+      "handbookNo": 6,
+      "title": "인권센터 집단상담 프로그램",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "인권센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=14",
+      "page": 27,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "상담·소통",
+      "summary": "인권과 성평등을 주제로 함께 이야기하는 소그룹 상담이에요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "50점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "소통역량",
+        "인권센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-07",
+      "kind": "catalog",
+      "handbookNo": 7,
+      "title": "인권 서포터즈 프로그램",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "인권센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=15",
+      "page": 28,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "봉사·참여",
+      "summary": "대학 내 인권과 성평등에 관한 인식 개선 활동에 참여해요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "90점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "소통역량",
+        "인권센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-08",
+      "kind": "catalog",
+      "handbookNo": 8,
+      "title": "인권센터 인권 강좌",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "인권센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=15",
+      "page": 29,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "상담·소통",
+      "summary": "전문가와 함께 차별과 인권 침해에 대처하는 방법을 배워요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "10~40점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "글로벌 시민의식",
+        "인권센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-09",
+      "kind": "catalog",
+      "handbookNo": 9,
+      "title": "수요자 맞춤형 집단상담 프로그램",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "심리상담센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=16",
+      "page": 30,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "상담·소통",
+      "summary": "또래와 대화하며 대학생활의 고민과 해결 방법을 살펴봐요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "30점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "소통역량",
+        "심리상담센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-10",
+      "kind": "catalog",
+      "handbookNo": 10,
+      "title": "KU상담센터 서포터즈",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "심리상담센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=16",
+      "page": 31,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "봉사·참여",
+      "summary": "또래 상담 활동으로 학우의 적응과 진로 탐색을 도와요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "90점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "소통역량",
+        "심리상담센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-11",
+      "kind": "catalog",
+      "handbookNo": 11,
+      "title": "위인전 심리검사 해석 워크숍",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "심리상담센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=17",
+      "page": 32,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "상담·소통",
+      "summary": "성격, 적성, 학습전략 검사 결과를 읽고 생활에 적용해요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "20점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "종합적 사고력",
+        "심리상담센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-12",
+      "kind": "catalog",
+      "handbookNo": 12,
+      "title": "학생 해외탐방 프로그램",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "학생지원팀",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=17",
+      "page": 33,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "국제·문화",
+      "summary": "해외 문화와 교육 현장을 탐방해요. 일정과 참가비를 확인하세요.",
+      "certification": "인증",
+      "season": "하계",
+      "mileage": "40점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "글로벌 시민의식",
+        "학생지원팀"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-13",
+      "kind": "catalog",
+      "handbookNo": 13,
+      "title": "KUmbrella 국내봉사",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "사회봉사센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=18",
+      "page": 34,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "봉사·참여",
+      "summary": "교내 구성원과 함께 지역 사회의 이웃을 돕는 봉사에 참여해요.",
+      "certification": "인증",
+      "season": "2학기·하계",
+      "mileage": "10점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "소통역량",
+        "사회봉사센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-14",
+      "kind": "catalog",
+      "handbookNo": 14,
+      "title": "지속가능한 환경을 위한 KU그린봉사단",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "사회봉사센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=18",
+      "page": 35,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "봉사·참여",
+      "summary": "환경 문제를 다루는 캠퍼스 봉사활동을 기획하고 실천해요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "20점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "글로벌 시민의식",
+        "사회봉사센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-15",
+      "kind": "catalog",
+      "handbookNo": 15,
+      "title": "KUmbrella 성신의 해외봉사",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "사회봉사센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=19",
+      "page": 36,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "봉사·참여",
+      "summary": "해외 주거 취약계층의 생활 환경 개선에 참여해요.",
+      "certification": "조건부 인증",
+      "season": "동계",
+      "mileage": "40점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "글로벌 시민의식",
+        "사회봉사센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-16",
+      "kind": "catalog",
+      "handbookNo": 16,
+      "title": "지역사회 봉사단 KU 네이버스",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "사회봉사센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=19",
+      "page": 37,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "봉사·참여",
+      "summary": "지역사회의 불평등과 인권 문제에 관심을 갖고 봉사 방법을 찾아요.",
+      "certification": "조건부 인증",
+      "season": "1학기·2학기",
+      "mileage": "20점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "글로벌 시민의식",
+        "사회봉사센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-17",
+      "kind": "catalog",
+      "handbookNo": 17,
+      "title": "직무의 발견",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "진로취업센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=20",
+      "page": 38,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "진로·취업",
+      "summary": "산업별 현직자의 경험을 듣고 관심 직무에 필요한 역량을 찾아요.",
+      "certification": "인증",
+      "season": "동계",
+      "mileage": "10점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "주도성",
+        "진로취업센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-18",
+      "kind": "catalog",
+      "handbookNo": 18,
+      "title": "진로의 발견",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "진로취업센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=20",
+      "page": 39,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "진로·취업",
+      "summary": "데이터와 AI 도구를 활용해 진로 계획을 구체화해요.",
+      "certification": "인증",
+      "season": "1학기·2학기·하계·동계",
+      "mileage": "10점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "종합적 사고력",
+        "진로취업센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-19",
+      "kind": "catalog",
+      "handbookNo": 19,
+      "title": "릴레이 직무 컨설팅",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "대학일자리플러스 사업운영센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=21",
+      "page": 40,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "진로·취업",
+      "summary": "직무별 특강과 취업 실습에 참여해요. 위인전 공지에서 운영사 신청 방법을 확인하세요.",
+      "certification": "인증",
+      "season": "1학기",
+      "mileage": "10~60점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "주도성",
+        "대학일자리플러스 사업운영센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-22",
+      "kind": "catalog",
+      "handbookNo": 22,
+      "title": "글쓰기 클리닉",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "상허교양대학 교양교육센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=22",
+      "page": 43,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "학습·연구",
+      "summary": "일대일 첨삭으로 글을 다듬거나 에세이 경진대회에 참여해요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "10~30점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "소통역량",
+        "상허교양대학 교양교육센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-23",
+      "kind": "catalog",
+      "handbookNo": 23,
+      "title": "성신의 토론 콘테스트",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "상허교양대학 교양교육센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=23",
+      "page": 44,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "공모·창작",
+      "summary": "사회적 쟁점에 관한 논제를 제안하거나 토론대회에서 논증을 펼쳐요.",
+      "certification": "조건부 인증",
+      "season": "1학기·2학기",
+      "mileage": "10~30점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "종합적 사고력",
+        "상허교양대학 교양교육센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-24",
+      "kind": "catalog",
+      "handbookNo": 24,
+      "title": "기초교양 SW클리닉",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "상허교양대학 교양교육센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=23",
+      "page": 45,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "학습·연구",
+      "summary": "프로그래밍을 처음 배우는 학생을 위한 일대일 보충 지도예요.",
+      "certification": "조건부 인증",
+      "season": "1학기·2학기",
+      "mileage": "10~30점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "종합적 사고력",
+        "상허교양대학 교양교육센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-25",
+      "kind": "catalog",
+      "handbookNo": 25,
+      "title": "학부생 연구인턴 프로그램(RUS)",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "대학원 행정실",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=24",
+      "page": 46,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "학습·연구",
+      "summary": "연구실에서 지도받으며 연구 주제를 정하고 실험과 분석을 경험해요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "30점",
+      "grades": [
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "종합적 사고력",
+        "대학원 행정실"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-26",
+      "kind": "catalog",
+      "handbookNo": 26,
+      "title": "대학혁신지원사업 서포터즈",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "혁신지원사업센터",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=24",
+      "page": 47,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "봉사·참여",
+      "summary": "사업 참여자를 인터뷰하고 비교과 프로그램 개선 의견을 정리해요.",
+      "certification": "조건부 인증",
+      "season": "1학기·2학기",
+      "mileage": "20점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "창의역량",
+        "혁신지원사업센터"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-27",
+      "kind": "catalog",
+      "handbookNo": 27,
+      "title": "Intercultural Seminar",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "국제처 국제교류협력팀",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=25",
+      "page": 48,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "국제·문화",
+      "summary": "해외 연사와 다양한 문화권의 사회 문제를 토론해요.",
+      "certification": "인증",
+      "season": "1학기·2학기·하계·동계",
+      "mileage": "10~50점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "글로벌 시민의식",
+        "국제처 국제교류협력팀"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-28",
+      "kind": "catalog",
+      "handbookNo": 28,
+      "title": "교육공학과 M.E.A.N. 전시회",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "교육공학과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=25",
+      "page": 49,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "공모·창작",
+      "summary": "팀 단위로 개발한 교육 프로그램과 교수 매체를 전시해요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "90점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": "교육공학과",
+      "tags": [
+        "종합적 사고력",
+        "교육공학과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-29",
+      "kind": "catalog",
+      "handbookNo": 29,
+      "title": "교육공학포럼",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "교육공학과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=26",
+      "page": 50,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "진로·취업",
+      "summary": "교육 현장 전문가의 강연으로 교수 설계와 콘텐츠 개발 직무를 살펴봐요.",
+      "certification": "조건부 인증",
+      "season": "1학기·2학기",
+      "mileage": "10~40점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": "교육공학과",
+      "tags": [
+        "주도성",
+        "교육공학과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-30",
+      "kind": "catalog",
+      "handbookNo": 30,
+      "title": "맞춤형 창업 K-FOOD 인턴십",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "축산식품생명공학과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=26",
+      "page": 51,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "진로·취업",
+      "summary": "식품 시장을 조사하고 제품 아이디어를 개발해 창업에 도전해요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "60점",
+      "grades": [
+        2,
+        3,
+        4
+      ],
+      "department": "축산식품생명공학과",
+      "tags": [
+        "창의역량",
+        "축산식품생명공학과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-31",
+      "kind": "catalog",
+      "handbookNo": 31,
+      "title": "드론 경진대회(FLY WITH DRONE)",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "스마트운행체공학과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=27",
+      "page": 52,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "공모·창작",
+      "summary": "산업체와 연계해 드론 기술 문제를 해결하고 경진대회를 운영해요.",
+      "certification": "인증",
+      "season": "1학기·2학기",
+      "mileage": "50점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": "스마트운행체공학과",
+      "tags": [
+        "창의역량",
+        "스마트운행체공학과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-32",
+      "kind": "catalog",
+      "handbookNo": 32,
+      "title": "기후 워크숍 · 답사로 배우는 지리와 기후",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "지리학과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=27",
+      "page": 53,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "학습·연구",
+      "summary": "현장 답사와 토론으로 지리와 기후를 공부해요.",
+      "certification": "인증",
+      "season": "미정",
+      "mileage": "50점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "종합적 사고력",
+        "지리학과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-33",
+      "kind": "catalog",
+      "handbookNo": 33,
+      "title": "지리답사·세미나 · 지역의 기억, 오늘의 도시",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "지리학과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=28",
+      "page": 54,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "학습·연구",
+      "summary": "답사지 자료를 조사하고 도시를 관찰한 결과를 토론해요.",
+      "certification": "조건부 인증",
+      "season": "1학기·2학기",
+      "mileage": "10~60점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "종합적 사고력",
+        "지리학과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-34",
+      "kind": "catalog",
+      "handbookNo": 34,
+      "title": "참여형 역사답사 교육프로그램",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "사학과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=28",
+      "page": 55,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "국제·문화",
+      "summary": "서울의 역사와 문화를 소개하는 체험 수업을 기획해요.",
+      "certification": "조건부 인증",
+      "season": "1학기·하계",
+      "mileage": "30점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": "사학과",
+      "tags": [
+        "주도성",
+        "사학과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-35",
+      "kind": "catalog",
+      "handbookNo": 35,
+      "title": "박물관 속 역사문화유산탐방",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "사학과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=29",
+      "page": 56,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "국제·문화",
+      "summary": "초등학생을 대상으로 박물관 문화유산 체험을 운영해요.",
+      "certification": "조건부 인증",
+      "season": "1학기·하계",
+      "mileage": "40점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": "사학과",
+      "tags": [
+        "종합적 사고력",
+        "사학과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-36",
+      "kind": "catalog",
+      "handbookNo": 36,
+      "title": "광진, 너른 나루[廣津]를 가로지르며",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "사학과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=29",
+      "page": 57,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "국제·문화",
+      "summary": "청소년과 광진구 유적지를 답사하며 역사를 설명해요.",
+      "certification": "조건부 인증",
+      "season": "1학기·하계",
+      "mileage": "20점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": "사학과",
+      "tags": [
+        "종합적 사고력",
+        "사학과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-37",
+      "kind": "catalog",
+      "handbookNo": 37,
+      "title": "ESG 지속가능경영 보고서의 분석과 이해",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "경영학과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=30",
+      "page": 58,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "공모·창작",
+      "summary": "기업 보고서를 분석하고 K-ESG 지표를 적용하는 경진대회예요.",
+      "certification": "인증",
+      "season": "하계·동계",
+      "mileage": "50점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "종합적 사고력",
+        "경영학과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-38",
+      "kind": "catalog",
+      "handbookNo": 38,
+      "title": "KUME 연주 프로그램(추계음악회)",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "음악교육과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=30",
+      "page": 59,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "국제·문화",
+      "summary": "전공 연주 무대를 준비하며 연주와 무대 매너를 익혀요.",
+      "certification": "인증",
+      "season": "2학기",
+      "mileage": "50점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": "음악교육과",
+      "tags": [
+        "소통역량",
+        "음악교육과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-39",
+      "kind": "catalog",
+      "handbookNo": 39,
+      "title": "TEACHER 멘토링",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "일어교육과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=31",
+      "page": 60,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "진로·취업",
+      "summary": "현직 교사에게 일본어 교직과 임용시험 준비 방법을 들어요.",
+      "certification": "조건부 인증",
+      "season": "1학기·2학기",
+      "mileage": "10점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "주도성",
+        "일어교육과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-40",
+      "kind": "catalog",
+      "handbookNo": 40,
+      "title": "맞춤형 취업인재양성 프로그램",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "일어교육과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=31",
+      "page": 61,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "진로·취업",
+      "summary": "일본어를 활용할 수 있는 외국계 기업의 업무를 탐색해요.",
+      "certification": "조건부 인증",
+      "season": "1학기·2학기",
+      "mileage": "10점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "소통역량",
+        "일어교육과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    },
+    {
+      "id": "wein-2026-41",
+      "kind": "catalog",
+      "handbookNo": 41,
+      "title": "일본어 스피치 대회",
+      "source": "건국대 위인교육센터 · 2026 핸드북",
+      "organizer": "일어교육과",
+      "url": "https://job.konkuk.ac.kr/bbs/job/4083/1205747/download.do#page=32",
+      "page": 62,
+      "publishedAt": "2026-02-10",
+      "deadline": null,
+      "category": "공모·창작",
+      "summary": "일본어 문학 작품을 낭독하며 발음과 표현을 연습해요.",
+      "certification": "인증 구분 확인",
+      "season": "1학기",
+      "mileage": "30점",
+      "grades": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "department": null,
+      "tags": [
+        "소통역량",
+        "일어교육과"
+      ],
+      "applyUrl": "https://wein.konkuk.ac.kr/redirect?url=/ptfol/imng/comprSbjtMngt/icmpNsbjtApl/genl/findTotPcondList.do",
+      "applyLabel": "위인전에서 찾기"
+    }
+  ]
+}

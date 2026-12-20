@@ -1286,6 +1286,7 @@
     }
   </style>
   <link rel="stylesheet" href="styles/campus.css">
+  <link rel="stylesheet" href="styles/life.css">
 </head>
 <body>
   <dialog id="profileDialog" aria-labelledby="setupTitle">
@@ -1307,6 +1308,10 @@
       <div class="pair">
         <label class="field">나이 기준<select id="ageType"><option value="full">만 나이</option><option value="year">연나이</option></select></label>
         <label class="field">나이<input id="ageInput" min="1" max="120" type="number" inputmode="numeric" placeholder="숫자로 입력" required></label>
+      </div>
+      <div class="pair">
+        <label class="field">입학 연도 · 요람<select id="profileYear"></select></label>
+        <label class="field">현재 학년 · 학기<select id="profileGrade"></select></label>
       </div>
       <div class="profileNote" id="profilePreview" aria-live="polite"></div>
       <div class="setupActions">
@@ -1359,8 +1364,10 @@
             <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
           </svg>
         </button>
+        <button type="button" id="openTools" aria-label="메뉴 열기" class="icon-circle-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       </div>
     </header>
+    <dialog id="lifeSheet" aria-labelledby="sheetLabel"></dialog>
 
     <div id="apiDrawer" class="api-drawer hidden">
       <div class="line"><strong>AI 연결 설정</strong><span id="apiModePill" class="pill"></span></div>
@@ -1383,7 +1390,17 @@
     </div>
 
     <!-- Main Mobile Content Area -->
-    <main class="app-main">
+    <dialog id="appMenu" aria-label="내 쿠와 활동">
+      <div class="lifeHeading"><h2>내 쿠와 활동</h2><button class="x-btn" data-close aria-label="닫기">×</button></div>
+      <div class="toolGrid">
+        <button data-open="viewStatus">쿠 상태창</button>
+        <button data-open="viewQuests">퀘스트 <span id="navQuestBadge"></span></button>
+        <button data-open="viewExp">경험로그 <span id="navExpBadge"></span></button>
+        <button data-open="viewFeed">맞춤 알림 <span id="newsBadge"></span></button>
+        <button data-open="viewPlaybook">AI 공략집</button>
+        <button data-act="profile">프로필 수정</button>
+      </div>
+      <p class="miniCopy">가상 학생으로 체험한 뒤 내 기록으로 돌아올 수 있어요.</p>
       <!-- Top Quick Bar: Sample Preset + Reset -->
       <div class="quick-bar">
         <select id="sampleChoice" class="select" aria-label="체험할 샘플">
@@ -1392,11 +1409,25 @@
         <button type="button" id="btnLoadSample" class="btn btn-ku btn-sm">샘플 불러오기</button>
         <button type="button" id="btnReset" class="btn btn-ghost btn-sm">초기화</button>
       </div>
+    </dialog>
+    <main class="app-main">
       <button type="button" id="restoreProfile" class="hidden">샘플 체험 중 · 복귀 ↩</button>
 
       <!-- =====================================================
            TAB 1: 퀘스트
            ===================================================== -->
+      <div id="toolBack" hidden><button type="button" data-act="back">‹ 돌아가기</button><button type="button" data-act="menu">내 쿠와 활동 ☰</button></div>
+      <section id="viewGrad" class="tab-view life active" aria-label="졸업 시뮬레이션">
+        <div class="lifeHeading"><h2>졸업 시뮬레이션</h2><select id="studyYear" aria-label="졸업요건 입학 연도"></select></div>
+        <div class="studyHero">
+          <div id="studyMain"></div><div id="homeKu"></div>
+          <div id="studyBar"></div>
+        </div>
+        <div id="studyContent" class="lifeStack"></div>
+      </section>
+      <section id="viewWein" class="tab-view life" aria-label="위인전 비교과"></section>
+      <section id="viewSpec" class="tab-view life" aria-label="스펙과 지원 관리"></section>
+      <section id="viewCareer" class="tab-view life" aria-label="취업 준비도"></section>
       <section id="viewQuests" class="tab-view" aria-label="퀘스트 보드">
         <!-- Quest Board -->
         <div class="board-card">
@@ -1434,7 +1465,7 @@
       <!-- =====================================================
            TAB 2: 상태창 (기본 홈 · 내 캐릭터 시트 · 스펙 수정)
            ===================================================== -->
-      <section id="viewStatus" class="tab-view active" aria-label="내 상태창">
+      <section id="viewStatus" class="tab-view" aria-label="내 상태창">
         <div class="kuStage">
           <div class="line"><div><span class="kicker" id="avatarCampus"></span><h2 id="avatarTitle">나의 쿠</h2></div><button type="button" data-profile class="lightPill">프로필 수정</button></div>
           <div id="kuViewport" aria-label="드래그로 돌리고 누르면 반응하는 쿠"></div>
@@ -1534,8 +1565,7 @@
 
           <!-- Konkuk Official Links -->
           <div class="ref-links">
-            <a class="ref-link" href="https://www.konkuk.ac.kr/bulletins23/33041/subview.do" target="_blank" rel="noopener noreferrer">ABEEK 요람 ↗</a>
-            <a class="ref-link" href="https://www.konkuk.ac.kr/bulletins23/32688/subview.do" target="_blank" rel="noopener noreferrer">졸업요건 ↗</a>
+            <button class="btn btn-sm btn-ghost" data-open="viewGrad">내 학번 요람 및 졸업 시뮬레이션</button>
           </div>
         </div>
 
@@ -1576,15 +1606,15 @@
             </div>
             <div class="form-field">
               <label class="form-label" for="inTotalCred">총 이수학점 <span id="hintTotal" class="form-hint font-mono-num">/ 132</span></label>
-              <input id="inTotalCred" class="input font-mono-num" type="number" min="0" max="200" step="1" />
+              <input id="inTotalCred" class="input font-mono-num" type="number" min="0" max="300" step="0.5" />
             </div>
             <div class="form-field">
               <label class="form-label" for="inMajorCred">전공 학점 <span id="hintMajor" class="form-hint font-mono-num">/ 60</span></label>
-              <input id="inMajorCred" class="input font-mono-num" type="number" min="0" max="150" step="1" />
+              <input id="inMajorCred" class="input font-mono-num" type="number" min="0" max="260" step="0.5" />
             </div>
             <div class="form-field">
               <label class="form-label" for="inLiberalCred">교양 학점 <span id="hintLiberal" class="form-hint font-mono-num">/ 29</span></label>
-              <input id="inLiberalCred" class="input font-mono-num" type="number" min="0" max="100" step="1" />
+              <input id="inLiberalCred" class="input font-mono-num" type="number" min="0" max="150" step="0.5" />
             </div>
             <div class="form-field">
               <label class="form-label" for="inGpa">평균 평점 <span class="form-hint font-mono-num">/ 4.5</span></label>
@@ -1592,15 +1622,15 @@
             </div>
             <div class="form-field" id="wrapMsc">
               <label class="form-label" for="inMscCred">ABEEK MSC <span id="hintMsc" class="form-hint font-mono-num">/ 24</span></label>
-              <input id="inMscCred" class="input font-mono-num" type="number" min="0" max="60" step="1" />
+              <input id="inMscCred" class="input font-mono-num" type="number" min="0" max="100" step="0.5" />
             </div>
             <div class="form-field" id="wrapDesign">
               <label class="form-label" for="inDesignCred">ABEEK 설계 <span id="hintDesign" class="form-hint font-mono-num">/ 12</span></label>
-              <input id="inDesignCred" class="input font-mono-num" type="number" min="0" max="30" step="1" />
+              <input id="inDesignCred" class="input font-mono-num" type="number" min="0" max="80" step="0.5" />
             </div>
             <div class="form-field">
               <label class="form-label" for="inEngCourses">전공 영어강의 <span id="englishTarget" class="form-hint font-mono-num">/ 2과목</span></label>
-              <input id="inEngCourses" class="input font-mono-num" type="number" min="0" max="10" step="1" />
+              <input id="inEngCourses" class="input font-mono-num" type="number" min="0" max="50" step="1" />
             </div>
             <div class="form-field">
               <label class="form-label" for="inToeic">TOEIC 점수 <span class="form-hint font-mono-num">0~990</span></label>
@@ -1762,44 +1792,11 @@
       </section>
     </main>
 
-    <!-- Fixed Bottom Menu Bar (상태창 centered) -->
     <nav class="bottom-nav" aria-label="하단 메인 메뉴">
-      <button class="nav-tab" type="button" data-tab="viewQuests">
-        <span id="navQuestBadge" class="nav-badge font-mono-num">0</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 11l3 3L22 4"/>
-          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-        </svg>
-        <span>퀘스트</span>
-      </button>
-
-      <button class="nav-tab" type="button" data-tab="viewFeed">
-        <span id="newsBadge" class="nav-badge hidden"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg><span>맞춤 알림</span>
-      </button>
-
-      <button class="nav-tab active nav-center" type="button" data-tab="viewStatus">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        </svg>
-        <span>상태창</span>
-      </button>
-
-      <button class="nav-tab" type="button" data-tab="viewExp">
-        <span id="navExpBadge" class="nav-badge green font-mono-num">0</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-        </svg>
-        <span>경험로그</span>
-      </button>
-
-      <button class="nav-tab" type="button" data-tab="viewPlaybook">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/>
-        </svg>
-        <span>AI 공략집</span>
-      </button>
+      <button type="button" data-tab="viewGrad" class="nav-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5L2 8zm4 3v6c4 3 8 3 12 0v-6M22 8v8"/></svg><span>졸업</span></button>
+      <button type="button" data-tab="viewWein" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 21V10M12 15C6 16 3 12 3 6c6 0 9 3 9 9Zm0-4c0-6 4-9 10-9 0 6-4 9-10 9ZM6 21h12"/></svg><span>비교과</span></button>
+      <button type="button" data-tab="viewSpec" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14v17H5zM9 2h6v4H9zM8 12l2 2 5-5M9 18h6"/></svg><span>스펙</span></button>
+      <button type="button" data-tab="viewCareer" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12q9 4 18 0M12 13v3"/></svg><span>취업</span></button>
     </nav>
   </div>
 
@@ -1808,6 +1805,8 @@
   <script src="assets/ku.js"></script>
   <script src="js/avatar.js"></script>
   <script src="js/campus.js"></script>
+  <script src="js/path-core.js"></script>
+  <script src="js/life.js"></script>
   <script>
     (() => {
       "use strict";
@@ -2034,7 +2033,7 @@
       }
 
       let state = loadState();
-      let activeTabId = "viewStatus";
+      let activeTabId = "viewGrad";
       let radarChartInstance = null;
 
       function loadState() {
@@ -2082,15 +2081,17 @@
         const totalRatio = clamp((p.totalCred || 0) / rule.total, 0, 1);
         const majorRatio = clamp((p.majorCred || 0) / rule.major, 0, 1);
         const liberalRatio = clamp((p.liberalCred || 0) / rule.liberal, 0, 1);
-        const mscRatio = rule.msc ? clamp((p.mscCred || 0) / rule.msc, 0, 1) : 1;
-        const designRatio = rule.design ? clamp((p.designCred || 0) / rule.design, 0, 1) : 1;
+        const mscRatio = rule.msc ? clamp((p.mscCred || 0) / rule.msc, 0, 1) : 0;
+        const designRatio = rule.design ? clamp((p.designCred || 0) / rule.design, 0, 1) : 0;
         const engRatio = rule.engCourses ? clamp((p.engCourses || 0) / rule.engCourses, 0, 1) : 0;
         const extraReqRatio = (p.capstoneDone ? 0.5 : 0) + (p.internshipDone ? 0.5 : 0);
 
         let gradPct = rule.isAbeek
           ? totalRatio * 30 + majorRatio * 25 + liberalRatio * 15 + mscRatio * 10 + designRatio * 10 + engRatio * 5 + extraReqRatio * 5
           : totalRatio * 38 + majorRatio * 32 + liberalRatio * 18 + engRatio * 6 + extraReqRatio * 6;
-        if(!rule.engCourses)gradPct *= 100 / (rule.isAbeek ? 95 : 94);
+        const omitted = (rule.engCourses ? 0 : rule.isAbeek ? 5 : 6)
+          + (rule.isAbeek && !rule.design ? 10 : 0) + (rule.isAbeek && !rule.msc ? 10 : 0);
+        gradPct *= 100 / (100 - omitted);
         gradPct = Math.round(gradPct * 10) / 10;
 
         const missing = {
@@ -2222,7 +2223,7 @@
           quests.push({
             id: "auto_abeek_msc",
             category: "ABEEK MSC",
-            title: `MSC(지정교양) ${missing.msc}학점 채우기`,
+            title: `MSC ${missing.msc}학점 채우기`,
             desc: "소속 학과의 인증 편람에서 필수·선택 과목과 인정 학점을 확인하세요.",
             exp: 260,
             theme: "blue"
@@ -2429,6 +2430,11 @@
         sync:syncInputsFromState, base:DEPT_RULES
       });
 
+      const life=window.KUHub.connect({
+        getState:()=>state, save:saveState, metrics:()=>computeMetrics(state), render:renderAll, go:switchTab,
+        toast:showToast, escape:escapeHtml, campus, sync:syncInputsFromState, clearJob:clearJobResult
+      });
+
       function switchTab(tabId) {
         activeTabId = tabId;
         if(tabId==="viewFeed")campus.markSeen();
@@ -2439,6 +2445,7 @@
         document.querySelectorAll(".nav-tab").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.tab === tabId);
         });
+        life.show(tabId);
         window.scrollTo({ top: 0, behavior: "instant" });
 
         // Ensure Chart.js radar resizes cleanly when opening 상태창
@@ -2529,20 +2536,20 @@
           : `MAX LEVEL (${m.totalExp.toLocaleString()} EXP)`;
 
         // Department hints & ABEEK fields
-        el.deptRuleHint.textContent = r.isAbeek
+        el.deptRuleHint.textContent = r.isAbeek && r.design
           ? `총 ${r.total} · 전공 ${r.major} · 설계 ${r.design}`
           : `총 ${r.total} · 전공 ${r.major} · 교양 ${r.liberal}`;
         el.hintTotal.textContent = `/ ${r.total}`;
         el.hintMajor.textContent = `/ ${r.major}`;
         el.hintLiberal.textContent = `/ ${r.liberal}`;
-        el.hintMsc.textContent = `/ ${r.msc}`;
-        el.hintDesign.textContent = `/ ${r.design}`;
+        el.hintMsc.textContent = r.msc ? `/ ${r.msc}` : "기준 확인";
+        el.hintDesign.textContent = r.design ? `/ ${r.design}` : "기준 확인";
         el.wrapMsc.classList.toggle("hidden", !r.isAbeek);
         el.wrapDesign.classList.toggle("hidden", !r.isAbeek);
-        const b=r.basis==="2023 단일전공 기준" && r.breakdown;
+        const b=r.verified && r.breakdown && r.breakdown.basic!=null && r.breakdown.designatedRequired!=null && r.breakdown.majorRequired!=null && r.breakdown;
         el.deptBreakdownHint.classList.toggle("hidden",!b);
         el.deptBreakdownHint.textContent=b?
-          `23학번 · 기교 ${b.basic} · 심교 ${b.advanced} · 지교필 ${b.designatedRequired} · 지교 ${b.designated} · 전필 ${b.majorRequired} · 전공선택 ${b.majorElective} · 영어 ${r.engCourses}과목`
+          `${p.entryYear||2023} 입학 · 기교 ${b.basic} · 심교 ${b.advanced} · 지교필 ${b.designatedRequired} · 지교 ${b.designated} · 전필 ${b.majorRequired} · 전공선택 ${b.majorElective}${r.engCourses?" · 영어 "+r.engCourses+"과목":""}`
           +(b.abeekMajor?` · ABEEK 전공 ${b.abeekMajor}+ / 설계 ${r.design}+`:""):"";
 
         // Status Window (상태창)
@@ -2570,8 +2577,8 @@
         chips.push(m.missing.major === 0 ? { ok: true, text: `✓ 전공 ${r.major}` } : { ok: false, text: `전공 -${m.missing.major}` });
         chips.push(m.missing.liberal === 0 ? { ok: true, text: `✓ 교양 ${r.liberal}` } : { ok: false, text: `교양 -${m.missing.liberal}` });
         if (r.isAbeek) {
-          chips.push(m.missing.msc === 0 ? { ok: true, text: `✓ MSC ${r.msc}` } : { ok: false, text: `ABEEK MSC -${m.missing.msc}` });
-          chips.push(m.missing.design === 0 ? { ok: true, text: `✓ 설계 ${r.design}` } : { ok: false, text: `ABEEK 설계 -${m.missing.design}` });
+          if(r.msc) chips.push(m.missing.msc === 0 ? { ok: true, text: `✓ MSC ${r.msc}` } : { ok: false, text: `ABEEK MSC -${m.missing.msc}` });
+          if(r.design) chips.push(m.missing.design === 0 ? { ok: true, text: `✓ 설계 ${r.design}` } : { ok: false, text: `ABEEK 설계 -${m.missing.design}` });
         }
         if (r.engCourses) chips.push(m.missing.engCourses === 0 ? { ok: true, text: `✓ 영어강의` } : { ok: false, text: `영어강의 -${m.missing.engCourses}` });
         if(r.isAbeek) chips.push(!m.missing.capstone ? { ok: true, text: `✓ 종합설계` } : { ok: false, text: `종합설계 미완료` });
@@ -2602,6 +2609,7 @@
         }
 
         campus.draw(m,activeTabId==="viewStatus");
+        life.draw(m);
         renderQuestList(m);
         renderExperienceLog();
 
@@ -2765,7 +2773,7 @@
                 <span class="ku-tag font-mono-num">${escapeHtml(exp.id)}</span>
                 <span class="soft-tag">${escapeHtml(exp.category)}</span>
               </div>
-              <button class="btn btn-xs btn-ghost btn-del-exp" type="button" data-exp-id="${escapeHtml(exp.id)}">삭제</button>
+              <button class="btn btn-xs btn-ghost btn-del-exp" type="button" data-exp-id="${escapeHtml(exp.id)}">${exp.sourceRecord?"결과 수정":"삭제"}</button>
             </div>
             <div style="font-size:13px;font-weight:800;color:var(--ink-primary);">${escapeHtml(exp.title)}</div>
             <div style="font-size:11.5px;font-weight:600;color:var(--ink-secondary);line-height:1.45;">${escapeHtml(exp.result)}</div>
@@ -2802,11 +2810,14 @@
 [소속·진로·쿠 성장 단계와 최근 맞춤 공지·미완료 퀘스트]
 ${C.context(p,{...metrics,finished:state.completedQuests})}
 
+[실제 활동에 기반한 참고 지표. 점수는 합격 확률이 아니며 지원·관심만 표시한 활동을 경험으로 취급하지 마세요.]
+${life.jobContext()}
+
 [학생 상태창 (JS 확정 계산값)]
 - 학년: ${p.grade}
 - 소속 학과: ${r.label}
 - 레벨/티어: Lv.${metrics.level} (${metrics.tier}, ${metrics.totalExp} EXP)
-- 이수 목표 진행률 (참고용): ${metrics.gradPct.toFixed(1)}% (총 ${p.totalCred}/${r.total}, 전공 ${p.majorCred}/${r.major}, 교양 ${p.liberalCred}/${r.liberal}${r.isAbeek ? `, ABEEK MSC ${p.mscCred}/${r.msc}, 전공설계 ${p.designCred}/${r.design}` : ""}, 영어강의 ${p.engCourses}/${r.engCourses||"미설정"})
+- 이수 목표 진행률 (참고용): ${metrics.gradPct.toFixed(1)}% (총 ${p.totalCred}/${r.total}, 전공 ${p.majorCred}/${r.major}, 교양 ${p.liberalCred}/${r.liberal}${r.isAbeek ? `, ABEEK MSC ${p.mscCred}/${r.msc||"미설정"}, 전공설계 ${p.designCred}/${r.design||"미설정"}` : ""}, 영어강의 ${p.engCourses}/${r.engCourses||"미설정"})
 - 평점/어학: GPA ${p.gpa}/4.5, TOEIC ${p.toeic}, 스피킹 ${p.speaking}
 - 5대 스탯 (0~100): ${metrics.stats.map(s => `${s.label} ${s.score}`).join(", ")}
 - 최강 스탯: ${metrics.highestStat.label}(${metrics.highestStat.score}) / 최저 스탯: ${metrics.lowestStat.label}(${metrics.lowestStat.score})
@@ -3316,10 +3327,11 @@ ${jobText}
         clearPlaybookError();
         el.jsonPasteInput.value="";
         renderAll();
-        switchTab("viewStatus");
+        switchTab("viewGrad");
         if(!state.profile.department)campus.openProfile();
       }
       el.btnLoadSample.addEventListener("click",()=>{
+        if($("appMenu").open)$("appMenu").close();
         if(state.sample==null&&!C.storage.put(BACKUP,JSON.stringify(state))){
           showToast("내 기록을 보관할 저장 공간이 부족합니다.");return;
         }
@@ -3337,8 +3349,9 @@ ${jobText}
         if(C.storage.get(STORAGE_KEY_STATE)===JSON.stringify(state))C.storage.put(BACKUP,null);
       };
       el.btnReset.addEventListener("click",()=>{
+        if($("appMenu").open)$("appMenu").close();
         if(state.sample!=null){$("restoreProfile").click();return}
-        if(!confirm("저장한 프로필과 경험, 퀘스트를 초기화할까요?"))return;
+        if(!confirm("프로필, 수강 계획, 지원 내역, 경험과 퀘스트를 모두 지울까요?"))return;
         replaceProfile(createInitialState());
       });
 
@@ -3357,13 +3370,13 @@ ${jobText}
       bindProfile(el.inName, "name", v => v);
       bindProfile(el.inGrade, "grade", v => v);
       // College and department are saved together in the profile dialog.
-      bindProfile(el.inTotalCred, "totalCred", v => clamp(Number(v) || 0, 0, 200));
-      bindProfile(el.inMajorCred, "majorCred", v => clamp(Number(v) || 0, 0, 150));
-      bindProfile(el.inLiberalCred, "liberalCred", v => clamp(Number(v) || 0, 0, 100));
-      bindProfile(el.inMscCred, "mscCred", v => clamp(Number(v) || 0, 0, 60));
-      bindProfile(el.inDesignCred, "designCred", v => clamp(Number(v) || 0, 0, 30));
+      bindProfile(el.inTotalCred, "totalCred", v => clamp(Number(v) || 0, 0, 300));
+      bindProfile(el.inMajorCred, "majorCred", v => clamp(Number(v) || 0, 0, 260));
+      bindProfile(el.inLiberalCred, "liberalCred", v => clamp(Number(v) || 0, 0, 150));
+      bindProfile(el.inMscCred, "mscCred", v => clamp(Number(v) || 0, 0, 100));
+      bindProfile(el.inDesignCred, "designCred", v => clamp(Number(v) || 0, 0, 80));
       bindProfile(el.inGpa, "gpa", v => clamp(Number(v) || 0, 0, 4.5));
-      bindProfile(el.inEngCourses, "engCourses", v => clamp(Number(v) || 0, 0, 10));
+      bindProfile(el.inEngCourses, "engCourses", v => clamp(Number(v) || 0, 0, 50));
       bindProfile(el.inToeic, "toeic", v => clamp(Number(v) || 0, 0, 990));
       bindProfile(el.inSpeaking, "speaking", v => v);
       bindProfile(el.inCapstone, "capstoneDone", Boolean);
@@ -3480,6 +3493,7 @@ ${jobText}
         const prevLv = computeMetrics(state).level;
         const id = `EXP-${String(state.nextExpNum).padStart(2, "0")}`;
         state.nextExpNum += 1;
+        state.lastPlaybook=null;
         state.experiences.push({
           id,
           category: el.expCategory.value,
@@ -3499,6 +3513,11 @@ ${jobText}
         const btn = e.target.closest(".btn-del-exp");
         if (!btn) return;
         const id = btn.dataset.expId;
+        const row=state.experiences.find(e=>e.id===id);
+        if(row?.sourceRecord && state.tracked?.[row.sourceRecord]){
+          life.editRecord(row.sourceRecord); return;
+        }
+        state.lastPlaybook=null;
         state.experiences = state.experiences.filter(item => item.id !== id);
         saveState();
         renderAll();
@@ -3627,6 +3646,7 @@ ${jobText}
 
       // Initial render
       syncInputsFromState();
+      life.show(activeTabId);
       renderAll();
       if (!state.profile.department || !state.profile.age) campus.openProfile();
       campus.refresh();

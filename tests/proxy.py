@@ -28,7 +28,9 @@ def call(path, status, data=None, source=origin):
 
 
 try:
-    for p in ("/","/data/feed.json","/assets/ku.js","/js/avatar.js","/js/campus.js"):
+    for p in ("/","/data/feed.json","/assets/ku.js","/js/avatar.js","/js/campus.js",
+              "/js/path-core.js","/js/life.js","/styles/life.css","/data/bulletins.json",
+              "/data/wein.json","/data/careers.json"):
         assert call(p,200)
     for p in ("/.git/config","/config.json","/.env","/auto/server.py","/../.env"):
         call(p,404)
