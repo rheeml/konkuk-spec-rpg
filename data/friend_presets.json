@@ -1,0 +1,45 @@
+﻿{
+  "_guide": "팀원 B가 건국대 타 학과 샘플·채용공고·합격자소서 패턴을 추가하는 파일입니다. 작성 후 git push하면 팀원 A가 index.html에 반영합니다.",
+  "extraDepartments": [
+    {
+      "key": "smart_ict_example",
+      "label": "KU융합과학기술원 스마트ICT융합공학과 (예시 - 실제 요람 수치로 검증해 주세요)",
+      "isAbeek": false,
+      "total": 132,
+      "major": 60,
+      "liberal": 29,
+      "msc": 0,
+      "design": 0,
+      "engCourses": 2,
+      "sampleDesignCourses": "스마트ICT캡스톤디자인"
+    }
+  ],
+  "extraSampleStudents": [
+    {
+      "presetName": "경영학과 3학년 마케팅/데이터 샘플 (작성 예정)",
+      "deptKey": "biz_social",
+      "grade": "3학년 2학기",
+      "totalCred": 92,
+      "majorCred": 39,
+      "liberalCred": 27,
+      "gpa": 3.85,
+      "toeic": 880,
+      "speaking": "IH",
+      "experiences": [
+        {
+          "category": "공모전",
+          "title": "예시 공모전 제목",
+          "role": "기획·데이터 · 2026.06~08",
+          "result": "정량 성과 수치 입력 (예: 전환율 15% 개선)"
+        }
+      ]
+    }
+  ],
+  "extraJobPostings": [
+    {
+      "id": "job_custom_1",
+      "buttonLabel": "예시 직무 공고",
+      "content": "기업명 / 직무 / 주요업무 / 우대사항을 여기에 추가해 주세요."
+    }
+  ]
+}
