@@ -1,0 +1,3711 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>건국대 스펙 육성 RPG — 내 대학생활 캐릭터 시트 & AI 자소서 공략집</title>
+  <!-- Pretendard Variable & JetBrains Mono (Pick-it style typography) -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js CDN (with automatic inline SVG radar fallback if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      /* Pick-it inspired monochrome crisp shell + Konkuk University Deep Green */
+      --ku-green: #036B3F;
+      --ku-green-dark: #025230;
+      --ku-green-soft: #E8F5EE;
+      --ku-green-border: #B5DEC9;
+      --bg-canvas: #FAFAFA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F5F6F7;
+      --bg-chip: #EFEFEF;
+      --border-hairline: #DBDBDB;
+      --border-soft: #EBEBEB;
+      --ink-primary: #262626;
+      --ink-secondary: #525252;
+      --ink-muted: #737373;
+      --accent-red: #FF3040;
+      --accent-red-soft: #FFF0F1;
+      --accent-blue: #0095F6;
+      --accent-blue-soft: #E8F3FF;
+
+      /* Tactile Post-it Pastel Palette (matching love-fuo8.vercel.app) */
+      --postit-yellow-bg: #FDF3C7;
+      --postit-yellow-bd: #EDD98A;
+      --postit-mint-bg: #D1EEEA;
+      --postit-mint-bd: #B0DDD6;
+      --postit-pink-bg: #FCE1E6;
+      --postit-pink-bd: #F2B8C2;
+      --postit-blue-bg: #E8F3FF;
+      --postit-blue-bd: #CFE2FF;
+
+      --shadow-shell: 0 0 40px rgba(0, 0, 0, 0.04);
+      --shadow-board: 0 2px 12px rgba(0, 0, 0, 0.03);
+      --shadow-postit: 0 2px 8px rgba(0, 0, 0, 0.045);
+      --radius-board: 24px;
+      --radius-card: 16px;
+      --radius-input: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .font-mono-num {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Glass Header (Pick-it style) */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ku-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--ku-green);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.04em;
+      box-shadow: 0 2px 6px rgba(3, 107, 63, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Pick-it Wallet Pill adapted for Level & EXP */
+    .wallet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .wallet-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ku-green);
+      box-shadow: 0 0 0 3px rgba(3, 107, 63, 0.16);
+    }
+
+    .wallet-tier {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ink-primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    /* API Key Strip */
+    .api-bar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .api-bar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 8px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tagline-banner {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .api-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .api-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 0 8px;
+      height: 32px;
+      gap: 6px;
+      transition: border-color 0.15s;
+    }
+
+    .api-input-wrap:focus-within {
+      border-color: var(--ink-primary);
+      background: #fff;
+    }
+
+    .api-input-wrap input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 11.5px;
+      width: 185px;
+      color: var(--ink-primary);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+    }
+
+    .mode-pill.mode-a {
+      background: var(--ku-green-soft);
+      border-color: var(--ku-green-border);
+      color: var(--ku-green-dark);
+    }
+
+    .mode-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--ink-muted);
+    }
+
+    .mode-pill.mode-a .mode-dot {
+      background: var(--ku-green);
+    }
+
+    /* Buttons (Pick-it monochrome + KU Green) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 13px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ku {
+      background: var(--ku-green);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(3, 107, 63, 0.22);
+    }
+
+    .btn-ku:hover {
+      background: var(--ku-green-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-dark {
+      background: var(--ink-primary);
+      color: #fff;
+    }
+
+    .btn-dark:hover {
+      background: #000;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: var(--bg-canvas);
+      border-color: var(--border-hairline);
+      color: var(--ink-primary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-chip);
+      border-color: #c5c5c5;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+      border-radius: 9px;
+    }
+
+    .btn-xs {
+      padding: 3px 8px;
+      font-size: 10.5px;
+      border-radius: 7px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Main Workspace Layout */
+    .main-container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 18px 18px 88px;
+    }
+
+    /* Top Reference Strip (Filter card style from Pick-it) */
+    .ref-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-board);
+    }
+
+    .ref-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .dark-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--ink-primary);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+      letter-spacing: -0.01em;
+    }
+
+    .ku-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--ku-green);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+
+    .soft-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-chip);
+      color: var(--ink-primary);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+
+    .ref-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ref-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .ref-link:hover {
+      background: var(--ku-green-soft);
+      border-color: var(--ku-green-border);
+      color: var(--ku-green-dark);
+    }
+
+    /* Dashboard Grid: Left Character Sheet + Right Quest & Playbook */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 440px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    /* Pick-it Board Container */
+    .board-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-board);
+      padding: 18px;
+      box-shadow: var(--shadow-board);
+    }
+
+    .board-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .board-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+    }
+
+    .eyebrow-pill.green {
+      background: var(--ku-green-soft);
+      border-color: var(--ku-green-border);
+      color: var(--ku-green-dark);
+    }
+
+    .board-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .board-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .live-dot-red {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-red);
+      flex-shrink: 0;
+    }
+
+    .live-dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--ku-green);
+      flex-shrink: 0;
+    }
+
+    .helper-callout {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    /* Character Profile Header */
+    .char-hero {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #F4FBF7 0%, #FFFFFF 65%, #FAFAFA 100%);
+      border: 1px solid var(--ku-green-border);
+      margin-bottom: 14px;
+    }
+
+    .avatar-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: var(--ku-green);
+      padding: 3px;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(3, 107, 63, 0.22);
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 17px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 4px;
+      color: var(--ku-green);
+      font-weight: 800;
+    }
+
+    .avatar-lv-badge {
+      position: absolute;
+      bottom: -8px;
+      right: -8px;
+      background: var(--ink-primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .char-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .char-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .char-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .tier-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .tier-Bronze { background: #F5E6D3; color: #7C4A15; border: 1px solid #DFC29E; }
+    .tier-Silver { background: #ECEFF2; color: #475569; border: 1px solid #CBD5E1; }
+    .tier-Gold { background: #FDF3C7; color: #854D0E; border: 1px solid #EAB308; }
+    .tier-Platinum { background: #D1EEEA; color: #0F5132; border: 1px solid #5EC4B5; }
+    .tier-Diamond { background: #E8F3FF; color: #1D4ED8; border: 1px solid #93C5FD; }
+    .tier-Master { background: #F3E8FF; color: #6B21A8; border: 1px solid #D8B4FE; }
+    .tier-Challenger { background: #036B3F; color: #FFFFFF; border: 1px solid #024A2B; }
+
+    .char-dept {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    /* Progress Bars */
+    .bar-block {
+      margin-bottom: 10px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #ECECEC;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-fill-ku {
+      background: linear-gradient(90deg, #036B3F, #0E9F6E);
+    }
+
+    .bar-fill-dark {
+      background: linear-gradient(90deg, #262626, #4B5563);
+    }
+
+    /* KPI Mini Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .kpi-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .kpi-val.ku {
+      color: var(--ku-green);
+    }
+
+    .kpi-sub {
+      font-size: 9.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* Missing Graduation Chips */
+    .grad-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .grad-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: #fff;
+      color: var(--ink-secondary);
+    }
+
+    .grad-chip.ok {
+      background: var(--ku-green-soft);
+      border-color: var(--ku-green-border);
+      color: var(--ku-green-dark);
+    }
+
+    .grad-chip.warn {
+      background: var(--accent-red-soft);
+      border-color: #FFCCD0;
+      color: #C81E2B;
+    }
+
+    /* Radar Section */
+    .radar-wrap {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .radar-canvas-box {
+      position: relative;
+      height: 235px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 88px 1fr 38px 54px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .stat-mini-bar {
+      height: 7px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stat-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ku-green);
+      transition: width 0.35s ease;
+    }
+
+    .stat-mini-fill.low {
+      background: var(--accent-red);
+    }
+
+    .stat-badge-mini {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-align: center;
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+
+    .stat-badge-top {
+      background: var(--ku-green-soft);
+      color: var(--ku-green-dark);
+    }
+
+    .stat-badge-low {
+      background: var(--accent-red-soft);
+      color: var(--accent-red);
+    }
+
+    /* Segmented Tabs (Pick-it style) */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+
+    .seg-tab {
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-tab.active {
+      background: var(--ink-primary);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    /* Form Controls (Pick-it clean inputs) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-hint {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      border-radius: var(--radius-input);
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      transition: border-color 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--ink-primary);
+    }
+
+    .textarea {
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-soft);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .check-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      accent-color: var(--ku-green);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* =======================================================
+       PICK-IT SIGNATURE TACTILE POST-IT CARDS
+       ======================================================= */
+    .postit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .postit-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .postit-card {
+      position: relative;
+      border-radius: 16px;
+      padding: 15px 14px 14px;
+      border: 1px solid var(--postit-yellow-bd);
+      background: var(--postit-yellow-bg);
+      box-shadow: var(--shadow-postit);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      animation: popScale 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .postit-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink-primary);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .postit-yellow { background: var(--postit-yellow-bg); border-color: var(--postit-yellow-bd); }
+    .postit-mint   { background: var(--postit-mint-bg);   border-color: var(--postit-mint-bd); }
+    .postit-pink   { background: var(--postit-pink-bg);   border-color: var(--postit-pink-bd); }
+    .postit-blue   { background: var(--postit-blue-bg);   border-color: var(--postit-blue-bd); }
+
+    /* Pushpin dot at top center */
+    .postit-pin {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--ink-primary);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    .postit-pin.ku {
+      background: var(--ku-green);
+    }
+
+    /* Curled paper corner bottom-right (Pick-it signature) */
+    .postit-corner-curl::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 20px;
+      height: 20px;
+      border-top-left-radius: 6px;
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+      border-left: 1px solid rgba(0, 0, 0, 0.12);
+      background: linear-gradient(135deg, #ffffff 0%, #efefef 48%, rgba(0, 0, 0, 0.07) 52%, transparent 55%);
+      transition: width 0.2s ease, height 0.2s ease;
+      pointer-events: none;
+    }
+
+    .postit-corner-curl:hover::after {
+      width: 26px;
+      height: 26px;
+    }
+
+    .postit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .postit-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.35;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+
+    .postit-body {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #374151;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .postit-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      margin-top: 2px;
+      border-top: 1px solid rgba(0, 0, 0, 0.09);
+      padding-right: 16px;
+    }
+
+    .translucent-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(38, 38, 38, 0.18);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    /* Quest Card specifics */
+    .quest-card.completed {
+      opacity: 0.72;
+      filter: saturate(0.65);
+    }
+
+    .quest-card.completed .postit-title {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .quest-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      user-select: none;
+    }
+
+    .quest-check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ku-green);
+      cursor: pointer;
+    }
+
+    .exp-reward-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: var(--ku-green);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .exp-reward-pill.claimed {
+      background: var(--ink-primary);
+    }
+
+    /* AI Playbook Section */
+    .playbook-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--ku-green);
+      background: var(--ku-green-soft);
+      color: var(--ku-green-dark);
+    }
+
+    .cta-duo {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+
+    /* Pick-it style Primary Dark CTA Banner Button */
+    .cta-dark-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: none;
+      background: var(--ink-primary);
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .cta-dark-banner:hover {
+      background: #000;
+      transform: translateY(-1px);
+    }
+
+    .cta-dark-banner.ku-mode {
+      background: var(--ku-green);
+    }
+
+    .cta-dark-banner.ku-mode:hover {
+      background: var(--ku-green-dark);
+    }
+
+    .cta-dark-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin: 0 0 2px;
+    }
+
+    .cta-dark-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #D4D4D8;
+      margin: 0;
+    }
+
+    .cta-dark-pill {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Mode B Box */
+    .mode-b-box {
+      background: var(--bg-canvas);
+      border: 1px dashed #BDBDBD;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-b-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Playbook Results */
+    .result-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .fit-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F4FBF7 100%);
+      border: 1px solid var(--ku-green-border);
+      border-radius: 18px;
+      padding: 15px;
+    }
+
+    .fit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .fit-score-circle {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      background: var(--ku-green);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 14px;
+      font-weight: 800;
+    }
+
+    .fit-score-num {
+      font-size: 22px;
+    }
+
+    .fit-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .fit-mini-panel {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 11.5px;
+    }
+
+    .fit-mini-panel h4 {
+      margin: 0 0 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .fit-mini-panel ul {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    /* Citation Verification Badges (Hallucination Prevention Showcase) */
+    .cite-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 4px 0;
+    }
+
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: help;
+    }
+
+    .cite-valid {
+      background: var(--ku-green);
+      color: #fff;
+    }
+
+    .cite-invalid {
+      background: var(--accent-red);
+      color: #fff;
+    }
+
+    .star-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      padding: 8px 9px;
+      font-size: 11px;
+      line-height: 1.42;
+    }
+
+    .star-item strong {
+      display: inline-block;
+      min-width: 16px;
+      color: var(--ku-green-dark);
+      font-weight: 800;
+    }
+
+    /* Gap Strategy Card */
+    .gap-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .gap-item {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .error-box {
+      background: var(--accent-red-soft);
+      border: 1px solid #FFCCD0;
+      color: #B91C1C;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .prompt-preview {
+      background: #1F2937;
+      color: #F3F4F6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-family: "JetBrains Mono", monospace;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
+    /* Toast Notification */
+    .toast-wrap {
+      position: fixed;
+      bottom: 22px;
+      right: 18px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--ink-primary);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: popScale 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 340px;
+    }
+
+    .toast.levelup {
+      background: var(--ku-green);
+      border: 2px solid #A7F3D0;
+    }
+
+    /* Mobile Bottom Tab Bar (Pick-it signature) */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-hairline);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .mobile-nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 10px;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--ku-green);
+      font-weight: 800;
+      background: var(--ku-green-soft);
+    }
+
+    @keyframes popScale {
+      0% { opacity: 0; transform: scale(0.95) translateY(4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1060px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .postit-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .cta-duo {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .main-container {
+        padding: 12px 12px 86px;
+      }
+      .postit-grid {
+        grid-template-columns: 1fr;
+      }
+      .fit-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .mobile-nav {
+        display: grid;
+      }
+      .api-input-wrap input {
+        width: 140px;
+      }
+      .toast-wrap {
+        bottom: 76px;
+        right: 12px;
+        left: 12px;
+        align-items: flex-end;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <!-- Sticky Header (Pick-it style) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="ku-emblem font-mono-num">KU</div>
+        <div>
+          <h1 class="brand-title">
+            건국대 스펙 육성 RPG
+            <span class="ku-tag">KONKUK AI CONTEST</span>
+          </h1>
+          <p class="brand-sub">내 대학생활 캐릭터 시트 &amp; AI 자소서 공략집</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnLoadSample" class="btn btn-ku" type="button" title="학점·ABEEK·K-water 공모전·목표 공고 자동 입력">
+          <span>⚡</span> 건국대 공학부 샘플 불러오기
+        </button>
+        <button id="btnReset" class="btn btn-ghost btn-sm" type="button">초기화</button>
+        <div class="wallet-pill" title="순수 JS 수학 엔진으로 실시간 계산된 레벨 및 EXP">
+          <span class="wallet-dot"></span>
+          <span id="hdrLevel" class="font-mono-num">Lv.1</span>
+          <span id="hdrExp" class="font-mono-num">0 EXP</span>
+          <span id="hdrTier" class="wallet-tier">Bronze</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-bar: Copy + Gemini API Key (Empty by default -> Mode B ready) -->
+  <div class="api-bar">
+    <div class="api-bar-inner">
+      <div class="tagline-banner">
+        <span class="dark-tag">30초 진단</span>
+        <span>"내 학점·활동만 넣으면 부족한 졸업요건부터 다음 레벨업 퀘스트, 맞춤 자소서 방향까지 30초 만에 나옵니다"</span>
+      </div>
+      <div class="api-controls">
+        <span id="modeIndicator" class="mode-pill">
+          <span class="mode-dot"></span>
+          <span id="modeLabel">모드 B · 하이브리드 복붙 (키 불필요)</span>
+        </span>
+        <div class="api-input-wrap" title="Gemini API 키는 브라우저 localStorage에만 저장됩니다">
+          <span style="font-size:11px;font-weight:800;color:#737373;">API Key</span>
+          <input id="apiKeyInput" type="password" placeholder="선택: Gemini API 키 입력" autocomplete="off" />
+          <button id="btnToggleKey" type="button" class="btn btn-xs btn-ghost" style="padding:2px 6px;">보기</button>
+          <button id="btnClearKey" type="button" class="btn btn-xs btn-ghost" style="padding:2px 6px;">삭제</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <!-- Top Reference Strip (Konkuk ABEEK + Graduation Bulletin + Linkareer 2026) -->
+    <section class="ref-strip" aria-label="건국대 공식 요람 및 취업 참고 기준">
+      <div class="ref-strip-left">
+        <span class="dark-tag">환각 방지 아키텍처</span>
+        <span>학점·졸업률·5대 스탯·Lv/EXP는 <strong>순수 JS 수학 계산</strong>, AI는 존재하는 <code class="font-mono-num">EXP-ID</code>만 인용</span>
+      </div>
+      <div class="ref-links">
+        <a class="ref-link" href="https://www.konkuk.ac.kr/bulletins23/33041/subview.do" target="_blank" rel="noopener noreferrer">
+          📐 건국대 공학인증(ABEEK) 요람 ↗
+        </a>
+        <a class="ref-link" href="https://www.konkuk.ac.kr/bulletins23/32688/subview.do" target="_blank" rel="noopener noreferrer">
+          🎓 졸업 최저이수학점 요람 ↗
+        </a>
+        <a class="ref-link" href="https://linkareer.com/cover-letter/search" target="_blank" rel="noopener noreferrer">
+          📄 링커리어 2026 합격 자소서 ↗
+        </a>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <!-- =====================================================
+           AREA 1: 내 캐릭터 시트 (좌측)
+           ===================================================== -->
+      <div class="col-stack" id="secCharacter">
+        <section class="board-card">
+          <div class="board-head">
+            <div>
+              <div class="board-eyebrow">
+                <span class="eyebrow-pill green">🛡️ AREA 1 · CHARACTER SHEET</span>
+                <span class="eyebrow-pill">순수 JS 계산 엔진</span>
+              </div>
+              <h2 class="board-title">내 대학생활 캐릭터 시트</h2>
+            </div>
+            <div class="board-status-pill">
+              <span class="live-dot-green"></span>
+              <span>졸업 달성 <strong id="gradPctBadge" class="font-mono-num">0.0%</strong></span>
+            </div>
+          </div>
+
+          <!-- Character Hero Card -->
+          <div class="char-hero">
+            <div class="avatar-ring">
+              <div class="avatar-inner">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2L3 7l9 5 9-5-9-5z"/>
+                  <path d="M3 12l9 5 9-5"/>
+                  <path d="M3 17l9 5 9-5"/>
+                </svg>
+              </div>
+              <span id="avatarLv" class="avatar-lv-badge font-mono-num">Lv.1</span>
+            </div>
+
+            <div class="char-meta">
+              <div class="char-name-row">
+                <span id="dispName" class="char-name">건국대 모험가</span>
+                <span id="dispTier" class="tier-badge tier-Bronze">Bronze</span>
+              </div>
+              <div id="dispDeptGrade" class="char-dept">사회환경공학부 (ABEEK 심화) · 3학년</div>
+
+              <!-- EXP Bar -->
+              <div class="bar-block" style="margin-bottom:6px;">
+                <div class="bar-head">
+                  <span>경험치 (EXP)</span>
+                  <span id="dispExpText" class="font-mono-num" style="color:var(--ku-green);">0 / 280 EXP (0%)</span>
+                </div>
+                <div class="bar-track">
+                  <div id="expBarFill" class="bar-fill bar-fill-ku" style="width:0%;"></div>
+                </div>
+              </div>
+
+              <!-- Graduation Progress Bar -->
+              <div class="bar-block" style="margin-bottom:0;">
+                <div class="bar-head">
+                  <span>건국대 졸업요건 달성률</span>
+                  <span id="dispGradText" class="font-mono-num">0.0%</span>
+                </div>
+                <div class="bar-track">
+                  <div id="gradBarFill" class="bar-fill bar-fill-dark" style="width:0%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Core KPI Boxes -->
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">총 이수학점</div>
+              <div id="kpiTotalCred" class="kpi-val font-mono-num">0 / 132</div>
+              <div id="kpiMajorCred" class="kpi-sub font-mono-num">전공 0 · 교양 0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">평균 평점</div>
+              <div id="kpiGpa" class="kpi-val ku font-mono-num">0.00</div>
+              <div class="kpi-sub font-mono-num">4.50 만점 기준</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">5대 스탯 평균</div>
+              <div id="kpiStatAvg" class="kpi-val font-mono-num">0</div>
+              <div id="kpiExpCount" class="kpi-sub font-mono-num">등록 경험 0건</div>
+            </div>
+          </div>
+
+          <!-- Exact Missing Graduation / ABEEK Chips -->
+          <div id="gradChips" class="grad-chips"></div>
+
+          <!-- 5-Stat Radar Chart + Stat Bars -->
+          <div class="radar-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:12px;font-weight:800;">📊 5대 핵심 스탯 레이더 차트</span>
+              <span id="radarBadge" class="soft-tag font-mono-num">0 ~ 100 pts</span>
+            </div>
+            <div class="radar-canvas-box">
+              <canvas id="statRadarCanvas" aria-label="5대 스탯 레이더 차트"></canvas>
+              <div id="statRadarSvgFallback" class="hidden" style="width:100%;height:100%;"></div>
+            </div>
+            <div id="statList" class="stat-list"></div>
+          </div>
+        </section>
+
+        <!-- Input Panel: Academic Specs & Experience Inventory (EXP-01~) -->
+        <section class="board-card" id="secInput">
+          <div class="board-head" style="margin-bottom:10px;">
+            <div>
+              <div class="board-eyebrow">
+                <span class="eyebrow-pill">✏️ 스펙 &amp; 경험 인벤토리</span>
+              </div>
+              <h2 class="board-title">내 학사정보 · 활동 입력</h2>
+            </div>
+            <span id="expCountPill" class="dark-tag font-mono-num">EXP 0건</span>
+          </div>
+
+          <div class="seg-tabs" role="tablist">
+            <button id="tabAcademic" class="seg-tab active" type="button" role="tab">🎓 학점·졸업요건 입력</button>
+            <button id="tabExp" class="seg-tab" type="button" role="tab">📌 경험·활동 추가 (EXP-ID)</button>
+          </div>
+
+          <!-- Panel A: Academic & ABEEK Input -->
+          <div id="panelAcademic">
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label" for="inName">캐릭터 이름/닉네임</label>
+                <input id="inName" class="input" type="text" placeholder="예: 김건국" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="inGrade">학년 / 학기</label>
+                <select id="inGrade" class="select">
+                  <option value="1학년 1학기">1학년 1학기</option>
+                  <option value="1학년 2학기">1학년 2학기</option>
+                  <option value="2학년 1학기">2학년 1학기</option>
+                  <option value="2학년 2학기">2학년 2학기</option>
+                  <option value="3학년 1학기">3학년 1학기</option>
+                  <option value="3학년 2학기" selected>3학년 2학기</option>
+                  <option value="4학년 1학기">4학년 1학기</option>
+                  <option value="4학년 2학기">4학년 2학기</option>
+                </select>
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="inDept">
+                  <span>소속 학과 (건국대 요람 기준 자동 적용)</span>
+                  <span id="deptRuleHint" class="form-hint font-mono-num">총 132 · 전공 60</span>
+                </label>
+                <select id="inDept" class="select"></select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="inTotalCred">총 이수학점 <span id="hintTotal" class="form-hint font-mono-num">/ 132</span></label>
+                <input id="inTotalCred" class="input font-mono-num" type="number" min="0" max="200" step="1" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="inMajorCred">전공 학점 <span id="hintMajor" class="form-hint font-mono-num">/ 60</span></label>
+                <input id="inMajorCred" class="input font-mono-num" type="number" min="0" max="150" step="1" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="inLiberalCred">교양 학점 (기교+심교) <span id="hintLiberal" class="form-hint font-mono-num">/ 29</span></label>
+                <input id="inLiberalCred" class="input font-mono-num" type="number" min="0" max="100" step="1" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="inGpa">평균 평점 <span class="form-hint font-mono-num">/ 4.5</span></label>
+                <input id="inGpa" class="input font-mono-num" type="number" min="0" max="4.5" step="0.01" />
+              </div>
+              <div class="form-field" id="wrapMsc">
+                <label class="form-label" for="inMscCred">ABEEK MSC(지정교양) <span id="hintMsc" class="form-hint font-mono-num">/ 24</span></label>
+                <input id="inMscCred" class="input font-mono-num" type="number" min="0" max="60" step="1" />
+              </div>
+              <div class="form-field" id="wrapDesign">
+                <label class="form-label" for="inDesignCred">ABEEK 전공설계 학점 <span id="hintDesign" class="form-hint font-mono-num">/ 12</span></label>
+                <input id="inDesignCred" class="input font-mono-num" type="number" min="0" max="30" step="1" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="inEngCourses">전공 영어강의 이수 <span class="form-hint font-mono-num">/ 2과목</span></label>
+                <input id="inEngCourses" class="input font-mono-num" type="number" min="0" max="10" step="1" />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="inToeic">TOEIC 점수 <span class="form-hint font-mono-num">0~990</span></label>
+                <input id="inToeic" class="input font-mono-num" type="number" min="0" max="990" step="5" />
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="inSpeaking">어학 스피킹 (OPIc / TOEIC Speaking)</label>
+                <select id="inSpeaking" class="select">
+                  <option value="NONE">미취득</option>
+                  <option value="IM1">OPIc IM1 / 토스 110~120</option>
+                  <option value="IM2">OPIc IM2 / 토스 130 (IM2)</option>
+                  <option value="IM3">OPIc IM3 / 토스 140 (IM3)</option>
+                  <option value="IH">OPIc IH / 토스 150 (IH)</option>
+                  <option value="AL">OPIc AL / 토스 160+ (AL)</option>
+                </select>
+              </div>
+              <div class="form-field full">
+                <div class="check-row">
+                  <label><input id="inCapstone" type="checkbox" /> 종합설계(캡스톤)/졸업논문 완료</label>
+                  <label><input id="inInternship" type="checkbox" /> 인턴십·현장실습 이수</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel B: Experience / Activity Inventory -->
+          <div id="panelExp" class="hidden">
+            <div class="helper-callout" style="margin-bottom:10px;">
+              <span>📌</span>
+              <span>활동을 추가하면 <strong class="font-mono-num">EXP-01, EXP-02</strong> 고유 ID가 자동 부여됩니다. AI 자소서 공략집은 이 ID만 근거로 인용합니다.</span>
+            </div>
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div class="form-field">
+                <label class="form-label" for="expCategory">유형</label>
+                <select id="expCategory" class="select">
+                  <option value="공모전">공모전</option>
+                  <option value="프로젝트">프로젝트</option>
+                  <option value="연구/인턴">연구/인턴</option>
+                  <option value="자격증">자격증</option>
+                  <option value="대외활동">대외활동</option>
+                  <option value="수상">수상</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="expRole">역할 / 기간</label>
+                <input id="expRole" class="input" type="text" placeholder="예: 팀장 · 2026.05~08" />
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="expTitle">활동 / 프로젝트 / 자격 제목</label>
+                <input id="expTitle" class="input" type="text" placeholder="예: K-water 데이터 공모전 최우수상" />
+              </div>
+              <div class="form-field full">
+                <label class="form-label" for="expResult">핵심 정량 성과 &amp; 사용 역량</label>
+                <textarea id="expResult" class="textarea" rows="2" placeholder="예: Python LSTM 모델로 상수관망 누수 탐지 정확도 18.4% 향상"></textarea>
+              </div>
+              <div class="form-field full">
+                <button id="btnAddExp" class="btn btn-dark" type="button" style="width:100%;">
+                  + 경험 포스트잇 붙이기 (ID 자동 생성)
+                </button>
+              </div>
+            </div>
+
+            <!-- Tactile Post-it Inventory Grid -->
+            <div id="expPostitList" class="postit-grid"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =====================================================
+           RIGHT COLUMN: AREA 2 (퀘스트 보드) + AREA 3 (AI 공략집)
+           ===================================================== -->
+      <div class="col-stack">
+        <!-- AREA 2: 레벨업 퀘스트 보드 (Pick-it Post-it Board style) -->
+        <section class="board-card" id="secQuests">
+          <div class="board-head">
+            <div>
+              <div class="board-eyebrow">
+                <span class="eyebrow-pill green">📌 AREA 2 · LEVEL-UP QUEST BOARD</span>
+                <span class="eyebrow-pill">건국대 ABEEK · 졸업요건 연동</span>
+              </div>
+              <h2 class="board-title">다음 레벨업 포스트잇 퀘스트 보드</h2>
+            </div>
+            <div class="board-status-pill">
+              <span class="live-dot-red"></span>
+              <span id="questStatusText">진행중 퀘스트 0개</span>
+            </div>
+          </div>
+
+          <div class="helper-callout">
+            <span>🎯</span>
+            <span id="questSummaryCallout">현재 가장 낮은 스탯과 부족한 건국대 졸업·ABEEK 요건을 분석해 퀘스트를 자동 생성합니다. 완료 체크 시 실제 EXP와 레벨이 실시간 상승합니다!</span>
+          </div>
+
+          <!-- Post-it Quest Grid -->
+          <div id="questBoardGrid" class="postit-grid"></div>
+
+          <!-- Add Custom Quest Mini Row -->
+          <div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-soft);flex-wrap:wrap;">
+            <input id="customQuestInput" class="input" type="text" placeholder="나만의 커스텀 퀘스트 추가 (예: 선이수체계 확인 및 지도교수 면담)" style="flex:1;min-width:200px;" />
+            <select id="customQuestExp" class="select font-mono-num" style="width:120px;">
+              <option value="150">+150 EXP</option>
+              <option value="250" selected>+250 EXP</option>
+              <option value="400">+400 EXP</option>
+            </select>
+            <button id="btnAddCustomQuest" class="btn btn-ghost" type="button">+ 퀘스트 붙이기</button>
+          </div>
+        </section>
+
+        <!-- AREA 3: AI 자소서 공략집 (Mode A + Mode B) -->
+        <section class="board-card" id="secPlaybook">
+          <div class="board-head">
+            <div>
+              <div class="board-eyebrow">
+                <span class="eyebrow-pill green">✨ AREA 3 · AI COVER LETTER PLAYBOOK</span>
+                <span class="eyebrow-pill">링커리어 2026 STAR 프레임워크</span>
+              </div>
+              <h2 class="board-title">AI 자소서 공략집 (방향 추천 &amp; 근거 ID 검증)</h2>
+            </div>
+            <a id="linkareerDynamicBtn" class="ref-link" href="https://linkareer.com/cover-letter/search" target="_blank" rel="noopener noreferrer">
+              🔍 링커리어 합격자소서 검색 ↗
+            </a>
+          </div>
+
+          <div class="playbook-controls">
+            <div class="preset-chips">
+              <span style="font-size:11px;font-weight:800;color:var(--ink-muted);">빠른 공고 예시:</span>
+              <button class="preset-chip" type="button" data-job="kwater">💧 K-water 수자원·데이터 직무</button>
+              <button class="preset-chip" type="button" data-job="samsung">🏗️ 삼성E&amp;A 플랜트·엔지니어링 인턴</button>
+              <button class="preset-chip" type="button" data-job="it">💻 IT 대기업 데이터·백엔드 개발</button>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="jobPostingInput">
+                <span>목표 기업 / 직무 또는 현장실습 공고 붙여넣기</span>
+                <span class="form-hint">우대사항·직무내용을 넣을수록 정밀해집니다</span>
+              </label>
+              <textarea id="jobPostingInput" class="textarea" rows="4" placeholder="지원하려는 기업명, 직무, 주요 업무, 자격요건/우대사항을 붙여넣어 주세요."></textarea>
+            </div>
+
+            <!-- Dual Mode CTA Row (Pick-it dark CTA + Mode B Hybrid) -->
+            <div class="cta-duo">
+              <button id="btnRunGemini" class="cta-dark-banner ku-mode" type="button">
+                <div>
+                  <div class="cta-dark-title">모드 A · Gemini 2.5 Flash 실시간 공략 생성</div>
+                  <div class="cta-dark-sub">상단 API 키 입력 시 JSON 응답을 즉시 카드로 렌더링</div>
+                </div>
+                <span id="btnRunGeminiBadge" class="cta-dark-pill font-mono-num">API 실행</span>
+              </button>
+
+              <button id="btnCopyPrompt" class="cta-dark-banner" type="button">
+                <div>
+                  <div class="cta-dark-title">모드 B · 프롬프트 복사하기 (키 없음)</div>
+                  <div class="cta-dark-sub">내 스탯+EXP-ID+공고 결합 프롬프트 클립보드 복사</div>
+                </div>
+                <span class="cta-dark-pill">복사 📋</span>
+              </button>
+            </div>
+
+            <!-- Mode B Hybrid Paste Panel -->
+            <div class="mode-b-box">
+              <div class="mode-b-head">
+                <div style="font-size:11.5px;font-weight:800;color:var(--ink-primary);">
+                  🔄 모드 B (하이브리드 복붙 모드) — 제미나이 웹에서 받은 JSON 붙여넣기
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button id="btnTogglePromptPreview" class="btn btn-xs btn-ghost" type="button">프롬프트 미리보기</button>
+                  <button id="btnLoadDemoPlaybook" class="btn btn-xs btn-ku" type="button">⚡ 샘플 공략 결과 즉시 미리보기</button>
+                </div>
+              </div>
+
+              <div id="promptPreviewWrap" class="hidden">
+                <div style="font-size:10.5px;font-weight:700;color:var(--ink-muted);margin-bottom:4px;">복사되는 프롬프트 전문 (JS 계산 수치 + 존재하는 EXP-ID만 인용 강제):</div>
+                <pre id="promptPreviewCode" class="prompt-preview"></pre>
+              </div>
+
+              <textarea id="jsonPasteInput" class="textarea font-mono-num" rows="3" placeholder='제미나이 웹(gemini.google.com)에 복사한 프롬프트를 입력해 받은 JSON 전체를 여기에 붙여넣고 "결과 적용"을 누르세요.'></textarea>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:10.5px;font-weight:600;color:var(--ink-muted);">※ 코드블록(```json)이 포함되어 있어도 자동 추출합니다.</span>
+                <button id="btnApplyJson" class="btn btn-dark btn-sm" type="button">✅ JSON 결과 적용하기</button>
+              </div>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="playbookError" class="error-box hidden" role="alert"></div>
+          </div>
+
+          <!-- Playbook Rendered Result Cards -->
+          <div id="playbookResultWrap" class="result-stack hidden"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Tab Bar (Pick-it style) -->
+  <nav class="mobile-nav" aria-label="모바일 빠른 이동">
+    <button class="mobile-nav-btn active" type="button" data-scroll="secCharacter">
+      <span style="font-size:16px;">🛡️</span>
+      <span>캐릭터 시트</span>
+    </button>
+    <button class="mobile-nav-btn" type="button" data-scroll="secInput">
+      <span style="font-size:16px;">✏️</span>
+      <span>스펙·경험</span>
+    </button>
+    <button class="mobile-nav-btn" type="button" data-scroll="secQuests">
+      <span style="font-size:16px;">📌</span>
+      <span>퀘스트 보드</span>
+    </button>
+    <button class="mobile-nav-btn" type="button" data-scroll="secPlaybook">
+      <span style="font-size:16px;">✨</span>
+      <span>AI 공략집</span>
+    </button>
+  </nav>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================================
+         1. KONKUK UNIVERSITY OFFICIAL GRADUATION & ABEEK RULES (2023 요람 기반)
+         참고:
+         - 공학인증프로그램(ABEEK): https://www.konkuk.ac.kr/bulletins23/33041/subview.do
+         - 졸업 최저이수학점 수:   https://www.konkuk.ac.kr/bulletins23/32688/subview.do
+         ========================================================================= */
+      const DEPT_RULES = {
+        civil_abeek: {
+          label: "공과대학 사회환경공학부 (ABEEK 심화)",
+          college: "공과대학",
+          isAbeek: true,
+          total: 132,
+          major: 60,
+          liberal: 29, // 기초15 + 심화12 + 지필2
+          msc: 24,     // ABEEK 인증필수 12 + 권장/선택 12+
+          design: 12,  // 필수설계(입문2+종합2) + 선택설계(8+)
+          engCourses: 2,
+          sampleDesignCourses: "사회환경공학입문설계(2), GIS및설계(2), 수자원시스템공학(2), 기후변화물순환설계(2), 사회환경공학종합설계(2)"
+        },
+        cse_abeek: {
+          label: "공과대학 컴퓨터공학부 (ABEEK 심화)",
+          college: "공과대학",
+          isAbeek: true,
+          total: 132,
+          major: 60,
+          liberal: 29,
+          msc: 24,
+          design: 12,
+          engCourses: 2,
+          sampleDesignCourses: "창의적공학설계, 소프트웨어설계, 졸업프로젝트(종합설계)"
+        },
+        mech_abeek: {
+          label: "공과대학 기계항공공학부 (ABEEK 심화)",
+          college: "공과대학",
+          isAbeek: true,
+          total: 132,
+          major: 60,
+          liberal: 29,
+          msc: 24,
+          design: 12,
+          engCourses: 2,
+          sampleDesignCourses: "기계공학입문설계, 요소설계, 기계항공종합설계(캡스톤)"
+        },
+        ee_abeek: {
+          label: "공과대학 전기전자공학부 (ABEEK 심화)",
+          college: "공과대학",
+          isAbeek: true,
+          total: 132,
+          major: 60,
+          liberal: 29,
+          msc: 24,
+          design: 12,
+          engCourses: 2,
+          sampleDesignCourses: "전기전자기초설계, 디지털시스템설계, 전기전자종합설계"
+        },
+        chem_abeek: {
+          label: "공과대학 화학공학부 (ABEEK 심화)",
+          college: "공과대학",
+          isAbeek: true,
+          total: 132,
+          major: 60,
+          liberal: 29,
+          msc: 24,
+          design: 12,
+          engCourses: 2,
+          sampleDesignCourses: "화학공학입문설계, 공정설계, 화학공학종합설계"
+        },
+        eng_general: {
+          label: "공과대학 일반전공 (비인증)",
+          college: "공과대학",
+          isAbeek: false,
+          total: 132,
+          major: 60,
+          liberal: 29,
+          msc: 0,
+          design: 0,
+          engCourses: 2,
+          sampleDesignCourses: "캡스톤디자인 / 전공심화프로젝트"
+        },
+        ku_convergence: {
+          label: "KU융합과학기술원 / 상허생명과학대학",
+          college: "KU융합/생명",
+          isAbeek: false,
+          total: 132,
+          major: 60,
+          liberal: 29,
+          msc: 0,
+          design: 0,
+          engCourses: 2,
+          sampleDesignCourses: "융합캡스톤디자인 / 졸업연구"
+        },
+        biz_social: {
+          label: "경영대학 · 사회과학대학 · 문과대학",
+          college: "인문/사회/경영",
+          isAbeek: false,
+          total: 120,
+          major: 48,
+          liberal: 29,
+          msc: 0,
+          design: 0,
+          engCourses: 2,
+          sampleDesignCourses: "산학협력 캡스톤 / 졸업논문"
+        }
+      };
+
+      const SPEAKING_SCORES = {
+        NONE: 0,
+        IM1: 12,
+        IM2: 20,
+        IM3: 28,
+        IH: 38,
+        AL: 46
+      };
+
+      const JOB_PRESETS = {
+        kwater: `[K-water 한국수자원공사] 2026 수자원·환경 / 스마트물관리 직무 체험형 인턴 & 신입 채용
+- 주요 업무: 상수도 유수율 제고 및 누수 탐지 데이터 분석, 기후변화 대응 수자원·홍수 시뮬레이션, GIS 기반 시설물 관리
+- 지원 자격: 토목·사회환경·수자원·데이터 관련 전공자
+- 우대 사항: 토목기사/수질환경기사/ADsP 자격증, Python·QGIS·SWMM 활용 프로젝트, 공공데이터 공모전 수상 및 팀 협업 문제해결 경험`,
+        samsung: `[삼성E&A (구 삼성엔지니어링)] 2026 하반기 글로벌 플랜트 설계·엔지니어링 현장실습 인턴
+- 주요 업무: 친환경·수처리 플랜트 공정/구조 설계 보조, 디지털 트윈 및 데이터 기반 공정 최적화 지원
+- 지원 자격: 공과대학 재학생(3~4학년), 공학인증(ABEEK) 이수자 우대, 글로벌 커뮤니케이션 역량(OPIc IH 이상 우대)
+- 우대 사항: 캡스톤 종합설계 경험, 정량적 성과 중심 문제해결 역량, 영어 전공강의 이수`,
+        it: `[IT 대기업] 2026 데이터 분석 / 백엔드 서비스 개발 인턴
+- 주요 업무: 실시간 데이터 파이프라인 구축, 시계열 예측 모델 서빙 및 API 성능 최적화
+- 지원 자격: Python/SQL 활용 가능자, Git 기반 팀 프로젝트 경험
+- 우대 사항: 데이터 경진대회·공모전 입상, 정량적 지표 개선 경험, 주도적 문제 정의 및 문서화 역량`
+      };
+
+      const STORAGE_KEY_STATE = "ku_spec_rpg_state_v1";
+      const STORAGE_KEY_API = "ku_spec_rpg_gemini_key";
+
+      /* =========================================================================
+         2. APPLICATION STATE
+         ========================================================================= */
+      function createInitialState() {
+        return {
+          profile: {
+            name: "건국대 모험가",
+            deptKey: "civil_abeek",
+            grade: "3학년 2학기",
+            totalCred: 78,
+            majorCred: 36,
+            liberalCred: 22,
+            mscCred: 18,
+            designCred: 4,
+            gpa: 3.65,
+            engCourses: 1,
+            toeic: 760,
+            speaking: "IM2",
+            capstoneDone: false,
+            internshipDone: false
+          },
+          experiences: [
+            {
+              id: "EXP-01",
+              category: "프로젝트",
+              title: "사회환경공학입문설계 팀프로젝트",
+              role: "자료조사·설계 · 2024.03~06",
+              result: "캠퍼스 빗물 저류조 기초 설계안 도출 및 발표 평가 A+ 취득"
+            }
+          ],
+          nextExpNum: 2,
+          completedQuests: {}, // { questId: true }
+          customQuests: [],    // [{ id, title, desc, category, exp, color }]
+          aiQuests: [],        // [{ id, title, desc, category, exp, color }]
+          jobPosting: "",
+          lastPlaybook: null,
+          lastPlaybookSource: "" // "modeA" | "modeB" | "demo"
+        };
+      }
+
+      function createEngineeringSampleState() {
+        return {
+          profile: {
+            name: "김건국 (사회환경)",
+            deptKey: "civil_abeek",
+            grade: "3학년 2학기",
+            totalCred: 102,
+            majorCred: 48,
+            liberalCred: 27,
+            mscCred: 24,
+            designCred: 8,
+            gpa: 3.92,
+            engCourses: 1,
+            toeic: 845,
+            speaking: "IM3",
+            capstoneDone: false,
+            internshipDone: false
+          },
+          experiences: [
+            {
+              id: "EXP-01",
+              category: "공모전",
+              title: "K-water 빅데이터·AI 물관리 공모전 최우수상",
+              role: "모델링 팀장 · 2026.05~08",
+              result: "상수관망 유수율 시계열 예측 LSTM 모델 및 QGIS 누수 위험지도 구축, 탐지 정확도 18.4% 개선"
+            },
+            {
+              id: "EXP-02",
+              category: "프로젝트",
+              title: "기후변화물순환설계 팀프로젝트 (설계 2학점)",
+              role: "SWMM 해석 · 2026.03~06",
+              result: "건국대 일감호 유역 극한강우 침수 시뮬레이션 및 LID 저영향개발 배치안 도출, 첨두유량 24% 저감"
+            },
+            {
+              id: "EXP-03",
+              category: "연구/인턴",
+              title: "수자원시스템 연구실 학부연구생",
+              role: "학부연구생 · 2025.09~2026.02",
+              result: "기상청·댐 방류량 공공데이터 Python 파이프라인 자동화 및 수문모형 민감도 분석 보고서 2편 작성"
+            },
+            {
+              id: "EXP-04",
+              category: "자격증",
+              title: "토목기사 필기 합격 & ADsP 데이터분석 준전문가",
+              role: "자격 취득 · 2026.04",
+              result: "수리학·토질역학 전공 이론 정립 및 SQL/통계 기반 데이터 분석 역량 공식 검증"
+            },
+            {
+              id: "EXP-05",
+              category: "대외활동",
+              title: "건국대 공학교육혁신센터 캡스톤 멘토링 팀장",
+              role: "멘토 팀장 · 2025.09~12",
+              result: "1~2학년 입문설계 4개 팀 주간 피드백 및 프로토타입 발표 코칭 운영, 멘티 만족도 4.8/5.0 달성"
+            }
+          ],
+          nextExpNum: 6,
+          completedQuests: {},
+          customQuests: [],
+          aiQuests: [],
+          jobPosting: JOB_PRESETS.kwater,
+          lastPlaybook: null,
+          lastPlaybookSource: ""
+        };
+      }
+
+      let state = loadState();
+      let radarChartInstance = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_STATE);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          const base = createInitialState();
+          return {
+            ...base,
+            ...parsed,
+            profile: { ...base.profile, ...(parsed.profile || {}) },
+            experiences: Array.isArray(parsed.experiences) ? parsed.experiences : base.experiences,
+            completedQuests: parsed.completedQuests || {},
+            customQuests: Array.isArray(parsed.customQuests) ? parsed.customQuests : [],
+            aiQuests: Array.isArray(parsed.aiQuests) ? parsed.aiQuests : []
+          };
+        } catch (e) {
+          return createInitialState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage quota error
+        }
+      }
+
+      /* =========================================================================
+         3. PURE JAVASCRIPT DETERMINISTIC MATH ENGINE (HALLUCINATION PREVENTION)
+         - 졸업 달성률(%), 부족 학점/ABEEK 요건
+         - 5대 스탯 (0~100)
+         - 레벨 (Lv.1~Lv.20), 티어 (Bronze -> Challenger), EXP 계산
+         ========================================================================= */
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function computeMetrics(currentState) {
+        const p = currentState.profile;
+        const rule = DEPT_RULES[p.deptKey] || DEPT_RULES.civil_abeek;
+        const exps = currentState.experiences || [];
+
+        // 1) Exact Missing Graduation & ABEEK Credits
+        const totalRatio = clamp((p.totalCred || 0) / rule.total, 0, 1);
+        const majorRatio = clamp((p.majorCred || 0) / rule.major, 0, 1);
+        const liberalRatio = clamp((p.liberalCred || 0) / rule.liberal, 0, 1);
+        const mscRatio = rule.isAbeek ? clamp((p.mscCred || 0) / rule.msc, 0, 1) : 1;
+        const designRatio = rule.isAbeek ? clamp((p.designCred || 0) / rule.design, 0, 1) : 1;
+        const engRatio = clamp((p.engCourses || 0) / rule.engCourses, 0, 1);
+        const extraReqRatio = ((p.capstoneDone ? 0.5 : 0) + (p.internshipDone ? 0.5 : 0));
+
+        let gradPct;
+        if (rule.isAbeek) {
+          gradPct = (
+            totalRatio * 30 +
+            majorRatio * 25 +
+            liberalRatio * 15 +
+            mscRatio * 10 +
+            designRatio * 10 +
+            engRatio * 5 +
+            extraReqRatio * 5
+          );
+        } else {
+          gradPct = (
+            totalRatio * 38 +
+            majorRatio * 32 +
+            liberalRatio * 18 +
+            engRatio * 6 +
+            extraReqRatio * 6
+          );
+        }
+        gradPct = Math.round(gradPct * 10) / 10;
+
+        const missing = {
+          total: Math.max(0, rule.total - (p.totalCred || 0)),
+          major: Math.max(0, rule.major - (p.majorCred || 0)),
+          liberal: Math.max(0, rule.liberal - (p.liberalCred || 0)),
+          msc: rule.isAbeek ? Math.max(0, rule.msc - (p.mscCred || 0)) : 0,
+          design: rule.isAbeek ? Math.max(0, rule.design - (p.designCred || 0)) : 0,
+          engCourses: Math.max(0, rule.engCourses - (p.engCourses || 0)),
+          capstone: !p.capstoneDone,
+          internship: !p.internshipDone
+        };
+
+        // 2) Pure JS 5-Stat Engine (0~100)
+        // [전공심화, 균형교양, 실전프로젝트, 어학·자격, 대외·비교과]
+        const gpaNorm = clamp((p.gpa || 0) / 4.5, 0, 1);
+        const majorDepthBonus = rule.isAbeek
+          ? (designRatio * 12 + mscRatio * 8)
+          : clamp(exps.filter(e => e.category === "연구/인턴" || e.category === "프로젝트").length * 7, 0, 20);
+        const majorStat = Math.round(clamp(majorRatio * 45 + gpaNorm * 35 + majorDepthBonus, 0, 100));
+
+        const liberalStat = Math.round(clamp(
+          liberalRatio * 55 +
+          (rule.isAbeek ? mscRatio * 25 : totalRatio * 25) +
+          engRatio * 15 +
+          (p.capstoneDone ? 5 : 0),
+          0, 100
+        ));
+
+        let projPoints = 0;
+        exps.forEach(e => {
+          const hasNumber = /\d/.test(e.result || "");
+          const quantBonus = hasNumber ? 4 : 0;
+          if (e.category === "공모전") projPoints += 26 + quantBonus;
+          else if (e.category === "연구/인턴") projPoints += 25 + quantBonus;
+          else if (e.category === "프로젝트") projPoints += 20 + quantBonus;
+          else if (e.category === "수상") projPoints += 12;
+        });
+        if (rule.isAbeek) projPoints += Math.min(18, (p.designCred || 0) * 1.5);
+        if (p.capstoneDone) projPoints += 10;
+        const projectStat = Math.round(clamp(projPoints, 0, 100));
+
+        const toeicPts = p.toeic > 0 ? clamp(((p.toeic - 450) / 540) * 52, 6, 52) : 0;
+        const speakPts = SPEAKING_SCORES[p.speaking] || 0;
+        const langComposite = Math.min(62, Math.max(toeicPts, speakPts) + Math.min(toeicPts, speakPts) * 0.35);
+        const certCount = exps.filter(e => e.category === "자격증").length;
+        const certStat = Math.round(clamp(langComposite + Math.min(44, certCount * 22), 0, 100));
+
+        let extraPoints = 0;
+        exps.forEach(e => {
+          if (e.category === "대외활동") extraPoints += 28;
+          else if (e.category === "수상") extraPoints += 24;
+          else if (e.category === "공모전") extraPoints += 18;
+          else if (e.category === "연구/인턴") extraPoints += 16;
+          else if (e.category === "프로젝트") extraPoints += 6;
+        });
+        if (p.internshipDone) extraPoints += 20;
+        const extraStat = Math.round(clamp(extraPoints, 0, 100));
+
+        const stats = [
+          { key: "major", label: "전공심화", score: majorStat },
+          { key: "liberal", label: "균형교양", score: liberalStat },
+          { key: "project", label: "실전프로젝트", score: projectStat },
+          { key: "cert", label: "어학·자격", score: certStat },
+          { key: "extra", label: "대외·비교과", score: extraStat }
+        ];
+
+        const statAvg = Math.round(stats.reduce((acc, s) => acc + s.score, 0) / stats.length);
+        const sortedStats = [...stats].sort((a, b) => a.score - b.score);
+        const lowestStat = sortedStats[0];
+        const secondLowestStat = sortedStats[1];
+        const highestStat = sortedStats[sortedStats.length - 1];
+
+        // 3) Auto-generated Quests (based on missing graduation/ABEEK & lowest stats)
+        const autoQuests = generateAutoQuests(p, rule, missing, stats, exps);
+        const allQuests = [...autoQuests, ...(currentState.aiQuests || []), ...(currentState.customQuests || [])];
+
+        // 4) Pure JS Level (Lv.1~Lv.20), EXP & Tier Calculation
+        const questBonusExp = allQuests.reduce((sum, q) => {
+          return sum + (currentState.completedQuests[q.id] ? q.exp : 0);
+        }, 0);
+
+        const baseExp =
+          Math.round((p.totalCred || 0) * 14) +
+          Math.round((p.gpa || 0) * 140) +
+          Math.round(stats.reduce((s, item) => s + item.score, 0) * 4.5) +
+          exps.length * 160 +
+          (p.capstoneDone ? 250 : 0) +
+          (p.internshipDone ? 300 : 0);
+
+        const totalExp = Math.max(0, baseExp + questBonusExp);
+
+        // Level thresholds: Lv.1 = 0, Lv.20 = 7,980 EXP (smooth RPG curve)
+        const levelThresholds = [];
+        for (let lv = 1; lv <= 20; lv++) {
+          const thr = Math.round((lv - 1) * 260 + (lv - 1) * (lv - 2) * 16);
+          levelThresholds.push(thr);
+        }
+
+        let level = 1;
+        for (let i = 0; i < levelThresholds.length; i++) {
+          if (totalExp >= levelThresholds[i]) {
+            level = i + 1;
+          }
+        }
+
+        const currLvFloor = levelThresholds[level - 1];
+        const nextLvCeil = level < 20 ? levelThresholds[level] : levelThresholds[19];
+        const expInLevel = level < 20 ? (totalExp - currLvFloor) : (nextLvCeil - levelThresholds[18]);
+        const expNeededForNext = level < 20 ? (nextLvCeil - currLvFloor) : (nextLvCeil - levelThresholds[18]);
+        const levelProgressPct = level < 20
+          ? clamp(Math.round((expInLevel / expNeededForNext) * 100), 0, 100)
+          : 100;
+
+        const tierInfo = getTierByLevel(level);
+
+        return {
+          rule,
+          gradPct,
+          missing,
+          stats,
+          statAvg,
+          lowestStat,
+          secondLowestStat,
+          highestStat,
+          autoQuests,
+          allQuests,
+          baseExp,
+          questBonusExp,
+          totalExp,
+          level,
+          expInLevel,
+          expNeededForNext,
+          levelProgressPct,
+          tier: tierInfo.name,
+          tierSubtitle: tierInfo.subtitle
+        };
+      }
+
+      function getTierByLevel(lv) {
+        if (lv >= 19) return { name: "Challenger", subtitle: "올라운드 커리어 마스터" };
+        if (lv >= 16) return { name: "Master", subtitle: "건국대 탑티어 취준생" };
+        if (lv >= 13) return { name: "Diamond", subtitle: "공모전·직무 에이스" };
+        if (lv >= 10) return { name: "Platinum", subtitle: "실전 스펙 설계자" };
+        if (lv >= 7)  return { name: "Gold", subtitle: "전공 심화 도전자" };
+        if (lv >= 4)  return { name: "Silver", subtitle: "캠퍼스 수련생" };
+        return { name: "Bronze", subtitle: "새내기 탐험가" };
+      }
+
+      function generateAutoQuests(p, rule, missing, stats, exps) {
+        const quests = [];
+
+        // Graduation & ABEEK priority quests
+        if (rule.isAbeek && missing.design > 0) {
+          quests.push({
+            id: "auto_abeek_design",
+            category: "ABEEK 필수",
+            title: `전공설계 ${missing.design}학점 추가 이수`,
+            desc: `ABEEK 심화 기준 설계 ${rule.design}학점 필수 (${rule.sampleDesignCourses} 중 선택 및 선이수체계 준수)`,
+            exp: 360,
+            color: "mint"
+          });
+        }
+
+        if (rule.isAbeek && missing.msc > 0) {
+          quests.push({
+            id: "auto_abeek_msc",
+            category: "ABEEK MSC",
+            title: `MSC(지정교양) ${missing.msc}학점 채우기`,
+            desc: "미적분학·공학수학1·물리학및실험1 등 인증필수 12학점 및 권장인선 과목 점검",
+            exp: 260,
+            color: "blue"
+          });
+        }
+
+        if (missing.major > 0) {
+          quests.push({
+            id: "auto_grad_major",
+            category: "졸업요건",
+            title: `전공 ${missing.major}학점 추가 이수 로드맵 수립`,
+            desc: `${rule.label} 단일전공 최소 ${rule.major}학점 충족 필요 (현재 ${p.majorCred}학점)`,
+            exp: 320,
+            color: "yellow"
+          });
+        }
+
+        if (missing.engCourses > 0) {
+          quests.push({
+            id: "auto_grad_eng",
+            category: "졸업인증",
+            title: `학과 전공 영어강의 ${missing.engCourses}과목 이수`,
+            desc: `건국대 졸업요건 전공 영어강의 ${rule.engCourses}과목 이상 필수 (현재 ${p.engCourses}과목)`,
+            exp: 220,
+            color: "blue"
+          });
+        }
+
+        if (missing.capstone) {
+          quests.push({
+            id: "auto_grad_capstone",
+            category: "졸업필수",
+            title: "종합설계(캡스톤) 및 졸업논문 심사 통과",
+            desc: "입문설계 → 선택설계 → 종합설계 순으로 이수 후 포트폴리오·결과보고서 제출",
+            exp: 400,
+            color: "mint"
+          });
+        }
+
+        if (missing.internship) {
+          quests.push({
+            id: "auto_grad_intern",
+            category: "취업·실무",
+            title: "현장실습(IPP) 또는 직무 체험형 인턴십 지원",
+            desc: "인턴십 의무이수제 확인 (※ ABEEK 전공학점 인정 제한 여부 PD교수 사전 확인 필수)",
+            exp: 380,
+            color: "pink"
+          });
+        }
+
+        // Lowest stat targeted quests
+        const sorted = [...stats].sort((a, b) => a.score - b.score);
+        const lowKeys = [sorted[0].key, sorted[1].key];
+
+        if (lowKeys.includes("cert") || p.toeic < 850 || (p.speaking !== "IH" && p.speaking !== "AL")) {
+          quests.push({
+            id: "auto_stat_cert",
+            category: `최저스탯 보완 · 어학·자격`,
+            title: p.toeic < 850 ? "TOEIC 850+ 또는 OPIc IH 등급 달성" : "전공 기사 실기 / 데이터 자격증 1건 추가",
+            desc: "대기업·공기업 서류 가점 기준 충족 (링커리어 2026 합격자 평균 어학·기사 스펙 매칭)",
+            exp: 300,
+            color: "yellow"
+          });
+        }
+
+        if (lowKeys.includes("extra")) {
+          quests.push({
+            id: "auto_stat_extra",
+            category: "최저스탯 보완 · 대외·비교과",
+            title: "직무 연관 교외 공모전·학회 또는 멘토링 1건 추가",
+            desc: "협업·갈등조율·리더십 STAR 에피소드 확보 (경험 인벤토리에 EXP-ID로 등록)",
+            exp: 280,
+            color: "pink"
+          });
+        }
+
+        if (lowKeys.includes("project") || exps.length < 3) {
+          quests.push({
+            id: "auto_stat_project",
+            category: "최저스탯 보완 · 실전프로젝트",
+            title: "정량 성과(%, 시간 단축)가 담긴 직무 프로젝트 1건 완성",
+            desc: "GitHub·노션 포트폴리오 정리 후 경험 인벤토리에 수치 성과와 함께 EXP-ID 등록",
+            exp: 340,
+            color: "mint"
+          });
+        }
+
+        return quests.slice(0, 6);
+      }
+
+      /* =========================================================================
+         4. DOM REFERENCES & INITIAL SETUP
+         ========================================================================= */
+      const el = {
+        btnLoadSample: document.getElementById("btnLoadSample"),
+        btnReset: document.getElementById("btnReset"),
+        hdrLevel: document.getElementById("hdrLevel"),
+        hdrExp: document.getElementById("hdrExp"),
+        hdrTier: document.getElementById("hdrTier"),
+        modeIndicator: document.getElementById("modeIndicator"),
+        modeLabel: document.getElementById("modeLabel"),
+        apiKeyInput: document.getElementById("apiKeyInput"),
+        btnToggleKey: document.getElementById("btnToggleKey"),
+        btnClearKey: document.getElementById("btnClearKey"),
+
+        gradPctBadge: document.getElementById("gradPctBadge"),
+        avatarLv: document.getElementById("avatarLv"),
+        dispName: document.getElementById("dispName"),
+        dispTier: document.getElementById("dispTier"),
+        dispDeptGrade: document.getElementById("dispDeptGrade"),
+        dispExpText: document.getElementById("dispExpText"),
+        expBarFill: document.getElementById("expBarFill"),
+        dispGradText: document.getElementById("dispGradText"),
+        gradBarFill: document.getElementById("gradBarFill"),
+        kpiTotalCred: document.getElementById("kpiTotalCred"),
+        kpiMajorCred: document.getElementById("kpiMajorCred"),
+        kpiGpa: document.getElementById("kpiGpa"),
+        kpiStatAvg: document.getElementById("kpiStatAvg"),
+        kpiExpCount: document.getElementById("kpiExpCount"),
+        gradChips: document.getElementById("gradChips"),
+        statRadarCanvas: document.getElementById("statRadarCanvas"),
+        statRadarSvgFallback: document.getElementById("statRadarSvgFallback"),
+        statList: document.getElementById("statList"),
+
+        expCountPill: document.getElementById("expCountPill"),
+        tabAcademic: document.getElementById("tabAcademic"),
+        tabExp: document.getElementById("tabExp"),
+        panelAcademic: document.getElementById("panelAcademic"),
+        panelExp: document.getElementById("panelExp"),
+
+        inName: document.getElementById("inName"),
+        inGrade: document.getElementById("inGrade"),
+        inDept: document.getElementById("inDept"),
+        deptRuleHint: document.getElementById("deptRuleHint"),
+        inTotalCred: document.getElementById("inTotalCred"),
+        inMajorCred: document.getElementById("inMajorCred"),
+        inLiberalCred: document.getElementById("inLiberalCred"),
+        inGpa: document.getElementById("inGpa"),
+        wrapMsc: document.getElementById("wrapMsc"),
+        wrapDesign: document.getElementById("wrapDesign"),
+        inMscCred: document.getElementById("inMscCred"),
+        inDesignCred: document.getElementById("inDesignCred"),
+        inEngCourses: document.getElementById("inEngCourses"),
+        inToeic: document.getElementById("inToeic"),
+        inSpeaking: document.getElementById("inSpeaking"),
+        inCapstone: document.getElementById("inCapstone"),
+        inInternship: document.getElementById("inInternship"),
+        hintTotal: document.getElementById("hintTotal"),
+        hintMajor: document.getElementById("hintMajor"),
+        hintLiberal: document.getElementById("hintLiberal"),
+        hintMsc: document.getElementById("hintMsc"),
+        hintDesign: document.getElementById("hintDesign"),
+
+        expCategory: document.getElementById("expCategory"),
+        expRole: document.getElementById("expRole"),
+        expTitle: document.getElementById("expTitle"),
+        expResult: document.getElementById("expResult"),
+        btnAddExp: document.getElementById("btnAddExp"),
+        expPostitList: document.getElementById("expPostitList"),
+
+        questStatusText: document.getElementById("questStatusText"),
+        questSummaryCallout: document.getElementById("questSummaryCallout"),
+        questBoardGrid: document.getElementById("questBoardGrid"),
+        customQuestInput: document.getElementById("customQuestInput"),
+        customQuestExp: document.getElementById("customQuestExp"),
+        btnAddCustomQuest: document.getElementById("btnAddCustomQuest"),
+
+        jobPostingInput: document.getElementById("jobPostingInput"),
+        linkareerDynamicBtn: document.getElementById("linkareerDynamicBtn"),
+        btnRunGemini: document.getElementById("btnRunGemini"),
+        btnRunGeminiBadge: document.getElementById("btnRunGeminiBadge"),
+        btnCopyPrompt: document.getElementById("btnCopyPrompt"),
+        btnTogglePromptPreview: document.getElementById("btnTogglePromptPreview"),
+        btnLoadDemoPlaybook: document.getElementById("btnLoadDemoPlaybook"),
+        promptPreviewWrap: document.getElementById("promptPreviewWrap"),
+        promptPreviewCode: document.getElementById("promptPreviewCode"),
+        jsonPasteInput: document.getElementById("jsonPasteInput"),
+        btnApplyJson: document.getElementById("btnApplyJson"),
+        playbookError: document.getElementById("playbookError"),
+        playbookResultWrap: document.getElementById("playbookResultWrap"),
+        toastWrap: document.getElementById("toastWrap")
+      };
+
+      // Populate Department Select
+      Object.entries(DEPT_RULES).forEach(([key, rule]) => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = rule.label;
+        el.inDept.appendChild(opt);
+      });
+
+      // Load saved API key (empty by default)
+      const savedKey = localStorage.getItem(STORAGE_KEY_API) || "";
+      el.apiKeyInput.value = savedKey;
+      updateApiModeUI();
+
+      /* =========================================================================
+         5. TOAST & UTILITY HELPERS
+         ========================================================================= */
+      function showToast(message, isLevelUp = false) {
+        const div = document.createElement("div");
+        div.className = "toast" + (isLevelUp ? " levelup" : "");
+        div.textContent = message;
+        el.toastWrap.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = "0";
+          div.style.transform = "translateY(-4px)";
+          div.style.transition = "all 0.2s";
+          setTimeout(() => div.remove(), 220);
+        }, isLevelUp ? 3600 : 2500);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getApiKey() {
+        return (el.apiKeyInput.value || "").trim();
+      }
+
+      function updateApiModeUI() {
+        const hasKey = getApiKey().length > 0;
+        if (hasKey) {
+          el.modeIndicator.classList.add("mode-a");
+          el.modeLabel.textContent = "모드 A · Gemini 2.5 Flash 직접 연동";
+          el.btnRunGeminiBadge.textContent = "실시간 분석 ⚡";
+        } else {
+          el.modeIndicator.classList.remove("mode-a");
+          el.modeLabel.textContent = "모드 B · 하이브리드 복붙 (키 불필요)";
+          el.btnRunGeminiBadge.textContent = "키 필요";
+        }
+      }
+
+      /* =========================================================================
+         6. RENDERING FUNCTIONS
+         ========================================================================= */
+      function syncInputsFromState() {
+        const p = state.profile;
+        el.inName.value = p.name;
+        el.inGrade.value = p.grade;
+        el.inDept.value = p.deptKey;
+        el.inTotalCred.value = p.totalCred;
+        el.inMajorCred.value = p.majorCred;
+        el.inLiberalCred.value = p.liberalCred;
+        el.inMscCred.value = p.mscCred;
+        el.inDesignCred.value = p.designCred;
+        el.inGpa.value = p.gpa;
+        el.inEngCourses.value = p.engCourses;
+        el.inToeic.value = p.toeic;
+        el.inSpeaking.value = p.speaking;
+        el.inCapstone.checked = !!p.capstoneDone;
+        el.inInternship.checked = !!p.internshipDone;
+        el.jobPostingInput.value = state.jobPosting || "";
+      }
+
+      function renderAll(prevLevel = null) {
+        const m = computeMetrics(state);
+        const p = state.profile;
+        const r = m.rule;
+
+        // Level-up celebration check
+        if (prevLevel !== null && m.level > prevLevel) {
+          showToast(`🎉 LEVEL UP! Lv.${prevLevel} → Lv.${m.level} (${m.tier} · ${m.tierSubtitle})`, true);
+        }
+
+        // Header Wallet Pill
+        el.hdrLevel.textContent = `Lv.${m.level}`;
+        el.hdrExp.textContent = `${m.totalExp.toLocaleString()} EXP`;
+        el.hdrTier.textContent = m.tier;
+
+        // Department hints & ABEEK visibility
+        el.deptRuleHint.textContent = r.isAbeek
+          ? `총 ${r.total} · 전공 ${r.major} · 설계 ${r.design}`
+          : `총 ${r.total} · 전공 ${r.major} · 교양 ${r.liberal}`;
+        el.hintTotal.textContent = `/ ${r.total}`;
+        el.hintMajor.textContent = `/ ${r.major}`;
+        el.hintLiberal.textContent = `/ ${r.liberal}`;
+        el.hintMsc.textContent = `/ ${r.msc}`;
+        el.hintDesign.textContent = `/ ${r.design}`;
+        el.wrapMsc.classList.toggle("hidden", !r.isAbeek);
+        el.wrapDesign.classList.toggle("hidden", !r.isAbeek);
+
+        // Character Hero
+        el.avatarLv.textContent = `Lv.${m.level}`;
+        el.dispName.textContent = p.name || "건국대 모험가";
+        el.dispTier.textContent = `${m.tier} · ${m.tierSubtitle}`;
+        el.dispTier.className = `tier-badge tier-${m.tier}`;
+        el.dispDeptGrade.textContent = `${r.label} · ${p.grade}`;
+
+        const expText = m.level < 20
+          ? `${m.expInLevel.toLocaleString()} / ${m.expNeededForNext.toLocaleString()} EXP (${m.levelProgressPct}%)`
+          : `MAX LEVEL (${m.totalExp.toLocaleString()} EXP)`;
+        el.dispExpText.textContent = expText;
+        el.expBarFill.style.width = `${m.levelProgressPct}%`;
+
+        el.gradPctBadge.textContent = `${m.gradPct.toFixed(1)}%`;
+        el.dispGradText.textContent = `${m.gradPct.toFixed(1)}%`;
+        el.gradBarFill.style.width = `${clamp(m.gradPct, 0, 100)}%`;
+
+        // KPIs
+        el.kpiTotalCred.textContent = `${p.totalCred} / ${r.total}`;
+        el.kpiMajorCred.textContent = `전공 ${p.majorCred} · 교양 ${p.liberalCred}`;
+        el.kpiGpa.textContent = Number(p.gpa || 0).toFixed(2);
+        el.kpiStatAvg.textContent = `${m.statAvg}점`;
+        el.kpiExpCount.textContent = `등록 경험 ${state.experiences.length}건`;
+        el.expCountPill.textContent = `EXP ${state.experiences.length}건`;
+
+        // Missing Graduation Chips
+        const chips = [];
+        chips.push(m.missing.total === 0
+          ? { ok: true, text: `✓ 총학점 ${r.total} 충족` }
+          : { ok: false, text: `총학점 -${m.missing.total}` });
+        chips.push(m.missing.major === 0
+          ? { ok: true, text: `✓ 전공 ${r.major} 충족` }
+          : { ok: false, text: `전공 -${m.missing.major}` });
+        chips.push(m.missing.liberal === 0
+          ? { ok: true, text: `✓ 교양 ${r.liberal} 충족` }
+          : { ok: false, text: `교양 -${m.missing.liberal}` });
+        if (r.isAbeek) {
+          chips.push(m.missing.msc === 0
+            ? { ok: true, text: `✓ MSC ${r.msc} 충족` }
+            : { ok: false, text: `ABEEK MSC -${m.missing.msc}` });
+          chips.push(m.missing.design === 0
+            ? { ok: true, text: `✓ 설계 ${r.design} 충족` }
+            : { ok: false, text: `ABEEK 설계 -${m.missing.design}` });
+        }
+        chips.push(m.missing.engCourses === 0
+          ? { ok: true, text: `✓ 영어강의 충족` }
+          : { ok: false, text: `영어강의 -${m.missing.engCourses}과목` });
+        chips.push(!m.missing.capstone
+          ? { ok: true, text: `✓ 종합설계/논문` }
+          : { ok: false, text: `종합설계 미완료` });
+
+        el.gradChips.innerHTML = chips.map(c =>
+          `<span class="grad-chip ${c.ok ? "ok" : "warn"} font-mono-num">${escapeHtml(c.text)}</span>`
+        ).join("");
+
+        // 5-Stat List & Radar
+        el.statList.innerHTML = m.stats.map(s => {
+          const isLow = s.key === m.lowestStat.key;
+          const isTop = s.key === m.highestStat.key && s.score > 0;
+          const badgeHtml = isLow
+            ? `<span class="stat-badge-mini stat-badge-low">최저</span>`
+            : (isTop ? `<span class="stat-badge-mini stat-badge-top">최강</span>` : `<span></span>`);
+          return `
+            <div class="stat-row">
+              <span>${escapeHtml(s.label)}</span>
+              <div class="stat-mini-bar">
+                <div class="stat-mini-fill ${isLow ? "low" : ""}" style="width:${s.score}%"></div>
+              </div>
+              <span class="font-mono-num" style="text-align:right;">${s.score}</span>
+              ${badgeHtml}
+            </div>
+          `;
+        }).join("");
+
+        renderRadarChart(m.stats);
+        renderExperiencePostits();
+        renderQuestBoard(m);
+
+        // Prompt preview sync if open
+        if (!el.promptPreviewWrap.classList.contains("hidden")) {
+          el.promptPreviewCode.textContent = buildGeminiPrompt(m);
+        }
+
+        // Dynamic Linkareer Search URL
+        const firstLine = (state.jobPosting || "").split("\n")[0].replace(/[\[\]]/g, "").trim();
+        const keyword = firstLine ? firstLine.split(/\s+/).slice(0, 2).join(" ") : "";
+        el.linkareerDynamicBtn.href = keyword
+          ? `https://linkareer.com/cover-letter/search?keyword=${encodeURIComponent(keyword)}`
+          : "https://linkareer.com/cover-letter/search";
+
+        if (state.lastPlaybook) {
+          renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource);
+        } else {
+          el.playbookResultWrap.classList.add("hidden");
+        }
+      }
+
+      /* 5-Axis Radar Chart (Chart.js primary + Pure SVG automatic fallback) */
+      function renderRadarChart(stats) {
+        const labels = stats.map(s => s.label);
+        const dataVals = stats.map(s => s.score);
+
+        if (typeof window.Chart !== "undefined") {
+          el.statRadarCanvas.classList.remove("hidden");
+          el.statRadarSvgFallback.classList.add("hidden");
+          if (radarChartInstance) {
+            radarChartInstance.data.labels = labels;
+            radarChartInstance.data.datasets[0].data = dataVals;
+            radarChartInstance.update();
+          } else {
+            radarChartInstance = new window.Chart(el.statRadarCanvas.getContext("2d"), {
+              type: "radar",
+              data: {
+                labels,
+                datasets: [{
+                  label: "내 스탯",
+                  data: dataVals,
+                  backgroundColor: "rgba(3, 107, 63, 0.18)",
+                  borderColor: "#036B3F",
+                  borderWidth: 2.4,
+                  pointBackgroundColor: "#036B3F",
+                  pointBorderColor: "#FFFFFF",
+                  pointBorderWidth: 2,
+                  pointRadius: 4
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                    callbacks: {
+                      label: ctx => ` ${ctx.label}: ${ctx.raw} / 100`
+                    }
+                  }
+                },
+                scales: {
+                  r: {
+                    min: 0,
+                    max: 100,
+                    ticks: {
+                      stepSize: 25,
+                      display: false
+                    },
+                    grid: { color: "#E5E7EB" },
+                    angleLines: { color: "#E5E7EB" },
+                    pointLabels: {
+                      color: "#262626",
+                      font: {
+                        family: "Pretendard Variable, Pretendard, sans-serif",
+                        size: 11.5,
+                        weight: "700"
+                      }
+                    }
+                  }
+                }
+              }
+            });
+          }
+          return;
+        }
+
+        // Pure SVG Radar Fallback (works 100% offline)
+        el.statRadarCanvas.classList.add("hidden");
+        el.statRadarSvgFallback.classList.remove("hidden");
+        const cx = 140, cy = 118, radius = 78;
+        const n = stats.length;
+        const pointAt = (i, r) => {
+          const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+          return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+        };
+        const rings = [25, 50, 75, 100].map(pct => {
+          const pts = stats.map((_, i) => pointAt(i, (radius * pct) / 100).join(",")).join(" ");
+          return `<polygon points="${pts}" fill="none" stroke="#E5E7EB" stroke-width="1"/>`;
+        }).join("");
+        const axes = stats.map((_, i) => {
+          const [x, y] = pointAt(i, radius);
+          return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E5E7EB" stroke-width="1"/>`;
+        }).join("");
+        const polyPts = stats.map((s, i) => pointAt(i, (radius * s.score) / 100).join(",")).join(" ");
+        const dots = stats.map((s, i) => {
+          const [x, y] = pointAt(i, (radius * s.score) / 100);
+          return `<circle cx="${x}" cy="${y}" r="4" fill="#036B3F" stroke="#fff" stroke-width="1.5"/>`;
+        }).join("");
+        const textLabels = stats.map((s, i) => {
+          const [x, y] = pointAt(i, radius + 22);
+          return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#262626">${escapeHtml(s.label)}</text>`;
+        }).join("");
+
+        el.statRadarSvgFallback.innerHTML = `
+          <svg viewBox="0 0 280 236" width="100%" height="100%" role="img" aria-label="5대 스탯 레이더">
+            ${rings}${axes}
+            <polygon points="${polyPts}" fill="rgba(3,107,63,0.18)" stroke="#036B3F" stroke-width="2.2"/>
+            ${dots}${textLabels}
+          </svg>
+        `;
+      }
+
+      /* Experience Inventory Post-it Cards (Pick-it style) */
+      function renderExperiencePostits() {
+        const colors = ["yellow", "mint", "blue", "pink"];
+        if (state.experiences.length === 0) {
+          el.expPostitList.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--ink-muted);font-size:12px;font-weight:700;background:var(--bg-canvas);border-radius:14px;border:1px dashed var(--border-hairline);">
+              등록된 경험이 없습니다. 위 폼에서 활동을 추가하거나 상단 샘플을 불러오세요!
+            </div>
+          `;
+          return;
+        }
+
+        el.expPostitList.innerHTML = state.experiences.map((exp, idx) => {
+          const c = colors[idx % colors.length];
+          return `
+            <article class="postit-card postit-${c} postit-corner-curl">
+              <span class="postit-pin ${c === "mint" ? "ku" : ""}"></span>
+              <div>
+                <div class="postit-top" style="margin-bottom:6px;">
+                  <span class="dark-tag font-mono-num">${escapeHtml(exp.id)}</span>
+                  <span class="translucent-tag">${escapeHtml(exp.category)}</span>
+                </div>
+                <h3 class="postit-title" style="margin-bottom:4px;">${escapeHtml(exp.title)}</h3>
+                <p class="postit-body">${escapeHtml(exp.result)}</p>
+              </div>
+              <div class="postit-footer">
+                <span style="font-size:10px;font-weight:700;color:#525252;">${escapeHtml(exp.role || "역할 미입력")}</span>
+                <button class="btn btn-xs btn-ghost btn-del-exp" type="button" data-exp-id="${escapeHtml(exp.id)}" style="background:rgba(255,255,255,0.85);">삭제</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      /* Level-Up Quest Board (Pick-it Post-it Board) */
+      function renderQuestBoard(metrics) {
+        const quests = metrics.allQuests;
+        const doneCount = quests.filter(q => state.completedQuests[q.id]).length;
+        const activeCount = quests.length - doneCount;
+
+        el.questStatusText.textContent = `진행중 ${activeCount}개 · 완료 ${doneCount}개`;
+        el.questSummaryCallout.innerHTML = `현재 최저 스탯은 <strong style="color:var(--accent-red);">${escapeHtml(metrics.lowestStat.label)}(${metrics.lowestStat.score}점)</strong>, 졸업 달성률은 <strong class="font-mono-num" style="color:var(--ku-green);">${metrics.gradPct.toFixed(1)}%</strong>입니다. 아래 포스트잇 퀘스트를 완료 체크하면 실제 <strong>EXP와 레벨</strong>이 즉시 상승합니다!`;
+
+        if (quests.length === 0) {
+          el.questBoardGrid.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--ku-green);font-weight:800;background:var(--ku-green-soft);border-radius:16px;">
+              🎉 모든 필수 졸업요건 및 스탯 퀘스트를 달성했습니다!
+            </div>
+          `;
+          return;
+        }
+
+        el.questBoardGrid.innerHTML = quests.map(q => {
+          const isDone = !!state.completedQuests[q.id];
+          const colorClass = `postit-${q.color || "yellow"}`;
+          const isRemovable = q.id.startsWith("custom_") || q.id.startsWith("ai_");
+          return `
+            <article class="postit-card ${colorClass} postit-corner-curl quest-card ${isDone ? "completed" : ""}">
+              <span class="postit-pin ${q.color === "mint" ? "ku" : ""}"></span>
+              <div>
+                <div class="postit-top" style="margin-bottom:6px;">
+                  <span class="dark-tag">${escapeHtml(q.category)}</span>
+                  <span class="exp-reward-pill ${isDone ? "claimed" : ""} font-mono-num">${isDone ? "획득 완료" : `+${q.exp} EXP`}</span>
+                </div>
+                <h3 class="postit-title" style="margin-bottom:4px;">${escapeHtml(q.title)}</h3>
+                <p class="postit-body">${escapeHtml(q.desc)}</p>
+              </div>
+              <div class="postit-footer">
+                <label class="quest-check-label">
+                  <input type="checkbox" class="quest-checkbox" data-quest-id="${escapeHtml(q.id)}" data-quest-exp="${q.exp}" ${isDone ? "checked" : ""} />
+                  <span>${isDone ? "퀘스트 완료됨" : "완료 체크하기"}</span>
+                </label>
+                ${isRemovable ? `<button type="button" class="btn btn-xs btn-ghost btn-del-quest" data-quest-id="${escapeHtml(q.id)}" style="background:rgba(255,255,255,0.85);">삭제</button>` : `<span class="translucent-tag font-mono-num">자동생성</span>`}
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      /* =========================================================================
+         7. AI PROMPT BUILDER & HALLUCINATION-PROOF PLAYBOOK RENDERER
+         ========================================================================= */
+      function buildGeminiPrompt(metrics) {
+        const p = state.profile;
+        const r = metrics.rule;
+        const jobText = (state.jobPosting || "").trim() || "(목표 공고 미입력 — 학과 및 보유 스펙 기준 추천 직무 공략)";
+
+        const expLines = state.experiences.length > 0
+          ? state.experiences.map(e => `- [${e.id}] (${e.category}) ${e.title} | 역할/기간: ${e.role || "-"} | 성과: ${e.result}`).join("\n")
+          : "- (등록된 경험 없음 — 빈 배열 [] 반환)";
+
+        const validIdsList = state.experiences.map(e => e.id).join(", ") || "없음";
+
+        return `당신은 건국대학교 진로·취업 컨설턴트이자 링커리어(Linkareer) 2026 합격 자기소개서 패턴 분석 전문가입니다.
+아래의 [순수 JS 엔진이 계산한 학생 스펙 데이터]와 [보유 경험 목록], [목표 채용/현장실습 공고]를 분석해 반드시 아래 JSON 스키마로만 응답하세요.
+
+[중요: 환각 방지 규칙]
+1. 학점, 졸업달성률, 5대 스탯 점수는 이미 확정 계산된 값이므로 임의로 재계산하거나 변경하지 마세요.
+2. 각 자소서 스토리라인의 "citedIds" 배열에는 반드시 아래 [존재하는 경험 ID 목록]에 있는 ID만 포함하세요.
+   존재하는 경험 ID 목록: [${validIdsList}]
+   목록에 없는 ID를 지어내거나 추측해서 적으면 절대 안 됩니다.
+3. 링커리어 2026 합격 자소서 패턴(두괄식 소제목 + STAR 기법 + 정량 성과 강조)을 반영하세요.
+4. 마크다운 설명 없이 순수 JSON 객체 하나만 출력하세요.
+
+[학생 캐릭터 시트 (JS 확정 계산값)]
+- 이름/학년: ${p.name} / ${p.grade}
+- 소속 학과: ${r.label}
+- 레벨/티어: Lv.${metrics.level} (${metrics.tier}, ${metrics.totalExp} EXP)
+- 졸업 달성률: ${metrics.gradPct.toFixed(1)}% (총 ${p.totalCred}/${r.total}, 전공 ${p.majorCred}/${r.major}, 교양 ${p.liberalCred}/${r.liberal}${r.isAbeek ? `, ABEEK MSC ${p.mscCred}/${r.msc}, 전공설계 ${p.designCred}/${r.design}` : ""}, 영어강의 ${p.engCourses}/${r.engCourses})
+- 평점/어학: GPA ${p.gpa}/4.5, TOEIC ${p.toeic}, 스피킹 ${p.speaking}
+- 5대 스탯 (0~100): ${metrics.stats.map(s => `${s.label} ${s.score}`).join(", ")}
+- 최강 스탯: ${metrics.highestStat.label}(${metrics.highestStat.score}) / 최저 스탯: ${metrics.lowestStat.label}(${metrics.lowestStat.score})
+
+[보유 경험 목록 (인용 가능한 유일한 근거)]
+${expLines}
+
+[목표 기업/직무 또는 현장실습 공고]
+${jobText}
+
+[필수 출력 JSON 스키마]
+{
+  "fitAnalysis": {
+    "fitScore": 84,
+    "fitGrade": "A",
+    "targetRole": "공고 핵심 직무명",
+    "summary": "내 스탯과 목표 공고의 적합도 핵심 요약 (2~3문장)",
+    "strengths": ["강점 1", "강점 2"],
+    "gaps": ["보완 필요 요소 1", "보완 필요 요소 2"],
+    "linkareerKeywords": ["합격 키워드1", "합격 키워드2", "합격 키워드3", "합격 키워드4"]
+  },
+  "storylines": [
+    {
+      "itemType": "직무역량",
+      "headline": "두괄식 소제목 (수치·핵심역량 포함)",
+      "citedIds": ["EXP-01"],
+      "star": {
+        "S": "상황(Situation) 한 줄 가이드",
+        "T": "과제(Task) 한 줄 가이드",
+        "A": "행동(Action) 한 줄 가이드",
+        "R": "결과(Result) 및 입사 후 기여 한 줄 가이드"
+      },
+      "winningTip": "합격 확률을 높이는 차별화 어필 포인트"
+    }
+  ],
+  "gapStrategies": [
+    {
+      "targetStat": "어학·자격 또는 부족 요건명",
+      "actionTitle": "단기 보완 액션 제목",
+      "detail": "구체적 실행 방법 및 목표 기한",
+      "bonusExp": 250
+    }
+  ]
+}
+(※ storylines는 정확히 3개, gapStrategies는 2~3개로 작성하세요.)`;
+      }
+
+      function buildDemoPlaybookData() {
+        const existingIds = state.experiences.map(e => e.id);
+        const pick = (indices) => indices.map(i => existingIds[i]).filter(Boolean);
+        const m = computeMetrics(state);
+        const targetText = (state.jobPosting || "").trim();
+        const isKwater = /k-water|수자원|물관리|상수/i.test(targetText) || state.profile.deptKey === "civil_abeek";
+
+        return {
+          fitAnalysis: {
+            fitScore: clamp(Math.round(m.statAvg * 0.65 + m.gradPct * 0.35 + 8), 58, 94),
+            fitGrade: m.statAvg >= 72 ? "A+" : (m.statAvg >= 58 ? "A" : "B+"),
+            targetRole: isKwater ? "수자원·스마트물관리 데이터 엔지니어" : `${m.rule.college} 직무 실무 인재`,
+            summary: `현재 보유한 ${m.highestStat.label}(${m.highestStat.score}점) 역량과 정량 성과 경험이 공고의 핵심 직무 요구사항과 높은 시너지를 냅니다. 반면 ${m.lowestStat.label}(${m.lowestStat.score}점)과 남은 졸업·ABEEK 요건을 단기 보완하면 서류 합격 경쟁력이 최상위권으로 올라갑니다.`,
+            strengths: [
+              `실전 데이터·설계 경험(${pick([0, 1]).join(", ") || "보유 활동"})에 정량적 개선 수치가 명확해 두괄식 어필에 유리함`,
+              `전공 평점 ${state.profile.gpa}/4.5와 학부연구·자격증으로 전공 기본기 검증 완료`
+            ],
+            gaps: [
+              `최저 스탯인 [${m.lowestStat.label}(${m.lowestStat.score}점)] 및 어학 스피킹(OPIc IH+) 가점 구간 보완 필요`,
+              m.missing.design > 0
+                ? `ABEEK 전공설계 잔여 ${m.missing.design}학점 및 종합설계(캡스톤) 이수 로드맵 명시 필요`
+                : `현장실습·인턴 등 실무 조직 협업 경험 보강 권장`
+            ],
+            linkareerKeywords: ["데이터기반문제해결", "정량성과", "스마트물관리", "유관부서협업", "직무전문성"]
+          },
+          storylines: [
+            {
+              itemType: "직무역량 (핵심)",
+              headline: "데이터로 현장의 비효율을 잡다: 시계열 예측 모델로 탐지 정확도 18.4% 개선",
+              citedIds: pick([0, 2]).length ? pick([0, 2]) : pick([0]),
+              star: {
+                S: "노후 상수관망 유수율 저하 및 수동 누수 점검의 한계 상황 제시",
+                T: "공공 수문·유량 데이터를 활용해 사전 누수 위험 구간을 정밀 예측하는 과제 정의",
+                A: "Python 시계열 파이프라인을 직접 구축하고 LSTM 모델과 QGIS 공간 시각화를 결합",
+                R: "탐지 정확도 18.4% 개선 및 최우수상 수상 → 입사 후 스마트 물관리 고도화 기여 연결"
+              },
+              winningTip: "링커리어 공기업·엔지니어링 합격 자소서 상위권 패턴인 '툴 나열 금지 → 문제 정의 → 수치 성과' 순서를 지키세요."
+            },
+            {
+              itemType: "전공설계 · 문제해결",
+              headline: "기후위기 대응 침수 저감 설계: 시뮬레이션 기반 첨두유량 24% 감축 경험",
+              citedIds: pick([1, 3]).length ? pick([1, 3]) : pick([0]),
+              star: {
+                S: "극한강우 시 캠퍼스 유역 침수 취약 구간 분석이 필요한 전공설계 프로젝트 수행",
+                T: "제한된 예산·공간 조건 내에서 최적의 저영향개발(LID) 시설 배치안 도출",
+                A: "SWMM 수문 해석과 전공 이론을 결합해 5가지 시나리오를 비교·검증",
+                R: "첨두유량 24% 저감 설계안 완성 → 현업 설계/공정 최적화 직무의 근거로 활용"
+              },
+              winningTip: "전공 수업과 자격증 이론을 '실제 현안 해결 도구'로 연결하면 직무 진정성이 크게 높아집니다."
+            },
+            {
+              itemType: "협업 · 리더십",
+              headline: "주간 피드백 루프로 4개 팀을 완주시키다: 만족도 4.8을 만든 구조적 소통",
+              citedIds: pick([4, 0]).length ? pick([4, 0]) : pick([0]),
+              star: {
+                S: "입문설계 멘토링 중 팀별 일정 지연과 전공 기초 편차로 이탈 위기 발생",
+                T: "4개 멘티 팀 모두가 마감 내 프로토타입과 발표를 완주하도록 지원",
+                A: "역할 분담 체크리스트와 15분 스탠드업 피드백 템플릿을 도입해 병목 구간 즉시 해소",
+                R: "전 팀 프로젝트 완주 및 만족도 4.8/5.0 달성 → 조직 내 유관부서 조율 역량 증명"
+              },
+              winningTip: "단순히 '열심히 소통했다' 대신 본인이 만든 '체크리스트·프로세스'를 Action에 구체화하세요."
+            }
+          ],
+          gapStrategies: [
+            {
+              targetStat: "어학·자격 보완",
+              actionTitle: "토목기사 실기 합격 및 OPIc IH 취득 스프린트",
+              detail: "공기업·대기업 서류 정량 가점을 확보하기 위해 방학 6주 집중 플랜으로 기사 실기와 스피킹 등급을 상향하세요.",
+              bonusExp: 320
+            },
+            {
+              targetStat: m.rule.isAbeek ? "ABEEK 설계·졸업요건" : "실무 포트폴리오",
+              actionTitle: m.rule.isAbeek ? "잔여 ABEEK 선택설계·종합설계 및 전공영어강의 선점" : "링커리어 합격자소서 5편 벤치마킹 및 STAR 초안 완성",
+              detail: m.rule.isAbeek
+                ? "수강신청 전 선이수체계(입문설계→선택설계→종합설계)와 영어강의 2과목 요건을 체크해 졸업 리스크를 0%로 낮추세요."
+                : "링커리어 자소서 만능 검색기에서 목표 직무 최근 합격작 5편의 직무 키워드를 추출해 3개 스토리라인 초안에 반영하세요.",
+              bonusExp: 280
+            }
+          ]
+        };
+      }
+
+      function renderPlaybookResult(data, sourceType) {
+        const expMap = new Map(state.experiences.map(e => [e.id, e]));
+        const fit = data.fitAnalysis || {};
+        const storylines = Array.isArray(data.storylines) ? data.storylines : [];
+        const gaps = Array.isArray(data.gapStrategies) ? data.gapStrategies : [];
+
+        // Check citation integrity across all storylines (Hallucination audit)
+        let validCiteCount = 0;
+        let invalidCiteCount = 0;
+        storylines.forEach(st => {
+          (st.citedIds || []).forEach(id => {
+            if (expMap.has(id)) validCiteCount++;
+            else invalidCiteCount++;
+          });
+        });
+
+        const sourceBadgeMap = {
+          modeA: `<span class="ku-tag">⚡ 모드 A · Gemini 2.5 Flash 실시간 응답</span>`,
+          modeB: `<span class="dark-tag">🔄 모드 B · 하이브리드 JSON 적용됨</span>`,
+          demo: `<span class="soft-tag">🧪 샘플 데모 미리보기 (실제 EXP-ID 연동)</span>`
+        };
+
+        const auditBadge = invalidCiteCount === 0
+          ? `<span class="eyebrow-pill green">✓ 환각 검증 통과 · 존재하는 ID ${validCiteCount}건만 인용</span>`
+          : `<span class="grad-chip warn">⚠ 미존재 ID ${invalidCiteCount}건 자동 차단됨</span>`;
+
+        const colors = ["mint", "yellow", "blue"];
+
+        const keywordsHtml = (fit.linkareerKeywords || []).map(kw => `
+          <a class="ref-link" style="font-size:10.5px;padding:3px 8px;" href="https://linkareer.com/cover-letter/search?keyword=${encodeURIComponent(kw)}" target="_blank" rel="noopener noreferrer">
+            #${escapeHtml(kw)} ↗
+          </a>
+        `).join("");
+
+        const storylinesHtml = storylines.map((st, idx) => {
+          const c = colors[idx % colors.length];
+          const ids = Array.isArray(st.citedIds) ? st.citedIds : [];
+          const citeBadges = ids.length > 0
+            ? ids.map(id => {
+                const found = expMap.get(id);
+                if (found) {
+                  return `<span class="cite-badge cite-valid font-mono-num" title="${escapeHtml(found.title)} — ${escapeHtml(found.result)}">✓ ${escapeHtml(id)} · ${escapeHtml(found.title.slice(0, 14))}${found.title.length > 14 ? "…" : ""}</span>`;
+                }
+                return `<span class="cite-badge cite-invalid font-mono-num" title="인벤토리에 존재하지 않는 ID입니다. 환각 방지를 위해 차단되었습니다.">⚠ 미존재 ID: ${escapeHtml(id)}</span>`;
+              }).join("")
+            : `<span class="translucent-tag">인용 ID 없음</span>`;
+
+          const star = st.star || {};
+          return `
+            <article class="postit-card postit-${c} postit-corner-curl">
+              <span class="postit-pin ${c === "mint" ? "ku" : ""}"></span>
+              <div>
+                <div class="postit-top" style="margin-bottom:6px;">
+                  <span class="dark-tag">방향 ${idx + 1} · ${escapeHtml(st.itemType || "추천 항목")}</span>
+                </div>
+                <h4 class="postit-title" style="margin-bottom:6px;">"${escapeHtml(st.headline || "")}"</h4>
+
+                <div style="font-size:10px;font-weight:800;color:#525252;margin-bottom:3px;">근거 인용 경험 ID (자동 검증):</div>
+                <div class="cite-list">${citeBadges}</div>
+
+                <div class="star-list" style="margin-top:7px;">
+                  <div class="star-item"><strong class="font-mono-num">S</strong> ${escapeHtml(star.S || "-")}</div>
+                  <div class="star-item"><strong class="font-mono-num">T</strong> ${escapeHtml(star.T || "-")}</div>
+                  <div class="star-item"><strong class="font-mono-num">A</strong> ${escapeHtml(star.A || "-")}</div>
+                  <div class="star-item"><strong class="font-mono-num">R</strong> ${escapeHtml(star.R || "-")}</div>
+                </div>
+              </div>
+              <div class="postit-footer" style="display:block;padding-right:18px;">
+                <div style="font-size:10.5px;font-weight:700;color:#1F2937;">💡 ${escapeHtml(st.winningTip || "")}</div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        const gapsHtml = gaps.map((g, idx) => {
+          const expVal = Number(g.bonusExp) || 250;
+          return `
+            <div class="gap-item">
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                  <span class="dark-tag">${escapeHtml(g.targetStat || "보완 전략")}</span>
+                  <strong style="font-size:12.5px;">${escapeHtml(g.actionTitle || "")}</strong>
+                </div>
+                <div style="font-size:11.5px;color:var(--ink-secondary);font-weight:600;">${escapeHtml(g.detail || "")}</div>
+              </div>
+              <button type="button" class="btn btn-xs btn-ku btn-add-ai-quest" data-gap-idx="${idx}" style="flex-shrink:0;">
+                + 퀘스트 추가 (<span class="font-mono-num">+${expVal}</span>)
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        el.playbookResultWrap.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            ${sourceBadgeMap[sourceType] || sourceBadgeMap.modeB}
+            ${auditBadge}
+          </div>
+
+          <!-- ① Fit Analysis -->
+          <div class="fit-card">
+            <div class="fit-top">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:var(--ku-green);margin-bottom:2px;">① 내 스탯 vs 목표 공고 적합도 분석</div>
+                <h3 style="margin:0;font-size:15px;font-weight:800;">${escapeHtml(fit.targetRole || "목표 직무 매칭 결과")}</h3>
+              </div>
+              <div class="fit-score-circle font-mono-num">
+                <span class="fit-score-num">${escapeHtml(fit.fitScore ?? "-")}</span>
+                <span style="font-size:11px;opacity:0.9;">/ 100 · ${escapeHtml(fit.fitGrade || "A")}</span>
+              </div>
+            </div>
+            <p style="margin:0;font-size:12px;font-weight:600;color:var(--ink-secondary);line-height:1.55;">
+              ${escapeHtml(fit.summary || "")}
+            </p>
+            <div class="fit-grid-2">
+              <div class="fit-mini-panel">
+                <h4 style="color:var(--ku-green);">✓ 어필 가능한 강점</h4>
+                <ul>${(fit.strengths || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+              </div>
+              <div class="fit-mini-panel">
+                <h4 style="color:var(--accent-red);">! 보완이 필요한 갭</h4>
+                <ul>${(fit.gaps || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+              </div>
+            </div>
+            ${keywordsHtml ? `
+              <div style="margin-top:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="font-size:10.5px;font-weight:800;color:var(--ink-muted);">링커리어 합격 키워드 바로 검색:</span>
+                ${keywordsHtml}
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- ② 3 Winning Storylines -->
+          <div>
+            <div style="font-size:12.5px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <span>② 승산 높은 자소서 스토리라인 방향 3가지 (STAR + 검증된 EXP-ID)</span>
+              <span style="font-size:10.5px;color:var(--ink-muted);font-weight:700;">초록 배지에 마우스를 올리면 근거 경험 확인</span>
+            </div>
+            <div class="postit-grid-3">${storylinesHtml}</div>
+          </div>
+
+          <!-- ③ Gap-Closing Strategy -->
+          <div class="gap-card">
+            <div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">③ 부족 스탯 보완 전략 &amp; 퀘스트 연동</div>
+            <div style="font-size:11px;color:var(--ink-muted);font-weight:600;">버튼을 누르면 위 레벨업 퀘스트 보드에 포스트잇으로 바로 추가됩니다.</div>
+            ${gapsHtml}
+          </div>
+        `;
+
+        el.playbookResultWrap.classList.remove("hidden");
+      }
+
+      /* =========================================================================
+         8. JSON PARSING & GEMINI 2.5 FLASH DIRECT FETCH (MODE A)
+         ========================================================================= */
+      function extractAndParseJson(rawText) {
+        let cleaned = String(rawText || "").trim();
+        // Strip markdown ```json ... ``` fences if present
+        const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fenceMatch && fenceMatch[1]) {
+          cleaned = fenceMatch[1].trim();
+        } else {
+          // Fallback: slice from first { to last }
+          const firstBrace = cleaned.indexOf("{");
+          const lastBrace = cleaned.lastIndexOf("}");
+          if (firstBrace !== -1 && lastBrace > firstBrace) {
+            cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+          }
+        }
+        const parsed = JSON.parse(cleaned);
+        if (!parsed || typeof parsed !== "object" || !parsed.fitAnalysis || !Array.isArray(parsed.storylines)) {
+          throw new Error("필수 키(fitAnalysis, storylines)가 누락된 JSON 형식입니다.");
+        }
+        return parsed;
+      }
+
+      function showPlaybookError(msg) {
+        el.playbookError.textContent = msg;
+        el.playbookError.classList.remove("hidden");
+      }
+
+      function clearPlaybookError() {
+        el.playbookError.classList.add("hidden");
+        el.playbookError.textContent = "";
+      }
+
+      async function runGeminiModeA() {
+        clearPlaybookError();
+        const apiKey = getApiKey();
+        if (!apiKey) {
+          showPlaybookError("상단 Gemini API 키가 비어 있습니다. 키를 입력하거나, 오른쪽 [모드 B · 프롬프트 복사하기] 또는 [샘플 공략 결과 즉시 미리보기]를 이용해 보세요!");
+          return;
+        }
+
+        const metrics = computeMetrics(state);
+        const prompt = buildGeminiPrompt(metrics);
+
+        el.btnRunGemini.disabled = true;
+        el.btnRunGeminiBadge.textContent = "분석 중…";
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.4,
+                responseMimeType: "application/json"
+              }
+            })
+          });
+
+          if (!res.ok) {
+            let errDetail = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              if (errJson?.error?.message) errDetail = errJson.error.message;
+            } catch (_) {}
+            throw new Error(`Gemini API 호출 실패 (${errDetail}). API 키 유효성·할당량을 확인하거나 모드 B(하이브리드 복붙)를 사용해 주세요.`);
+          }
+
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) {
+            throw new Error("Gemini 응답에서 텍스트 본문을 찾지 못했습니다.");
+          }
+
+          const parsed = extractAndParseJson(text);
+          state.lastPlaybook = parsed;
+          state.lastPlaybookSource = "modeA";
+          saveState();
+          renderPlaybookResult(parsed, "modeA");
+          showToast("⚡ Gemini 2.5 Flash 맞춤 공략집 생성 완료!");
+          el.playbookResultWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (err) {
+          showPlaybookError(`⚠️ ${err.message || "네트워크 오류가 발생했습니다."}`);
+        } finally {
+          el.btnRunGemini.disabled = false;
+          updateApiModeUI();
+        }
+      }
+
+      /* =========================================================================
+         9. EVENT LISTENERS
+         ========================================================================= */
+      // Sample Preset Button
+      el.btnLoadSample.addEventListener("click", () => {
+        state = createEngineeringSampleState();
+        saveState();
+        syncInputsFromState();
+        clearPlaybookError();
+        renderAll();
+        showToast("⚡ 건국대 사회환경공학부(ABEEK) + K-water 샘플을 불러왔습니다!");
+      });
+
+      // Reset Button
+      el.btnReset.addEventListener("click", () => {
+        state = createInitialState();
+        saveState();
+        syncInputsFromState();
+        clearPlaybookError();
+        el.jsonPasteInput.value = "";
+        renderAll();
+        showToast("초기 상태로 리셋되었습니다.");
+      });
+
+      // API Key input persistence
+      el.apiKeyInput.addEventListener("input", () => {
+        const key = getApiKey();
+        if (key) localStorage.setItem(STORAGE_KEY_API, key);
+        else localStorage.removeItem(STORAGE_KEY_API);
+        updateApiModeUI();
+      });
+
+      el.btnToggleKey.addEventListener("click", () => {
+        const isPwd = el.apiKeyInput.type === "password";
+        el.apiKeyInput.type = isPwd ? "text" : "password";
+        el.btnToggleKey.textContent = isPwd ? "숨김" : "보기";
+      });
+
+      el.btnClearKey.addEventListener("click", () => {
+        el.apiKeyInput.value = "";
+        localStorage.removeItem(STORAGE_KEY_API);
+        updateApiModeUI();
+        showToast("API 키가 삭제되어 모드 B로 전환되었습니다.");
+      });
+
+      // Input Tabs
+      el.tabAcademic.addEventListener("click", () => {
+        el.tabAcademic.classList.add("active");
+        el.tabExp.classList.remove("active");
+        el.panelAcademic.classList.remove("hidden");
+        el.panelExp.classList.add("hidden");
+      });
+
+      el.tabExp.addEventListener("click", () => {
+        el.tabExp.classList.add("active");
+        el.tabAcademic.classList.remove("active");
+        el.panelExp.classList.remove("hidden");
+        el.panelAcademic.classList.add("hidden");
+      });
+
+      // Academic Inputs -> Instant Pure JS Recalculation
+      const bindProfileField = (node, key, transform = v => v) => {
+        const handler = () => {
+          const prevLv = computeMetrics(state).level;
+          state.profile[key] = transform(node.type === "checkbox" ? node.checked : node.value);
+          saveState();
+          renderAll(prevLv);
+        };
+        node.addEventListener("input", handler);
+        node.addEventListener("change", handler);
+      };
+
+      bindProfileField(el.inName, "name", v => v);
+      bindProfileField(el.inGrade, "grade", v => v);
+      bindProfileField(el.inDept, "deptKey", v => v);
+      bindProfileField(el.inTotalCred, "totalCred", v => clamp(Number(v) || 0, 0, 200));
+      bindProfileField(el.inMajorCred, "majorCred", v => clamp(Number(v) || 0, 0, 150));
+      bindProfileField(el.inLiberalCred, "liberalCred", v => clamp(Number(v) || 0, 0, 100));
+      bindProfileField(el.inMscCred, "mscCred", v => clamp(Number(v) || 0, 0, 60));
+      bindProfileField(el.inDesignCred, "designCred", v => clamp(Number(v) || 0, 0, 30));
+      bindProfileField(el.inGpa, "gpa", v => clamp(Number(v) || 0, 0, 4.5));
+      bindProfileField(el.inEngCourses, "engCourses", v => clamp(Number(v) || 0, 0, 10));
+      bindProfileField(el.inToeic, "toeic", v => clamp(Number(v) || 0, 0, 990));
+      bindProfileField(el.inSpeaking, "speaking", v => v);
+      bindProfileField(el.inCapstone, "capstoneDone", Boolean);
+      bindProfileField(el.inInternship, "internshipDone", Boolean);
+
+      // Add Experience (Auto EXP-XX ID)
+      el.btnAddExp.addEventListener("click", () => {
+        const title = el.expTitle.value.trim();
+        const result = el.expResult.value.trim();
+        if (!title) {
+          showToast("활동/프로젝트 제목을 입력해 주세요.");
+          el.expTitle.focus();
+          return;
+        }
+        const prevLv = computeMetrics(state).level;
+        const id = `EXP-${String(state.nextExpNum).padStart(2, "0")}`;
+        state.nextExpNum += 1;
+        state.experiences.push({
+          id,
+          category: el.expCategory.value,
+          title,
+          role: el.expRole.value.trim(),
+          result: result || "핵심 성과 기록"
+        });
+        el.expTitle.value = "";
+        el.expRole.value = "";
+        el.expResult.value = "";
+        saveState();
+        renderAll(prevLv);
+        showToast(`📌 ${id} 경험 포스트잇이 추가되었습니다! (+160 EXP)`);
+      });
+
+      // Delete Experience (Event delegation)
+      el.expPostitList.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn-del-exp");
+        if (!btn) return;
+        const id = btn.dataset.expId;
+        state.experiences = state.experiences.filter(item => item.id !== id);
+        saveState();
+        renderAll();
+        showToast(`${id} 경험이 삭제되었습니다.`);
+      });
+
+      // Quest Board Complete Checkbox & Delete (Event delegation)
+      el.questBoardGrid.addEventListener("change", (e) => {
+        const cb = e.target.closest(".quest-checkbox");
+        if (!cb) return;
+        const qId = cb.dataset.questId;
+        const qExp = Number(cb.dataset.questExp) || 0;
+        const prevLv = computeMetrics(state).level;
+        if (cb.checked) {
+          state.completedQuests[qId] = true;
+          showToast(`✅ 퀘스트 완료! +${qExp} EXP 획득!`);
+        } else {
+          delete state.completedQuests[qId];
+          showToast(`퀘스트 완료 해제 (-${qExp} EXP)`);
+        }
+        saveState();
+        renderAll(prevLv);
+      });
+
+      el.questBoardGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn-del-quest");
+        if (!btn) return;
+        const qId = btn.dataset.questId;
+        state.customQuests = state.customQuests.filter(q => q.id !== qId);
+        state.aiQuests = state.aiQuests.filter(q => q.id !== qId);
+        delete state.completedQuests[qId];
+        saveState();
+        renderAll();
+      });
+
+      // Add Custom Quest
+      el.btnAddCustomQuest.addEventListener("click", () => {
+        const title = el.customQuestInput.value.trim();
+        if (!title) {
+          showToast("추가할 퀘스트 내용을 입력해 주세요.");
+          return;
+        }
+        const exp = Number(el.customQuestExp.value) || 250;
+        const colors = ["yellow", "mint", "blue", "pink"];
+        state.customQuests.push({
+          id: `custom_${Date.now()}`,
+          category: "내 커스텀 퀘스트",
+          title,
+          desc: "직접 등록한 레벨업 목표 — 완료 체크 시 즉시 EXP 반영",
+          exp,
+          color: colors[state.customQuests.length % colors.length]
+        });
+        el.customQuestInput.value = "";
+        saveState();
+        renderAll();
+        showToast(`📌 커스텀 퀘스트 등록 (+${exp} EXP 보상)`);
+      });
+
+      // Job Posting Input & Quick Presets
+      el.jobPostingInput.addEventListener("input", () => {
+        state.jobPosting = el.jobPostingInput.value;
+        saveState();
+        const m = computeMetrics(state);
+        if (!el.promptPreviewWrap.classList.contains("hidden")) {
+          el.promptPreviewCode.textContent = buildGeminiPrompt(m);
+        }
+      });
+
+      document.querySelectorAll(".preset-chip[data-job]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.job;
+          state.jobPosting = JOB_PRESETS[key] || "";
+          el.jobPostingInput.value = state.jobPosting;
+          saveState();
+          renderAll();
+          showToast("목표 공고 예시가 입력되었습니다.");
+        });
+      });
+
+      // Mode A: Direct Gemini Fetch
+      el.btnRunGemini.addEventListener("click", runGeminiModeA);
+
+      // Mode B: Copy Grounded Prompt
+      el.btnCopyPrompt.addEventListener("click", async () => {
+        const metrics = computeMetrics(state);
+        const promptText = buildGeminiPrompt(metrics);
+        el.promptPreviewCode.textContent = promptText;
+        try {
+          await navigator.clipboard.writeText(promptText);
+          showToast("📋 프롬프트 복사 완료! 제미나이 웹에 붙여넣고 JSON 결과를 받으세요.");
+        } catch (err) {
+          // Fallback for file:// environments without clipboard API permission
+          el.promptPreviewWrap.classList.remove("hidden");
+          const temp = document.createElement("textarea");
+          temp.value = promptText;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          temp.remove();
+          showToast("📋 프롬프트가 복사되었습니다! (아래 미리보기에서도 확인 가능)");
+        }
+      });
+
+      el.btnTogglePromptPreview.addEventListener("click", () => {
+        const isHidden = el.promptPreviewWrap.classList.contains("hidden");
+        if (isHidden) {
+          el.promptPreviewCode.textContent = buildGeminiPrompt(computeMetrics(state));
+        }
+        el.promptPreviewWrap.classList.toggle("hidden");
+      });
+
+      // Mode B: Apply Pasted JSON
+      el.btnApplyJson.addEventListener("click", () => {
+        clearPlaybookError();
+        const raw = el.jsonPasteInput.value.trim();
+        if (!raw) {
+          showPlaybookError("붙여넣은 JSON이 비어 있습니다. 프롬프트를 복사해 제미나이 웹에서 받은 JSON을 붙여넣어 주세요.");
+          return;
+        }
+        try {
+          const parsed = extractAndParseJson(raw);
+          state.lastPlaybook = parsed;
+          state.lastPlaybookSource = "modeB";
+          saveState();
+          renderPlaybookResult(parsed, "modeB");
+          showToast("✅ 모드 B JSON 공략집이 성공적으로 적용되었습니다!");
+          el.playbookResultWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (err) {
+          showPlaybookError(`⚠️ JSON 파싱 오류: ${err.message}. 제미나이 응답의 중괄호 { ... } 전체를 복사해 붙여넣어 주세요.`);
+        }
+      });
+
+      // Demo Preview Button (Zero-key instant demonstration)
+      el.btnLoadDemoPlaybook.addEventListener("click", () => {
+        clearPlaybookError();
+        const demoData = buildDemoPlaybookData();
+        state.lastPlaybook = demoData;
+        state.lastPlaybookSource = "demo";
+        el.jsonPasteInput.value = JSON.stringify(demoData, null, 2);
+        saveState();
+        renderPlaybookResult(demoData, "demo");
+        showToast("⚡ 샘플 AI 자소서 공략집을 렌더링했습니다! (실제 보유 EXP-ID 연동)");
+        el.playbookResultWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      // Add AI Gap Strategy as Quest
+      el.playbookResultWrap.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn-add-ai-quest");
+        if (!btn || !state.lastPlaybook) return;
+        const idx = Number(btn.dataset.gapIdx);
+        const gap = (state.lastPlaybook.gapStrategies || [])[idx];
+        if (!gap) return;
+
+        const questId = `ai_${Date.now()}_${idx}`;
+        const expVal = Number(gap.bonusExp) || 250;
+        state.aiQuests.push({
+          id: questId,
+          category: `AI 추천 · ${gap.targetStat || "보완"}`,
+          title: gap.actionTitle || "AI 보완 퀘스트",
+          desc: gap.detail || "AI 자소서 공략집에서 연동된 보완 퀘스트",
+          exp: expVal,
+          color: "blue"
+        });
+        saveState();
+        renderAll();
+        showToast(`📌 AI 보완 퀘스트가 보드에 추가되었습니다! (+${expVal} EXP)`);
+        document.getElementById("secQuests").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      // Mobile Bottom Navigation
+      document.querySelectorAll(".mobile-nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mobile-nav-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const targetId = btn.dataset.scroll;
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      // Initial Sync & Render
+      syncInputsFromState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
