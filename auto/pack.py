@@ -7,9 +7,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+PHONE_RE = re.compile(r"(?:02|010|043|031|070|15\d\d|16\d\d)[-\s.)]*\d{3,4}[-\s.]*\d{4}|(?:450|2049|840)[-\s.]\d{4}")
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+STUDENT_ID_RE = re.compile(r"\b20[12]\d{5}\b")
+
+
+def mask_pii(value):
+    """Mask phone numbers, emails, and student IDs recursively across text fields (preserving URLs/IDs)."""
+    if isinstance(value, str):
+        if value.startswith(("http://", "https://")):
+            return value
+        s = PHONE_RE.sub("***", value)
+        s = EMAIL_RE.sub("***@***", s)
+        s = STUDENT_ID_RE.sub("***", s)
+        return s
+    if isinstance(value, list):
+        return [mask_pii(v) for v in value]
+    if isinstance(value, dict):
+        return {k: (v if k in ("id", "url", "boardUrl", "applyUrl", "sourceUrl", "listingUrl", "coverLetterUrl") else mask_pii(v))
+                for k, v in value.items()}
+    return value
+
+
 def collect():
     def data(name):
-        return json.loads((ROOT / 'data' / (name + '.json')).read_text(encoding="utf-8-sig"))
+        return mask_pii(json.loads((ROOT / 'data' / (name + '.json')).read_text(encoding="utf-8-sig")))
 
     presets = data("friend_presets")
     source = {k: presets[k] for k in ("extraDepartments", "extraSampleStudents", "extraJobPostings")}
@@ -39,7 +61,7 @@ def build(export=None):
         return "<script>\n" + src.replace("</script", r"<\/script") + "\n</script>"
 
     html = re.sub(r'<script src="([^":]+\.js)"></script>', inline, html)
-    for style in ("campus", "life"):
+    for style in ("campus", "life", "auth"):
         css = (ROOT / f"styles/{style}.css").read_text(encoding="utf-8")
         html = html.replace(f'<link rel="stylesheet" href="styles/{style}.css">', '<style>' + css + '</style>')
     html = re.sub(r'<link[^>]*href="https://[^>]+>', "", html)

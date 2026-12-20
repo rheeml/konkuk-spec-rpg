@@ -148,7 +148,7 @@
             <div class="auth-field">
               <label class="auth-label" for="authUsername">아이디 (영문 소문자·숫자 3~20자)</label>
               <div class="auth-row">
-                <input id="authUsername" class="auth-input" type="text" maxlength="20" placeholder="예: minsu99" autocomplete="username" required />
+                <input id="authUsername" class="auth-input" type="text" maxlength="20" placeholder="예: minsu99" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required />
                 ${isSignup ? `<button type="button" id="authDupBtn" class="auth-dup-btn">중복 확인</button>` : ""}
               </div>
               <p id="authDupHint" class="auth-feedback ok hidden"></p>
@@ -227,11 +227,23 @@
       const uInput = document.getElementById("authUsername");
       const dupHint = document.getElementById("authDupHint");
       if (uInput) {
-        uInput.addEventListener("input", () => {
-          uInput.value = uInput.value.toLowerCase().replace(/[^a-z0-9]/g, "");
+        uInput.addEventListener("input", (ev) => {
           checkedUsername = null;
           isUsernameOk = null;
           if (dupHint) dupHint.classList.add("hidden");
+          if (ev.isComposing) return;
+          const raw = uInput.value;
+          if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(raw)) {
+            showModalError("한글 키보드가 켜져 있습니다. 한/영 키를 눌러 영문 소문자·숫자로 입력해 주세요.");
+          } else if (/[^a-zA-Z0-9]/.test(raw)) {
+            showModalError("아이디는 영문 소문자·숫자(3~20자)만 사용할 수 있습니다.");
+          } else {
+            showModalError("");
+          }
+        });
+        uInput.addEventListener("blur", () => {
+          const cleaned = uInput.value.trim().toLowerCase();
+          if (uInput.value !== cleaned) uInput.value = cleaned;
         });
       }
 
@@ -510,6 +522,10 @@
       isUsernameOk = null;
       renderModal();
       if (dialog && !dialog.open) dialog.showModal();
+      requestAnimationFrame(() => {
+        const u = document.getElementById("authUsername");
+        if (u) u.focus();
+      });
     }
 
     // 앱 state 저장 시 호출되는 분기 훅 (로그인 -> DB upsert / 체험 -> sessionStorage 임시 기록)

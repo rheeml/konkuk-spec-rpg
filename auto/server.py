@@ -14,7 +14,8 @@ from urllib.parse import urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = {"js/path-core.js", "js/life.js", "styles/life.css", "data/bulletins.json", "data/wein.json", "data/careers.json",
+PUBLIC = {"js/path-core.js", "js/life.js", "js/auth.js", "styles/life.css", "styles/auth.css",
+          "data/bulletins.json", "data/wein.json", "data/careers.json",
           "index.html", "data/majors.json", "data/feed.json", "data/friend_presets.json",
           "data/offline.js", "data/dept_urls.json", "styles/campus.css", "js/campus.js",
           "assets/ku.js", "assets/three.min.js", "js/avatar.js", "vendor/chart.umd.js"}
@@ -33,7 +34,9 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def periodic_refresh(hours):
+    safe_hours = max(6.0, float(hours))
     while True:
+        time.sleep(safe_hours * 3600)
         with CRAWL_LOCK:
             changed = False
             for name, args, seconds in (
@@ -50,7 +53,6 @@ def periodic_refresh(hours):
                     subprocess.run([sys.executable, str(ROOT / "auto/pack.py")], timeout=45, check=True)
                 except (subprocess.SubprocessError, OSError):
                     print("저장본 갱신 지연. 원본 JSON을 확인하세요.", flush=True)
-        time.sleep(hours * 3600)
 
 
 def request_model(provider, model, prompt, key):
@@ -106,26 +108,35 @@ class LocalHandler(BaseHTTPRequestHandler):
         self.send_data(200, (ROOT / name).read_bytes(), mime)
 
     def profile_feed(self, body):
+        """Serve snapshot-only filtered recommendations. Never live-crawls university servers on user requests."""
         majors = json.loads((ROOT / "data/majors.json").read_text(encoding="utf-8"))
         dept, age, unit = body["department"], body["age"], body["ageType"]
         if dept not in majors or type(age) is not int or not 1 <= age <= 120 or unit not in ("year", "full"):
             raise ValueError()
         if not os.getenv("OPENAI_API_KEY"):
-            return self.send_data(503, {"error": "서버에 OPENAI_API_KEY가 없어 기본 추천을 유지해요."})
-        if not CRAWL_LOCK.acquire(blocking=False):
-            return self.send_data(409, {"error": "공고 수집 중입니다. 잠시 후 다시 시도하세요."})
-        try:
-            # Individual output never replaces the shared, public feed.
-            with tempfile.TemporaryDirectory() as tmp:
-                output = Path(tmp) / "personal.json"
-                subprocess.run([sys.executable, str(BOT), "--department", dept, "--age", str(age),
-                                "--age-type", unit, "--output", str(output), "--ai-limit", "5"],
-                               check=True, timeout=170, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                return self.send_data(200, output.read_bytes())
-        except (subprocess.SubprocessError, OSError):
-            return self.send_data(502, {"error": "수집기 연결을 확인하세요. 기본 추천은 계속 사용할 수 있어요."})
-        finally:
-            CRAWL_LOCK.release()
+            return self.send_data(503, {"error": "서버에 OPENAI_API_KEY가 없어 저장된 스냅샷 기본 추천을 유지해요."})
+        feed_path = ROOT / "data/feed.json"
+        if not feed_path.is_file():
+            return self.send_data(503, {"error": "저장된 공고 스냅샷(data/feed.json)이 없습니다."})
+        snapshot = json.loads(feed_path.read_text(encoding="utf-8"))
+        info = majors[dept]
+        keywords = [k.lower() for k in info.get("keywords", [])]
+        filtered = []
+        for item in snapshot.get("items", []):
+            depts = item.get("departments") or ([item["department"]] if item.get("department") else [])
+            if depts and dept not in depts:
+                continue
+            if item.get("college") and item["college"] != info.get("college"):
+                continue
+            hay = " ".join([item.get("title", ""), *(item.get("tags") or [])]).lower()
+            score = int(item.get("score") or 50) + (20 if dept in depts else 0) + sum(8 for k in keywords if k in hay)
+            filtered.append({**item, "score": min(100, score)})
+        filtered.sort(key=lambda r: (r.get("score", 0), r.get("publishedAt", "")), reverse=True)
+        return self.send_data(200, {
+            "updatedAt": snapshot.get("updatedAt", ""),
+            "cachedOnly": True,
+            "items": filtered[:40],
+        })
 
     def do_POST(self):
         if self.path not in ("/api/chat", "/api/feed"):

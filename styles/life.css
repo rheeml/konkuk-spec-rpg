@@ -85,7 +85,7 @@ body {background:#e4eee8;font-family:"Pretendard Variable",Pretendard,"Apple SD 
 .hubBanner {display:flex;align-items:center;gap:6px;min-height:146px}
 .hubBanner>div {flex:1}
 .hubBanner.campusBlue {background:radial-gradient(ellipse at 100% 30%,#5291bb,transparent 70%),linear-gradient(128deg,#164263,#183f5b)}
-.hubBanner img {width:32%;height:112px;filter:drop-shadow(0 6px 7px #042c2233);object-fit:contain}
+.hubBanner img {width:auto;max-width:32%;height:112px;object-fit:contain;aspect-ratio:auto}
 .hubBanner small,.jobHero>small {font-size:11.5px;color:#d5f4df;font-weight:680}
 .hubBanner h3 {margin:5px 0 13px;font-size:20px}
 .segments {display:grid;grid-template-columns:1fr 1fr;background:#e4ede7;border-radius:14px;padding:4px;gap:4px}

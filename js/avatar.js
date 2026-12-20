@@ -556,7 +556,7 @@
       surface.dataset.renderer='illustration';
       const plate=document.createElement('img');
       plate.src=image(col);
-      plate.style.cssText='position:absolute;top:50%;left:50%;object-fit:contain;transform:translate(-50%,-50%);width:81%;max-width:none;filter:drop-shadow(0 7px 4px #07493321)';
+      plate.style.cssText='position:absolute;top:50%;left:50%;object-fit:contain;transform:translate(-50%,-50%);width:auto;max-width:81%;aspect-ratio:auto';
       plate.style.height=(59+phase*5)+'%';
       plate.alt=theme(col)+' · '+phase+'단계 · 일러스트';
       const medal=document.createElement('img');
@@ -616,7 +616,7 @@
       body.rotation.y=angle+.048*Math.sin(t*.98)+ (evolution?TAU*(1-landing)**2:0);
       body.rotation.z=still?0:.017*Math.sin(2*t)+tilt*.039-.085*wave;
       const size=1+(still?0:tilt*.012)-.115*(1-landing)+.043*pop;
-      body.scale.set(size,size*(1+.009*Math.sin(2.35*t)-.024*wave),size);
+      body.scale.setScalar(size);
       body.position.y=.116*wave+pop*(evolution ? .132 : .063);
       tail.rotation.x=Math.sin(t*3.07)*.186;
       tail.rotation.z=Math.sin(t*2.59)*.135;

@@ -70,7 +70,7 @@ def catalog():
         yield dict(
             id=f"wein-2026-{n:02}", kind="catalog", handbookNo=n, title=name,
             source="건국대 위인교육센터 · 2026 핸드북", organizer=owner,
-            url=f"{PDF}#page={12+(n-1)//2}", page=21+n, publishedAt="2026-02-10",
+            url=GUIDE, page=21+n, publishedAt="2026-02-10",
             deadline=None, category=category, summary=short, certification=status,
             season="·".join(TERMS[t] for t in term) or "미정", mileage=miles+"점",
             grades=GRADES.get(n, [1, 2, 3, 4]), department=owner if n in RESTRICTED else None,
@@ -123,7 +123,7 @@ def build():
         raise ValueError("프로그램 ID 중복")
     if sorted(row["handbookNo"] for row in items if "handbookNo" in row) != list(range(1, 42)):
         raise ValueError("핸드북 41개 항목 확인 필요")
-    return dict(updatedAt=CHECKED, portal=PORTAL, handbook=GUIDE, pdf=PDF, board=BOARD, items=items)
+    return dict(updatedAt=CHECKED, portal=PORTAL, handbook=GUIDE, board=BOARD, items=items)
 
 
 def verify():

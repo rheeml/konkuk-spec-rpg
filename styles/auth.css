@@ -329,3 +329,17 @@
   border-radius: 12px;
   padding: 10px;
 }
+
+/* Official KU Unofficial Prototype Disclaimer Footer */
+.app-disclaimer {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-hairline, #DBDBDB);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink-muted, #6B7280);
+  word-break: keep-all;
+}

@@ -280,7 +280,7 @@
       $("careerCard").innerHTML=`<div class="line"><strong>${esc(info.track)}</strong><span class="ku-tag">${esc(ageText(p))}</span></div>
         <p>${esc(info.keywords.join(" · "))}</p>
         <p>${esc(note(r))}</p>
-        <div class="line careerLinks"><a href="${esc(safeLink(r.source)||"https://www.konkuk.ac.kr/konkuk/index.do")}" target="_blank" rel="noopener">${r.source?entry(p)+" 요람":"학교"} ↗</a><button type="button" id="setGoals">목표 수정</button></div>`;
+        <div class="line careerLinks"><a href="${esc(safeLink(r.source)||"https://www.konkuk.ac.kr/konkuk/index.do")}" target="_blank" rel="noopener noreferrer">${r.source?entry(p)+" 요람":"학교"} ↗</a><button type="button" id="setGoals">목표 수정</button></div>`;
       $("setGoals").onclick=()=>{$("targetPanel").open=true;$("targetPanel").scrollIntoView({block:"center"})};
       if(status)showKu(m);
       drawFeed();
@@ -305,16 +305,21 @@
           i.ageMin!=null?`${i.ageMin}세 이상`:i.ageMax!=null?`${i.ageMax}세 이하`:"";
         const ageRange=bounds?`${i.ageType==="year"?"연나이":i.ageType==="full"?"만":"연령"} ${bounds} · `:"";
         const tags=[...new Set([...i.hits,...i.tags])].slice(0,3);
-        const lines=Array.isArray(i.summary)?i.summary:[i.summary];
+        const lines=(Array.isArray(i.summary)?i.summary:[i.summary]).filter(l=>l&&l.trim()!==i.title.trim());
+        const guideLine=lines.find(l=>!/^등록일\s/.test(l))||"상세 자격·일정 및 신청 방법은 원문 페이지에서 확인하세요.";
         const ageLine=(ageRange||i.age==="check"||i.age==="yes")?`<p>${esc(ageRange)}${esc(i.ageAsOf?i.ageAsOf+" 기준 · ":"")}${i.age==="check"?"나이 기준 확인 필요":i.age==="yes"?"연령 조건 부합":""}</p>`:"";
+        const originUrl=safeLink(i.url);
         return `<article class="board-card feedItem">
-         <div class="line"><span class="ku-tag">${esc(kinds[i.type])}</span><small>${esc(i.source)} ${i.stale?"· 이전 수집본":""} · ${esc(i.publishedAt||"등록일 미상")}</small></div>
-         <a class="feedTitle" href="${esc(safeLink(i.url))}" target="_blank" rel="noopener noreferrer">${esc(i.title)} ↗</a>
+         <div class="line"><span class="ku-tag">${esc(kinds[i.type])}</span><small>${esc(i.source)} ${i.stale?"· 이전 스냅샷":""} · ${esc(i.publishedAt||"등록일 미상")}</small></div>
+         <a class="feedTitle" href="${esc(originUrl)}" target="_blank" rel="noopener noreferrer">${esc(i.title)} ↗</a>
          <div class="line"><b>${esc(i.closed?"마감":i.deadline?i.deadline+" 마감":i.rolling?"채용 시 마감":"원문 확인")}</b><span>추천 ${i.score}점</span></div>
          ${ageLine}
          ${tags.length?`<div class="tags">${tags.map(t=>`<span>#${esc(t)}</span>`).join("")}</div>`:""}
-         <details><summary>${i.summaryMode==="openai"?"AI 요약":"요약"}</summary>${lines.filter(Boolean).slice(0,3).map(l=>`<p>${esc(l)}</p>`).join("")}</details>
-         <button class="btn btn-sm btn-ku" data-add="${esc(i.id)}" ${added||i.closed?"disabled":""}>${added?"✓ 추가됨":i.closed?"마감":"+ 퀘스트 추가"}</button>
+         <details><summary>${i.summaryMode==="openai"?"AI 1줄 준비 가이드":"1줄 준비 가이드"}</summary><p>${esc(guideLine)}</p></details>
+         <div class="line" style="margin-top:6px;">
+           <a class="btn btn-sm btn-ghost" href="${esc(originUrl)}" target="_blank" rel="noopener noreferrer" style="flex:1;">원문 보기 · 신청 ↗</a>
+           <button class="btn btn-sm btn-ku" data-add="${esc(i.id)}" ${added||i.closed?"disabled":""} style="flex:1;">${added?"✓ 추가됨":i.closed?"마감":"+ 퀘스트 추가"}</button>
+         </div>
         </article>`;
       }).join("")||`<div class="board-card emptyFeed">현재 조건에 맞는 ${esc(kinds[category])} 알림이 없어요.<br>전공 우선을 끄거나 위의 공식 게시판을 확인하세요.</div>`;
     }
@@ -355,13 +360,13 @@
     if(location.protocol==="http:"&&["127.0.0.1","localhost"].includes(location.hostname)){
       const action=document.createElement("button");
       action.type="button";action.id="personalFeed";action.className="btn btn-sm btn-ghost";
-      const label="서버에서 AI 추천 받기 · 최대 5건";
+      const label="저장된 공고 스냅샷 AI 추천 · 최대 5건";
       action.textContent=label;
       $("feedTools").after(action);
       action.onclick=async()=>{
         const p=getState().profile, key=forProfile(p);
-        if(!confirm("학과·나이와 공고 내용을 OpenAI에 보내 최대 5건을 요약합니다. 서버의 API 사용료가 발생할 수 있어요. 진행할까요?"))return;
-        action.disabled=true;action.textContent="새 공고 수집 및 추천 중…";
+        if(!confirm("학교 서버를 크롤링하지 않고, 미리 저장된 스냅샷(data/feed.json)의 메타데이터 최대 5건만 요약합니다. 진행할까요?"))return;
+        action.disabled=true;action.textContent="스냅샷 기반 AI 추천 중…";
         try {
           const res=await fetch("/api/feed",{method:"POST",headers:{"Content-Type":"application/json"},
             body:JSON.stringify({department:majorOf(p),age:p.age,ageType:p.ageType}),signal:AbortSignal.timeout(180000)});
