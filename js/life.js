@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id);
   const D=window.KU_DATA, L=window.KULife, C=window.Campus;
   const guide="https://www.konkuk.ac.kr/sites/konkuk/down/konkuk_guide_students_2026.pdf";
-  const pages=["viewGrad","viewWein","viewSpec","viewCareer"];
+  const pages=["viewGrad","viewWein","viewStatus","viewSpec","viewCareer"];
   const ratio=(x,n)=>n?Math.min(100,Math.round(x/n*1000)/10):0;
   const fmt=n=>n==null?"—":n.toFixed(2);
   const regKey=p=>C.goalKey(p);

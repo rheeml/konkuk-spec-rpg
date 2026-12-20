@@ -35,7 +35,7 @@ with sync_playwright() as playwright:
     page.route("https://generativelanguage.googleapis.com/**",intercept)
     page.goto(TARGET,wait_until="domcontentloaded")
     def tab(name):
-        if name in ["Spec","Wein","Grad","Career"]:
+        if name in ["Status","Spec","Wein","Grad","Career"]:
             page.click('[data-tab="view'+name+'"]')
         else:
             page.click("#openTools")

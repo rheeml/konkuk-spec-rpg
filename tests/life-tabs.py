@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         field("result").fill(result)
         submit()
 
-    assert [t.strip() for t in page.locator(".nav-tab").all_text_contents()] == ["졸업","비교과","스펙","취업"]
+    assert [t.strip() for t in page.locator(".nav-tab").all_text_contents()] == ["졸업","비교과","상태창","스펙","취업"]
     page.fill("#majorSearch","사회환경")
     page.select_option("#profileYear","2023")
     page.fill("#ageInput","22")
@@ -151,7 +151,7 @@ with sync_playwright() as pw:
     assert "교량 설계 공모전" in page.inner_text("#listingBody")
     for w in [320,390,820]:
         page.set_viewport_size({"width":w,"height":844})
-        for name in ("Grad","Wein","Spec","Career"):
+        for name in ("Grad","Wein","Status","Spec","Career"):
             tab(name)
     assert not errors,errors
     print(f"4 tabs: PASS | GPA 3.50 -> 3.55 | completed credential {initial} -> {raised} -> {initial} | 320/390/820 px")
