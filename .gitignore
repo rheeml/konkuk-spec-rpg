@@ -1,0 +1,23 @@
+# local credentials, bot state & generated artifacts
+.env
+.env.*
+!.env.example
+config.json
+config.*.json
+*secret*.json
+*.pem
+*.key
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.cache/
+*.sqlite*
+auto/**/cache/
+auto/**/private/
+auto/**/seen*.json
+auto/**/sent*.json
+data/private*
+dist/
+.DS_Store
