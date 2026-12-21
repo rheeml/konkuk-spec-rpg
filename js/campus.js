@@ -167,7 +167,9 @@
   function connect({getState,save,render,metrics,go,toast,escape:esc,loadSample,sync,base}){
     const dialog=$("profileDialog"), dep=$("majorChoice"),col=$("collegeChoice"),age=$("ageInput"),unit=$("ageType");
     const year=$("profileYear"), grade=$("profileGrade");
-    grade.replaceChildren(new Option("나이로 추정",""),...[...$("inGrade").options].map(o=>new Option(o.text,o.value)));
+    const GRADE_OPTIONS = ["1학년 1학기","1학년 2학기","2학년 1학기","2학년 2학기","3학년 1학기","3학년 2학기","4학년 1학기","4학년 2학기","5학년 1학기","5학년 2학기","6학년 1학기","6학년 2학기","휴학","졸업 준비"];
+    const gradeList = $("inGrade") ? [...$("inGrade").options].map(o=>new Option(o.text,o.value)) : GRADE_OPTIONS.map(v=>new Option(v,v));
+    grade.replaceChildren(new Option("나이로 추정",""),...gradeList);
     const years=Object.keys(window.KU_DATA.bulletins||{}).sort().reverse();
     year.replaceChildren(...years.map(y=>new Option(y+"학년도",y)),new Option("기타 · 직접 설정","manual"));
     const options=(node,values,selected)=>{
