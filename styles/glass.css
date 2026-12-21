@@ -1583,6 +1583,22 @@ select.select,
   line-height: 1.38;
   margin: 0;
 }
+.fixed-exp-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  background: rgba(59, 130, 246, 0.16);
+  color: #93c5fd;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  user-select: none;
+}
 .status-credit-stack {
   display: flex;
   flex-direction: column;

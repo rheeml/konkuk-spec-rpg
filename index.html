@@ -1662,13 +1662,9 @@
                 <option value="내 목표" selected>내 목표</option>
               </select>
               <input id="customQuestInput" class="input" type="text" placeholder="예: K-water 공모전 기획서 초안" style="flex:1;min-width:0;" />
-              <select id="customQuestExp" class="select font-mono-num" style="width:86px;">
-                <option value="150">+150</option>
-                <option value="250" selected>+250</option>
-                <option value="400">+400</option>
-              </select>
+              <span id="customQuestExpBadge" class="fixed-exp-pill font-mono-num" title="합격 자소서 비중 기반 고정 보상">+150 EXP</span>
             </div>
-            <p style="margin:0;font-size:10.5px;color:var(--ink-muted);">일일 커스텀 보상 최대 600 EXP(3건) · 동일 퀘스트 삭제 후 재등록 시 추가 EXP 미지급</p>
+            <p style="margin:0;font-size:10.5px;color:var(--ink-muted);line-height:1.45;">고정 EXP(링커리어 합격자소서 비중 기준): 인턴 400 · 프로젝트 340 · 공모전 300 · 자격·어학 260 · 학업 220 · 대외활동 200 · 내 목표 150<br>일일 커스텀 보상 최대 600 EXP(3건) · 동일 퀘스트 삭제 후 재등록 시 추가 EXP 미지급</p>
             <button id="btnAddCustomQuest" class="btn btn-ghost btn-sm" type="button" style="width:100%;">
               퀘스트 등록하기
             </button>
@@ -2482,6 +2478,16 @@
         return { name: "Bronze", subtitle: "새내기 탐험가" };
       }
 
+      const QUEST_CATEGORY_EXP = {
+        "인턴": 400,
+        "프로젝트": 340,
+        "공모전": 300,
+        "자격·어학": 260,
+        "학업": 220,
+        "대외활동": 200,
+        "내 목표": 150
+      };
+
       function generateAutoQuests(p, rule, missing, stats, exps) {
         const quests = [];
 
@@ -2493,7 +2499,7 @@
             title: `전공설계 +${missing.design}학점`,
             shortMeta: `ABEEK 설계 목표 ${rule.design}학점 중 잔여`,
             desc: `${rule.basis || "기본"} 설계 ${rule.design}학점 목표 · ${rule.sampleDesignCourses || "해당 학과의 인정 과목과 선수 체계 확인"}`,
-            exp: 360,
+            exp: QUEST_CATEGORY_EXP["학업"],
             theme: "mint"
           });
         }
@@ -2505,7 +2511,7 @@
             title: `MSC +${missing.msc}학점`,
             shortMeta: "ABEEK 기초과학·수학 잔여",
             desc: "소속 학과의 인증 편람에서 필수·선택 과목과 인정 학점을 확인하세요.",
-            exp: 260,
+            exp: QUEST_CATEGORY_EXP["학업"],
             theme: "blue"
           });
         }
@@ -2517,7 +2523,7 @@
             title: `전공 +${missing.major}학점 이수`,
             shortMeta: `현재 ${p.majorCred} / ${rule.major}학점`,
             desc: `${rule.label} ${rule.basis || "기본"} 전공 ${rule.major}학점 목표 (현재 ${p.majorCred}학점)`,
-            exp: 320,
+            exp: QUEST_CATEGORY_EXP["학업"],
             theme: "gold"
           });
         }
@@ -2529,7 +2535,7 @@
             title: `전공 영어강의 ${missing.engCourses}과목`,
             shortMeta: `현재 ${p.engCourses} / ${rule.engCourses}과목`,
             desc: `${rule.basis || "기본"} 영어강의 ${rule.engCourses}과목 목표 (현재 ${p.engCourses}과목)`,
-            exp: 220,
+            exp: QUEST_CATEGORY_EXP["학업"],
             theme: "blue"
           });
         }
@@ -2541,7 +2547,7 @@
             title: "졸업작품·논문·설계 체크",
             shortMeta: "학과별 졸업 심사 일정 확인",
             desc: "소속 학과별 졸업 심사 일정과 제출 자료를 정리하세요.",
-            exp: 400,
+            exp: QUEST_CATEGORY_EXP["프로젝트"],
             theme: "mint"
           });
         }
@@ -2553,7 +2559,7 @@
             title: "인턴·현장실습(IPP) 지원",
             shortMeta: "관심 직무 모집·학점 인정 확인",
             desc: "관심 직무의 모집 기간과 학점 인정 조건을 확인하세요.",
-            exp: 380,
+            exp: QUEST_CATEGORY_EXP["인턴"],
             theme: "rose"
           });
         }
@@ -2569,7 +2575,7 @@
             title: p.toeic < 850 ? "TOEIC 850+ / OPIc IH" : "기사·데이터 자격증 1건",
             shortMeta: `최저스탯 보완 · 현재 TOEIC ${p.toeic || 0}`,
             desc: "관심 공고의 지원 요건을 확인하고 본인에게 필요한 자격을 고르세요.",
-            exp: 300,
+            exp: QUEST_CATEGORY_EXP["자격·어학"],
             theme: "gold"
           });
         }
@@ -2581,7 +2587,7 @@
             title: "공모전·학회·멘토링 1건",
             shortMeta: "대외·비교과 보완 → EXP-ID 등록",
             desc: "직무 연관 교외 공모전·학회 또는 멘토링에 참여하고 협업·리더십 STAR 에피소드를 [경험로그]에 등록하세요.",
-            exp: 280,
+            exp: QUEST_CATEGORY_EXP["공모전"],
             theme: "rose"
           });
         }
@@ -2593,7 +2599,7 @@
             title: "실전 직무 프로젝트 1건",
             shortMeta: "정량 성과(%, 시간) 기록 필수",
             desc: "포트폴리오 정리 후 [경험로그] 탭에 수치 성과와 함께 EXP-ID로 등록하세요.",
-            exp: 340,
+            exp: QUEST_CATEGORY_EXP["프로젝트"],
             theme: "mint"
           });
         }
@@ -2635,7 +2641,7 @@
         questFilterBar: document.getElementById("questFilterBar"),
         customQuestCategory: document.getElementById("customQuestCategory"),
         customQuestInput: document.getElementById("customQuestInput"),
-        customQuestExp: document.getElementById("customQuestExp"),
+        customQuestExpBadge: document.getElementById("customQuestExpBadge"),
         btnAddCustomQuest: document.getElementById("btnAddCustomQuest"),
 
         // Status Window (상태창)
@@ -4212,7 +4218,17 @@ ${jobText}
         });
       }
 
-      // Add Custom Quest
+      // Add Custom Quest (Fixed EXP per category based on Linkareer cover letter trends)
+      function syncCustomQuestExpBadge() {
+        if (!el.customQuestCategory || !el.customQuestExpBadge) return;
+        const cat = el.customQuestCategory.value;
+        const exp = QUEST_CATEGORY_EXP[cat] || 150;
+        el.customQuestExpBadge.textContent = `+${exp} EXP`;
+      }
+      if (el.customQuestCategory) {
+        el.customQuestCategory.addEventListener("change", syncCustomQuestExpBadge);
+        syncCustomQuestExpBadge();
+      }
       el.btnAddCustomQuest.addEventListener("click", () => {
         const title = el.customQuestInput.value.trim();
         if (!title) {
@@ -4220,7 +4236,7 @@ ${jobText}
           return;
         }
         const cat = el.customQuestCategory ? el.customQuestCategory.value : "내 목표";
-        const exp = Number(el.customQuestExp.value) || 250;
+        const exp = QUEST_CATEGORY_EXP[cat] || 150;
         const themeMap = {
           "공모전": "rose", "프로젝트": "mint", "인턴": "rose",
           "자격·어학": "gold", "대외활동": "rose", "학업": "blue", "내 목표": "mint"
@@ -4229,8 +4245,8 @@ ${jobText}
           id: `custom_${Date.now()}`,
           category: cat,
           title,
-          shortMeta: "직접 등록한 퀘스트 · 완료 시 EXP 반영",
-          desc: "직접 등록한 목표 퀘스트 — 완료 시 즉시 EXP 반영",
+          shortMeta: `고정 보상 +${exp} EXP · 직접 등록 퀘스트`,
+          desc: `유형별 고정 보상(+${exp} EXP) — 완료 시 즉시 EXP 반영`,
           exp,
           theme: themeMap[cat] || "mint"
         });
