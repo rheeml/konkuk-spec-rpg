@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id);
   const D=window.KU_DATA, L=window.KULife, C=window.Campus;
   const guide="https://www.konkuk.ac.kr/sites/konkuk/down/konkuk_guide_students_2026.pdf";
-  const pages=["viewGrad","viewNotices","viewStatus","viewSpec","viewCareer"];
+  const pages=["viewQuests","viewNotices","viewStatus","viewSpec","viewCareer"];
   const ratio=(x,n)=>n?Math.min(100,Math.round(x/n*1000)/10):0;
   const fmt=n=>n==null?"—":n.toFixed(2);
   const regKey=p=>C.goalKey(p);
@@ -25,7 +25,7 @@
     const memo=(label,key,v,ph="",max=1200)=>`<label class="field">${label}<textarea name="${key}" maxlength="${max}" rows="3" placeholder="${e(ph)}">${e(v)}</textarea></label>`;
     const warn=msg=>{const node=$("formNotice");if(node){node.textContent=msg;node.scrollIntoView({block:"nearest"})}};
     const finish=(msg,previous)=>{if(!save()){warn("저장 공간을 확인해 주세요.");return}sheet.close();sync();render(previous);toast(msg)};
-    let active="viewGrad",home=active,identity=null, specSection="wein", filters={}, jobFilter="", jobStatus="all", jobSort="recommend", maxJobs=5;
+    let active="viewQuests",home=active,identity=null, specSection="wein", filters={}, jobFilter="", jobStatus="all", jobSort="recommend", maxJobs=5;
     const fresh=(sec="wein")=>({q:"",kind:sec==="cert"?"certificate":"all",saved:false,status:"all",include:false,matchStudent:false,sort:"recommend",limit:8});
     const filter=()=>filters[specSection]??=fresh(specSection);
     const searchIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`;
@@ -58,37 +58,47 @@
     function draw(m){
       const s=S(),p=s.profile;
       if(identity!==s){filters={};jobFilter="";jobStatus="all";jobSort="recommend";maxJobs=5;identity=s}
-      if(active==="viewGrad")graduation(p,m);
+      if(active==="viewStatus")graduation(p,m);
       if(active==="viewSpec")catalog();
       if(active==="viewCareer")career();
     }
     const years=Object.keys(D.bulletins).sort().reverse();
-    $("studyYear").replaceChildren(...years.map(y=>new Option(y+" 입학",y)),new Option("기타 연도","manual"));
-    $("studyYear").onchange=ev=>{
-      const s=S();s.profile.entryYear=ev.target.value;s.profile.entryYearConfirmed=true;clearJob();save();render();
-    };
+    if($("studyYear")){
+      $("studyYear").replaceChildren(...years.map(y=>new Option(y+" 입학",y)),new Option("기타 연도","manual"));
+      $("studyYear").onchange=ev=>{
+        const s=S();s.profile.entryYear=ev.target.value;s.profile.entryYearConfirmed=true;clearJob();save();render();
+      };
+    }
     const keys=["total","major","liberal","design","msc","engCourses"];
     function graduation(p,m){
+      if(!$("studyMain")||!$("studyBar"))return;
       const plan=loadPlan(S()), rule=m.rule, verified=rule.verified||rule.personal;
       const report=L.semester(p,verified?rule:null,plan);
-      const {base,after,gained,remain,terms,required,deficits}=report;
+      const {base,after,terms,required,deficits}=report;
+      const manualPlan=!plan.courses?.length?Math.max(0,Number(p.planCred)||0):0;
+      const gained=report.gained+manualPlan;
+      const displayTotal=Math.round((after.total+manualPlan)*10)/10;
+      const remain=report.remain!=null?Math.max(0,Math.round((report.remain-manualPlan)*10)/10):null;
       const code=C.entry(p);
-      $("studyYear").value=code;
+      if($("studyYear"))$("studyYear").value=code;
       const row=C.yearly(p)?.majors?.[C.catalogName(p)];
       const cv=keys.filter(k=>k!=="total"&&rule[k]>0);
       const track=(k)=>{
-        const a=ratio(base[k],rule[k]),b=ratio(after[k],rule[k]);
+        const a=ratio(base[k],rule[k]),b=ratio(k==="total"?displayTotal:after[k],rule[k]);
         return `<div class="lifeTrack"><i style="width:${a}%"></i><b style="width:${Math.max(0,b-a)}%"></b></div>`;
       };
-      const compare=verified?`<strong>${after.total}</strong> / ${rule.total} 학점`:`<strong>${after.total}</strong> 학점`;
+      const compare=verified?`<strong>${displayTotal}</strong> / ${rule.total} 학점`:`<strong>${displayTotal}</strong> 학점`;
       $("studyMain").innerHTML=`${btn("profile",(p.department||"소속 선택")+"  ›","myMajor")}
         <h3>${gained?"계획 반영 후":"현재까지 이수"}</h3>
         <div class="heroValue">${compare}</div>
         <p>${!verified?"이수 목표를 확인해 주세요":remain?"최소 "+remain+"학점 더 필요":"학점 외 요건도 확인하세요"}</p>`;
       $("studyBar").innerHTML=`${verified?track("total"):""}
         <div class="flexLine"><span>취득 ${base.total} · 계획 +${gained}</span>
-          ${open("viewStatus","Lv."+m.level+"  내 쿠 보기 ›","heroBtn")}</div>`;
-      KUAvatar.render($("homeKu"),p.college||"공과대학",m.level);
+          <button type="button" id="btnOpenCourseEditor" class="heroBtn">학점 · 과목 수기 수정 ›</button></div>`;
+      if($("btnOpenCourseEditor"))$("btnOpenCourseEditor").onclick=()=>{
+        if(typeof window.openKuCourseEditor==="function")window.openKuCourseEditor();
+      };
+      if($("homeKu"))KUAvatar.render($("homeKu"),p.college||"공과대학",m.level);
       const dr=rule.verified&&row?.breakdown;
       const breakdown=dr?[["common","기초·심화교양"],["basic","기초교양"],["advanced","심화교양"],["designatedRequired","지정교양필수"],["designated","지정교양"],["majorRequired","전공필수"],["majorElective","전공선택"],["foundation","반교"],["majorFoundation","전공기초"],["majorCombined","전필·전선"]]
         .filter(([k])=>dr[k]!=null).map(([k,t])=>t+" "+dr[k]).join(" · "):"";
@@ -98,6 +108,10 @@
       const entries=plan.courses.map((item,i)=>`<button class="planRow" type="button" data-act="course" data-id="${i}">
         <span><b>${e(item.title)}</b><small>${e(L.kinds[item.kind])}${item.english?" · 영어":""}${item.repeat?" · 기취득":""} · ${item.credits}학점</small></span><b>${e(item.mark)}　›</b></button>`).join("");
       const fallbackYear=(!p.entryYear&&!p.entryYearConfirmed)?`<p class="alertBox">입학 연도 미설정으로 2023년을 미리 보고 있어요. ${btn("profile","학번 확인")}</p>`:"";
+      if($("statusCurrGpa"))$("statusCurrGpa").textContent=report.currentGpa!=null?report.currentGpa.toFixed(2):Number(p.gpa||0).toFixed(2);
+      if($("statusTermGpa"))$("statusTermGpa").textContent=report.termGpa!=null?report.termGpa.toFixed(2):(p.expectedTermGpa!=null&&p.expectedTermGpa!==""?Number(p.expectedTermGpa).toFixed(2):"-");
+      if($("statusCumGpa"))$("statusCumGpa").textContent=report.nextGpa!=null?report.nextGpa.toFixed(2):Number(p.gpa||0).toFixed(2);
+      if(!$("studyContent"))return;
       $("studyContent").innerHTML=`
         ${fallbackYear}
         <div class="metricsRow">
@@ -135,8 +149,7 @@
           <p>전공과 설계 중 큰 부족분에 교양과 MSC 중 큰 부족분을 더하고, 총학점 부족분과 비교해 더 큰 값으로 최소 학기를 계산합니다. 남은 학점이 모두 평점 산정 과목이라고 가정합니다. 과목 개설, 선수 과목, 인정 구분과 전공필수·졸업시험·논문·졸업인증 등은 학교에서 별도 확인하세요. 졸업 판정용이 아닙니다.</p>
           <p>수강 계획은 학과와 입학 연도별로 보관합니다. 예상 성적은 실제 상태창과 취업 점수에 합산하지 않습니다.</p>
         </details>
-        <div id="homeNoticeWidget"></div>
-        ${open("viewQuests","나의 퀘스트 보기 ›","secondary")}`;
+        <div id="homeNoticeWidget"></div>`;
       if(window.KUNotices && $("homeNoticeWidget")){
         const snap=window.KU_DATA?.notices;
         if(snap?.items?.length && !$("homeNoticeWidget").children.length){
@@ -361,7 +374,7 @@
           </div>
         </div>
         <div id="listingBody" class="lifeStack"></div>
-        ${wein?open("viewNotices","건국대 공지사항 보기 ›","secondary"):open("viewQuests","내 퀘스트 열기 ›","secondary")}`;
+        ${wein?open("viewNotices","건국대 공지사항 보기 ›","secondary"):""}`;
       $("listingSearch").oninput=ev=>{f.q=ev.target.value;f.limit=8;drawList()};
       if($("matchStudent"))$("matchStudent").onchange=ev=>{f.matchStudent=ev.target.checked;f.limit=8;drawList()};
       if($("closedCheck"))$("closedCheck").onchange=ev=>{f.include=ev.target.checked;f.limit=8;drawList()};
@@ -588,8 +601,9 @@
       $("careerItems").innerHTML=items.length?items.slice(0,maxJobs).map(j=>itemCard(j,true)).join("")+(items.length>maxJobs?btn("nextJobs","더 보기 · "+(items.length-maxJobs)+"건","secondary"):""):`<div class="lifeCard blank">일치하는 공고가 없어요. ${btn("directJob","공고 직접 입력")}</div>`;
     }
     function profileStats(goals){
-      go("viewStatus");$("targetPanel").open=goals;
-      requestAnimationFrame(()=>{(goals?$("targetPanel"):$("inName").closest(".board-card")).scrollIntoView({block:"start"})});
+      go("viewStatus");
+      if(typeof window.openKuCourseEditor==="function")window.openKuCourseEditor();
+      else if($("targetPanel")){$("targetPanel").open=goals;$("targetPanel").scrollIntoView({block:"start"});}
     }
     function annualMajor(){
       const p=S().profile,year=C.yearly(p);

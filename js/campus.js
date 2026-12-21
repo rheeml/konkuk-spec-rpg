@@ -225,25 +225,28 @@
       p.grade=grade.value||estimate(next)+"학년 1학기";
       Object.assign(p,next,{entryYear:next.entryYear||"2023",entryYearConfirmed:true,deptKey:code(name)});
       s.lastPlaybook=null;$("jsonPasteInput").value="";
-      preview=0;count=8;save();sync();dialog.close();go("viewGrad");render();
+      preview=0;count=8;save();sync();dialog.close();go("viewQuests");render();
       toast(name+" 쿠가 준비됐어요.");
     };
-    $("targetForm").onsubmit=e=>{
-      e.preventDefault();
-      const p=getState().profile,name=majorOf(p);
-      const g=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,Number(v)]));
-      if (g.major+g.liberal>g.total||g.design>g.major||g.msc>g.total){
-        toast("전공·교양 합계와 설계·MSC 목표를 확인해 주세요.");return;
-      }
-      p.goals={...p.goals,[goalKey(p)]:g};
-      $("targetPanel").open=false;getState().lastPlaybook=null;save();render();toast("이수 목표를 저장했어요.");
-    };
-    $("targetForm").onclick=e=>{
-      if(e.target.id!=="clearTargets")return;
-      const p=getState().profile;
-      if(p.goals){delete p.goals[goalKey(p)];if(entry(p)==="2023"&&catalogName(p)===majorOf(p))delete p.goals[majorOf(p)];}
-      getState().lastPlaybook=null;save();render();
-    };
+    if($("targetForm")){
+      $("targetForm").onsubmit=e=>{
+        e.preventDefault();
+        const p=getState().profile,name=majorOf(p);
+        const g=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,Number(v)]));
+        if (g.major+g.liberal>g.total||g.design>g.major||g.msc>g.total){
+          toast("전공·교양 합계와 설계·MSC 목표를 확인해 주세요.");return;
+        }
+        p.goals={...p.goals,[goalKey(p)]:g};
+        if($("targetPanel"))$("targetPanel").open=false;
+        getState().lastPlaybook=null;save();render();toast("이수 목표를 저장했어요.");
+      };
+      $("targetForm").onclick=e=>{
+        if(e.target.id!=="clearTargets")return;
+        const p=getState().profile;
+        if(p.goals){delete p.goals[goalKey(p)];if(entry(p)==="2023"&&catalogName(p)===majorOf(p))delete p.goals[majorOf(p)];}
+        getState().lastPlaybook=null;save();render();
+      };
+    }
     $("growthBook").onclick=e=>{
       const b=e.target.closest("[data-stage]");
       if(!b)return;
@@ -268,20 +271,20 @@
     function draw(m,status){
       const s=getState(),p=s.profile,name=majorOf(p),info=majors[name],r=m.rule;
       $("restoreProfile").classList.toggle("hidden",s.sample==null);
-      $("inDept").textContent=`${name||"소속 미설정"} · ${ageText(p)}　변경`;
-      $("englishTarget").textContent=r.engCourses?`/ ${r.engCourses}과목`:r.englishUnknown?"요람 확인":"목표 없음";
+      if($("inDept"))$("inDept").textContent=`${name||"소속 미설정"} · ${ageText(p)}　변경`;
+      if($("englishTarget"))$("englishTarget").textContent=r.engCourses?`/ ${r.engCourses}과목`:r.englishUnknown?"요람 확인":"목표 없음";
       if(!info)return;
       const newKey=goalKey(p)+note(r);
       if(targetKey!==newKey){
         targetKey=newKey;
-        $("targetForm").innerHTML=Object.keys(text).map(k=>`<label class="field">${text[k]}<input type="number" min="${["total","major","liberal"].includes(k)?1:0}" max="${limits[k]}" required name="${k}" value="${Number(r[k])}"></label>`).join("")+
+        if($("targetForm"))$("targetForm").innerHTML=Object.keys(text).map(k=>`<label class="field">${text[k]}<input type="number" min="${["total","major","liberal"].includes(k)?1:0}" max="${limits[k]}" required name="${k}" value="${Number(r[k])}"></label>`).join("")+
           `<button class="btn btn-ku" type="submit">목표 저장</button><button class="btn btn-ghost" id="clearTargets" type="button">기본값 복원</button>`;
       }
       $("careerCard").innerHTML=`<div class="line"><strong>${esc(info.track)}</strong><span class="ku-tag">${esc(ageText(p))}</span></div>
         <p>${esc(info.keywords.join(" · "))}</p>
         <p>${esc(note(r))}</p>
-        <div class="line careerLinks"><a href="${esc(safeLink(r.source)||"https://www.konkuk.ac.kr/konkuk/index.do")}" target="_blank" rel="noopener noreferrer">${r.source?entry(p)+" 요람":"학교"} ↗</a><button type="button" id="setGoals">목표 수정</button></div>`;
-      $("setGoals").onclick=()=>{$("targetPanel").open=true;$("targetPanel").scrollIntoView({block:"center"})};
+        <div class="line careerLinks"><a href="${esc(safeLink(r.source)||"https://www.konkuk.ac.kr/konkuk/index.do")}" target="_blank" rel="noopener noreferrer">${r.source?entry(p)+" 요람":"학교"} ↗</a><button type="button" id="setGoals">학점·과목 수정</button></div>`;
+      $("setGoals").onclick=()=>{if(typeof window.openKuCourseEditor==="function")window.openKuCourseEditor();else if($("targetPanel")){$("targetPanel").open=true;$("targetPanel").scrollIntoView({block:"center"})}};
       if(status)showKu(m);
       drawFeed();
     }

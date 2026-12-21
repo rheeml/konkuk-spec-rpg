@@ -846,7 +846,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 7px;
       margin-bottom: 12px;
     }
@@ -1432,6 +1432,80 @@
     </div>
   </form>
 </dialog>
+  <dialog id="courseEditDialog" aria-labelledby="ceDialogTitle">
+    <div class="ce-shell">
+      <div class="ce-tabs-wrap">
+        <div id="ceSemesterTabs" class="ce-tabs" role="tablist" aria-label="학기 선택"></div>
+        <button id="ceCloseTopBtn" type="button" class="ce-close-btn" aria-label="창 닫기">×</button>
+      </div>
+      <div class="ce-body">
+        <div class="ce-header-row">
+          <div>
+            <h3 id="ceDialogTitle" class="ce-sem-title">1학년 1학기</h3>
+            <div id="ceSemStats" class="ce-sem-stats font-mono-num">
+              <span>평점 <strong>0.00</strong></span>
+              <span>전공 <strong>0</strong></span>
+              <span>취득 <strong>0</strong></span>
+            </div>
+          </div>
+          <div class="ce-header-actions">
+            <button id="ceAddRowBtn" type="button" class="ce-pill-btn">+ 과목 추가</button>
+          </div>
+        </div>
+        <div class="ce-table-wrap">
+          <table class="ce-table" aria-label="수강 과목 및 학점 수기 입력 표">
+            <thead>
+              <tr>
+                <th>과목명</th>
+                <th class="center" style="width:66px;">학점</th>
+                <th class="center" style="width:82px;">성적</th>
+                <th class="center" style="width:52px;">전공</th>
+                <th class="center" style="width:36px;" aria-label="삭제"></th>
+              </tr>
+            </thead>
+            <tbody id="ceTableBody"></tbody>
+          </table>
+        </div>
+        <details class="ce-quick-details">
+          <summary>학점 · 평점 · 전공평점 · 계획학점만 숫자로 바로 수정</summary>
+          <div class="ce-quick-grid">
+            <div class="ce-quick-field">
+              <label for="ceQuickTotal">총 취득학점</label>
+              <input id="ceQuickTotal" type="number" min="0" max="300" step="0.5" class="font-mono-num" />
+            </div>
+            <div class="ce-quick-field">
+              <label for="ceQuickMajor">전공 학점</label>
+              <input id="ceQuickMajor" type="number" min="0" max="260" step="0.5" class="font-mono-num" />
+            </div>
+            <div class="ce-quick-field">
+              <label for="ceQuickLiberal">교양 학점</label>
+              <input id="ceQuickLiberal" type="number" min="0" max="150" step="0.5" class="font-mono-num" />
+            </div>
+            <div class="ce-quick-field">
+              <label for="ceQuickGpa">현재 평점 (4.5)</label>
+              <input id="ceQuickGpa" type="number" min="0" max="4.5" step="0.01" class="font-mono-num" />
+            </div>
+            <div class="ce-quick-field">
+              <label for="ceQuickMajorGpa">전공 평점 (4.5)</label>
+              <input id="ceQuickMajorGpa" type="number" min="0" max="4.5" step="0.01" class="font-mono-num" placeholder="예: 3.85" />
+            </div>
+            <div class="ce-quick-field">
+              <label for="ceQuickPlanCred">계획 학점 (+)</label>
+              <input id="ceQuickPlanCred" type="number" min="0" max="30" step="0.5" class="font-mono-num" />
+            </div>
+          </div>
+          <button id="ceApplyQuickBtn" type="button" class="ce-btn-secondary" style="margin-top:8px;width:100%;">숫자 직접 수정값 바로 적용</button>
+        </details>
+      </div>
+      <div class="ce-footer">
+        <div id="ceTotalNote" class="ce-total-note font-mono-num">전체 입력 합계: 취득 0 · 전공 0 · 평점 0.00</div>
+        <div class="ce-footer-actions">
+          <button id="ceCancelBtn" type="button" class="ce-btn-secondary">닫기</button>
+          <button id="ceApplyAllBtn" type="button" class="ce-btn-primary">이수 현황에 반영</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="questDetailDialog" aria-labelledby="qdTitle">
     <div class="qd-body">
       <div class="line">
@@ -1514,7 +1588,6 @@
       <div class="lifeHeading"><h2>내 쿠와 활동</h2><button class="x-btn" data-close aria-label="닫기">×</button></div>
       <div class="toolGrid">
         <button data-open="viewStatus">쿠 상태창</button>
-        <button data-open="viewQuests">퀘스트 <span id="navQuestBadge"></span></button>
         <button data-open="viewExp">경험로그 <span id="navExpBadge"></span></button>
         <button data-open="viewNotices">통합 공지 <span id="uniNoticeBadge"></span></button>
         <button data-open="viewFeed">맞춤 알림 <span id="newsBadge"></span></button>
@@ -1543,21 +1616,10 @@
       <button type="button" id="restoreProfile" class="hidden">샘플 체험 중 · 복귀 ↩</button>
 
       <!-- =====================================================
-           TAB 1: 퀘스트
+           TAB 1: 퀘스트 (기존 졸업 탭 대체)
            ===================================================== -->
       <div id="toolBack" hidden><button type="button" data-act="back">‹ 돌아가기</button><button type="button" data-act="menu">내 쿠와 활동 ☰</button></div>
-      <section id="viewGrad" class="tab-view life active" aria-label="졸업 시뮬레이션">
-        <div class="lifeHeading"><h2>졸업 시뮬레이션</h2><select id="studyYear" aria-label="졸업요건 입학 연도"></select></div>
-        <div class="studyHero">
-          <div id="studyMain"></div><div id="homeKu"></div>
-          <div id="studyBar"></div>
-        </div>
-        <div id="studyContent" class="lifeStack"></div>
-      </section>
-      <section id="viewWein" class="tab-view life" aria-label="위인전 비교과"></section>
-      <section id="viewSpec" class="tab-view life" aria-label="스펙과 지원 관리"></section>
-      <section id="viewCareer" class="tab-view life" aria-label="취업 준비도"></section>
-      <section id="viewQuests" class="tab-view" aria-label="퀘스트 보드">
+      <section id="viewQuests" class="tab-view active" aria-label="퀘스트 보드">
         <!-- Quest Board -->
         <div class="board-card">
           <div class="board-head">
@@ -1570,6 +1632,16 @@
             </div>
           </div>
 
+          <!-- Intuitive Quest Type Filter Strip -->
+          <div id="questFilterBar" class="quest-filter-bar" role="group" aria-label="퀘스트 유형 필터">
+            <button type="button" class="quest-filter-chip active" data-qfilter="all">전체</button>
+            <button type="button" class="quest-filter-chip" data-qfilter="contest">공모전·활동</button>
+            <button type="button" class="quest-filter-chip" data-qfilter="project">프로젝트</button>
+            <button type="button" class="quest-filter-chip" data-qfilter="career">인턴·자격</button>
+            <button type="button" class="quest-filter-chip" data-qfilter="study">졸업·학업</button>
+            <button type="button" class="quest-filter-chip" data-qfilter="ai">AI·내 목표</button>
+          </div>
+
           <!-- Clean RPG Quest Cards List -->
           <div id="questList" class="quest-list"></div>
 
@@ -1580,8 +1652,17 @@
               <span id="customQuestCapNote" class="font-mono-num" style="font-size:10.5px;font-weight:700;color:var(--ku-green);">오늘 커스텀 보상 0 / 600 EXP (0/3건)</span>
             </div>
             <div style="display:flex;gap:6px;">
-              <input id="customQuestInput" class="input" type="text" placeholder="예: 선이수체계 확인 및 지도교수 면담" style="flex:1;" />
-              <select id="customQuestExp" class="select font-mono-num" style="width:98px;">
+              <select id="customQuestCategory" class="select" aria-label="퀘스트 유형" style="width:104px;">
+                <option value="공모전">공모전</option>
+                <option value="프로젝트">프로젝트</option>
+                <option value="인턴">인턴</option>
+                <option value="자격·어학">자격·어학</option>
+                <option value="대외활동">대외활동</option>
+                <option value="학업">학업</option>
+                <option value="내 목표" selected>내 목표</option>
+              </select>
+              <input id="customQuestInput" class="input" type="text" placeholder="예: K-water 공모전 기획서 초안" style="flex:1;min-width:0;" />
+              <select id="customQuestExp" class="select font-mono-num" style="width:86px;">
                 <option value="150">+150</option>
                 <option value="250" selected>+250</option>
                 <option value="400">+400</option>
@@ -1594,6 +1675,9 @@
           </div>
         </div>
       </section>
+      <section id="viewWein" class="tab-view life" aria-label="위인전 비교과"></section>
+      <section id="viewSpec" class="tab-view life" aria-label="스펙과 지원 관리"></section>
+      <section id="viewCareer" class="tab-view life" aria-label="취업 준비도"></section>
 
       <!-- =====================================================
            TAB 2: 상태창 (기본 홈 · 내 캐릭터 시트 · 스펙 수정)
@@ -1662,7 +1746,7 @@
             </div>
           </div>
 
-          <!-- 3 Core KPIs -->
+          <!-- Core KPIs -->
           <div class="kpi-grid">
             <div class="kpi-box">
               <div class="kpi-label">총 이수학점</div>
@@ -1670,14 +1754,19 @@
               <div id="kpiMajorCred" class="kpi-sub font-mono-num">전공 0 · 교양 0</div>
             </div>
             <div class="kpi-box">
+              <div class="kpi-label">5대 스탯 평균</div>
+              <div id="kpiStatAvg" class="kpi-val font-mono-num">0점</div>
+              <div id="kpiExpCount" class="kpi-sub font-mono-num">경험 0건</div>
+            </div>
+            <div class="kpi-box">
               <div class="kpi-label">평균 평점</div>
               <div id="kpiGpa" class="kpi-val ku font-mono-num">0.00</div>
               <div class="kpi-sub font-mono-num">4.50 만점</div>
             </div>
             <div class="kpi-box">
-              <div class="kpi-label">5대 스탯 평균</div>
-              <div id="kpiStatAvg" class="kpi-val font-mono-num">0점</div>
-              <div id="kpiExpCount" class="kpi-sub font-mono-num">경험 0건</div>
+              <div class="kpi-label">전공 평점</div>
+              <div id="kpiMajorGpa" class="kpi-val ku font-mono-num">-</div>
+              <div id="kpiMajorGpaSub" class="kpi-sub font-mono-num">전공 0학점</div>
             </div>
           </div>
 
@@ -1720,96 +1809,30 @@
               </div>
             </div>
           </div>
-
-          <!-- Konkuk Official Links -->
-          <div class="ref-links">
-            <button class="btn btn-sm btn-ghost" data-open="viewGrad">내 학번 요람 및 졸업 시뮬레이션</button>
-          </div>
         </div>
 
-        <!-- Edit Academic Specs right inside 상태창 -->
-        <div class="board-card">
-          <div class="board-head" style="margin-bottom:10px;">
-            <div>
-              <h2 class="board-title">스펙 수정</h2>
-            </div>
-            <span id="deptRuleHint" class="soft-tag font-mono-num">총 132 · 전공 60</span>
+        <!-- Credit Progress Hero & 4-Column GPA Strip (replaces 스펙 수정 card) -->
+        <div class="status-credit-stack" aria-label="학점 진행 및 예상 평점">
+          <div class="studyHero">
+            <div id="studyMain"></div><div id="homeKu"></div>
+            <div id="studyBar"></div>
           </div>
-
-          <div class="form-grid">
-            <div class="form-field">
-              <label class="form-label" for="inName">이름 / 닉네임</label>
-              <input id="inName" class="input" type="text" placeholder="예: 김건국" />
+          <div class="status-gpa-strip" aria-label="평점 요약">
+            <div class="status-gpa-cell">
+              <span class="status-gpa-label">현재 평점</span>
+              <strong id="statusCurrGpa" class="status-gpa-val font-mono-num">0.00</strong>
             </div>
-            <div class="form-field">
-              <label class="form-label" for="inGrade">학년 / 학기</label>
-              <select id="inGrade" class="select">
-                <option value="1학년 1학기">1학년 1학기</option>
-                <option value="1학년 2학기">1학년 2학기</option>
-                <option value="2학년 1학기">2학년 1학기</option>
-                <option value="2학년 2학기">2학년 2학기</option>
-                <option value="3학년 1학기">3학년 1학기</option>
-                <option value="3학년 2학기" selected>3학년 2학기</option>
-                <option value="4학년 1학기">4학년 1학기</option>
-                <option value="4학년 2학기">4학년 2학기</option>
-                <option>5학년 1학기</option><option>5학년 2학기</option><option>6학년 1학기</option><option>6학년 2학기</option><option>휴학</option><option>졸업 준비</option>
-              </select>
+            <div class="status-gpa-cell">
+              <span class="status-gpa-label">전공 평점</span>
+              <strong id="statusMajorGpa" class="status-gpa-val font-mono-num">-</strong>
             </div>
-            <div class="form-field full">
-              <button data-profile id="inDept" class="btn btn-ghost btn-sm" type="button">소속 학과와 나이 수정</button>
-              <div id="deptBreakdownHint" class="form-hint hidden" style="margin-top:2px;line-height:1.4;"></div>
-              <details id="targetPanel"><summary>이수 목표 수정</summary>
-                <form id="targetForm" class="pair"></form>
-              </details>
+            <div class="status-gpa-cell">
+              <span class="status-gpa-label">학기 예상</span>
+              <strong id="statusTermGpa" class="status-gpa-val font-mono-num">-</strong>
             </div>
-            <div class="form-field">
-              <label class="form-label" for="inTotalCred">총 이수학점 <span id="hintTotal" class="form-hint font-mono-num">/ 132</span></label>
-              <input id="inTotalCred" class="input font-mono-num" type="number" min="0" max="300" step="0.5" />
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="inMajorCred">전공 학점 <span id="hintMajor" class="form-hint font-mono-num">/ 60</span></label>
-              <input id="inMajorCred" class="input font-mono-num" type="number" min="0" max="260" step="0.5" />
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="inLiberalCred">교양 학점 <span id="hintLiberal" class="form-hint font-mono-num">/ 29</span></label>
-              <input id="inLiberalCred" class="input font-mono-num" type="number" min="0" max="150" step="0.5" />
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="inGpa">평균 평점 <span class="form-hint font-mono-num">/ 4.5</span></label>
-              <input id="inGpa" class="input font-mono-num" type="number" min="0" max="4.5" step="0.01" />
-            </div>
-            <div class="form-field" id="wrapMsc">
-              <label class="form-label" for="inMscCred">ABEEK MSC <span id="hintMsc" class="form-hint font-mono-num">/ 24</span></label>
-              <input id="inMscCred" class="input font-mono-num" type="number" min="0" max="100" step="0.5" />
-            </div>
-            <div class="form-field" id="wrapDesign">
-              <label class="form-label" for="inDesignCred">ABEEK 설계 <span id="hintDesign" class="form-hint font-mono-num">/ 12</span></label>
-              <input id="inDesignCred" class="input font-mono-num" type="number" min="0" max="80" step="0.5" />
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="inEngCourses">전공 영어강의 <span id="englishTarget" class="form-hint font-mono-num">/ 2과목</span></label>
-              <input id="inEngCourses" class="input font-mono-num" type="number" min="0" max="50" step="1" />
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="inToeic">TOEIC 점수 <span class="form-hint font-mono-num">0~990</span></label>
-              <input id="inToeic" class="input font-mono-num" type="number" min="0" max="990" step="5" />
-            </div>
-            <div class="form-field full">
-              <label class="form-label" for="inSpeaking">어학 스피킹 (OPIc / 토스)</label>
-              <select id="inSpeaking" class="select">
-                <option value="NONE">미취득</option>
-                <option value="IM1">OPIc IM1 / 토스 110~120</option>
-                <option value="IM2">OPIc IM2 / 토스 130 (IM2)</option>
-                <option value="IM3">OPIc IM3 / 토스 140 (IM3)</option>
-                <option value="IH">OPIc IH / 토스 150 (IH)</option>
-                <option value="AL">OPIc AL / 토스 160+ (AL)</option>
-              </select>
-            </div>
-            <div class="form-field full">
-              <div class="check-row">
-                <label><input id="inCapstone" type="checkbox" /> 종합설계(캡스톤) / 졸업논문 완료</label>
-                <label><input id="inInternship" type="checkbox" /> 인턴십 · 현장실습 이수</label>
-              </div>
+            <div class="status-gpa-cell">
+              <span class="status-gpa-label">누적 예상</span>
+              <strong id="statusCumGpa" class="status-gpa-val projected font-mono-num">0.00</strong>
             </div>
           </div>
         </div>
@@ -1997,7 +2020,7 @@
     </main>
 
     <nav class="bottom-nav" aria-label="하단 메인 메뉴">
-      <button type="button" data-tab="viewGrad" class="nav-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5L2 8zm4 3v6c4 3 8 3 12 0v-6M22 8v8"/></svg><span>졸업</span></button>
+      <button type="button" data-tab="viewQuests" class="nav-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>퀘스트</span><span id="navQuestBadge" class="nav-badge font-mono-num hidden"></span></button>
       <button type="button" data-tab="viewNotices" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>공지사항</span></button>
       <button type="button" data-tab="viewStatus" class="nav-tab nav-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>상태창</span></button>
       <button type="button" data-tab="viewSpec" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14v17H5zM9 2h6v4H9zM8 12l2 2 5-5M9 18h6"/></svg><span>스펙</span></button>
@@ -2162,9 +2185,11 @@
             deptKey: "civil_abeek",
             grade: "1학년 1학기",
             totalCred: 0, majorCred: 0, liberalCred: 0, mscCred: 0, designCred: 0,
-            gpa: 0, engCourses: 0, toeic: 0, speaking: "NONE",
-            capstoneDone: false, internshipDone: false
+            gpa: 0, majorGpa: null, engCourses: 0, toeic: 0, speaking: "NONE",
+            capstoneDone: false, internshipDone: false,
+            planCred: 0, expectedTermGpa: null
           },
+          semesterCourses: {},
           experiences: [],
           nextExpNum: 1,
           completedQuests: {},
@@ -2246,8 +2271,9 @@
       }
 
       let state = loadState();
-      let activeTabId = "viewGrad";
+      let activeTabId = "viewQuests";
       let radarChartInstance = null;
+      let activeQuestFilter = "all";
 
       function loadState() {
         try {
@@ -2263,6 +2289,7 @@
             ...base,
             ...parsed,
             profile: { ...base.profile, ...(parsed.profile || {}) },
+            semesterCourses: parsed.semesterCourses && typeof parsed.semesterCourses === "object" ? parsed.semesterCourses : {},
             experiences: Array.isArray(parsed.experiences) ? parsed.experiences : base.experiences,
             completedQuests: parsed.completedQuests || {},
             customQuests: Array.isArray(parsed.customQuests) ? parsed.customQuests : [],
@@ -2461,9 +2488,11 @@
         if (rule.isAbeek && missing.design > 0) {
           quests.push({
             id: "auto_abeek_design",
-            category: "ABEEK 설계 목표",
-            title: `전공설계 ${missing.design}학점 추가 이수`,
-            desc: `${rule.basis} 설계 ${rule.design}학점 목표 · ${rule.sampleDesignCourses || "해당 학과의 인정 과목과 선수 체계 확인"}`,
+            category: "설계",
+            tagKey: "study",
+            title: `전공설계 +${missing.design}학점`,
+            shortMeta: `ABEEK 설계 목표 ${rule.design}학점 중 잔여`,
+            desc: `${rule.basis || "기본"} 설계 ${rule.design}학점 목표 · ${rule.sampleDesignCourses || "해당 학과의 인정 과목과 선수 체계 확인"}`,
             exp: 360,
             theme: "mint"
           });
@@ -2471,8 +2500,10 @@
         if (rule.isAbeek && missing.msc > 0) {
           quests.push({
             id: "auto_abeek_msc",
-            category: "ABEEK MSC",
-            title: `MSC ${missing.msc}학점 채우기`,
+            category: "MSC",
+            tagKey: "study",
+            title: `MSC +${missing.msc}학점`,
+            shortMeta: "ABEEK 기초과학·수학 잔여",
             desc: "소속 학과의 인증 편람에서 필수·선택 과목과 인정 학점을 확인하세요.",
             exp: 260,
             theme: "blue"
@@ -2481,9 +2512,11 @@
         if (missing.major > 0) {
           quests.push({
             id: "auto_grad_major",
-            category: "졸업요건",
-            title: `전공 ${missing.major}학점 추가 이수 로드맵 수립`,
-            desc: `${rule.label} ${rule.basis||"기본"} 전공 ${rule.major}학점 목표 (현재 ${p.majorCred}학점)`,
+            category: "전공",
+            tagKey: "study",
+            title: `전공 +${missing.major}학점 이수`,
+            shortMeta: `현재 ${p.majorCred} / ${rule.major}학점`,
+            desc: `${rule.label} ${rule.basis || "기본"} 전공 ${rule.major}학점 목표 (현재 ${p.majorCred}학점)`,
             exp: 320,
             theme: "gold"
           });
@@ -2491,9 +2524,11 @@
         if (missing.engCourses > 0) {
           quests.push({
             id: "auto_grad_eng",
-            category: "졸업인증",
-            title: `학과 전공 영어강의 ${missing.engCourses}과목 이수`,
-            desc: `${rule.basis||"기본"} 영어강의 ${rule.engCourses}과목 목표 (현재 ${p.engCourses}과목)`,
+            category: "영어강의",
+            tagKey: "study",
+            title: `전공 영어강의 ${missing.engCourses}과목`,
+            shortMeta: `현재 ${p.engCourses} / ${rule.engCourses}과목`,
+            desc: `${rule.basis || "기본"} 영어강의 ${rule.engCourses}과목 목표 (현재 ${p.engCourses}과목)`,
             exp: 220,
             theme: "blue"
           });
@@ -2501,8 +2536,10 @@
         if (missing.capstone) {
           quests.push({
             id: "auto_grad_capstone",
-            category: "학과별 확인",
-            title: "졸업작품·논문·설계 중 필요한 항목 확인",
+            category: "졸업",
+            tagKey: "study",
+            title: "졸업작품·논문·설계 체크",
+            shortMeta: "학과별 졸업 심사 일정 확인",
             desc: "소속 학과별 졸업 심사 일정과 제출 자료를 정리하세요.",
             exp: 400,
             theme: "mint"
@@ -2511,8 +2548,10 @@
         if (missing.internship) {
           quests.push({
             id: "auto_grad_intern",
-            category: "취업·실무",
-            title: "현장실습(IPP) 또는 직무 체험형 인턴십 지원",
+            category: "인턴",
+            tagKey: "intern",
+            title: "인턴·현장실습(IPP) 지원",
+            shortMeta: "관심 직무 모집·학점 인정 확인",
             desc: "관심 직무의 모집 기간과 학점 인정 조건을 확인하세요.",
             exp: 380,
             theme: "rose"
@@ -2525,8 +2564,10 @@
         if (lowKeys.includes("cert") || p.toeic < 850 || (p.speaking !== "IH" && p.speaking !== "AL")) {
           quests.push({
             id: "auto_stat_cert",
-            category: "최저스탯 · 어학·자격",
-            title: p.toeic < 850 ? "TOEIC 850+ 또는 OPIc IH 등급 달성" : "전공 기사 실기 / 데이터 자격증 1건 추가",
+            category: "자격·어학",
+            tagKey: "cert",
+            title: p.toeic < 850 ? "TOEIC 850+ / OPIc IH" : "기사·데이터 자격증 1건",
+            shortMeta: `최저스탯 보완 · 현재 TOEIC ${p.toeic || 0}`,
             desc: "관심 공고의 지원 요건을 확인하고 본인에게 필요한 자격을 고르세요.",
             exp: 300,
             theme: "gold"
@@ -2535,9 +2576,11 @@
         if (lowKeys.includes("extra")) {
           quests.push({
             id: "auto_stat_extra",
-            category: "최저스탯 · 대외·비교과",
-            title: "직무 연관 교외 공모전·학회 또는 멘토링 1건 추가",
-            desc: "협업·갈등조율·리더십 STAR 에피소드 확보 후 [경험로그] 탭에 EXP-ID로 등록",
+            category: "공모전",
+            tagKey: "contest",
+            title: "공모전·학회·멘토링 1건",
+            shortMeta: "대외·비교과 보완 → EXP-ID 등록",
+            desc: "직무 연관 교외 공모전·학회 또는 멘토링에 참여하고 협업·리더십 STAR 에피소드를 [경험로그]에 등록하세요.",
             exp: 280,
             theme: "rose"
           });
@@ -2545,9 +2588,11 @@
         if (lowKeys.includes("project") || exps.length < 3) {
           quests.push({
             id: "auto_stat_project",
-            category: "최저스탯 · 실전프로젝트",
-            title: "정량 성과(%, 시간 단축)가 담긴 직무 프로젝트 1건 완성",
-            desc: "포트폴리오 정리 후 [경험로그] 탭에 수치 성과와 함께 EXP-ID 등록",
+            category: "프로젝트",
+            tagKey: "project",
+            title: "실전 직무 프로젝트 1건",
+            shortMeta: "정량 성과(%, 시간) 기록 필수",
+            desc: "포트폴리오 정리 후 [경험로그] 탭에 수치 성과와 함께 EXP-ID로 등록하세요.",
             exp: 340,
             theme: "mint"
           });
@@ -2587,6 +2632,8 @@
         qdLink: document.getElementById("qdLink"),
         qdToggleBtn: document.getElementById("qdToggleBtn"),
         qdCloseBtn: document.getElementById("qdCloseBtn"),
+        questFilterBar: document.getElementById("questFilterBar"),
+        customQuestCategory: document.getElementById("customQuestCategory"),
         customQuestInput: document.getElementById("customQuestInput"),
         customQuestExp: document.getElementById("customQuestExp"),
         btnAddCustomQuest: document.getElementById("btnAddCustomQuest"),
@@ -2604,6 +2651,8 @@
         kpiTotalCred: document.getElementById("kpiTotalCred"),
         kpiMajorCred: document.getElementById("kpiMajorCred"),
         kpiGpa: document.getElementById("kpiGpa"),
+        kpiMajorGpa: document.getElementById("kpiMajorGpa"),
+        kpiMajorGpaSub: document.getElementById("kpiMajorGpaSub"),
         kpiStatAvg: document.getElementById("kpiStatAvg"),
         kpiExpCount: document.getElementById("kpiExpCount"),
         gradChips: document.getElementById("gradChips"),
@@ -2611,30 +2660,28 @@
         statRadarSvgFallback: document.getElementById("statRadarSvgFallback"),
         statList: document.getElementById("statList"),
 
-        // Academic Inputs inside 상태창
-        inName: document.getElementById("inName"),
-        inGrade: document.getElementById("inGrade"),
-        inDept: document.getElementById("inDept"),
-        deptBreakdownHint: document.getElementById("deptBreakdownHint"),
-        deptRuleHint: document.getElementById("deptRuleHint"),
-        inTotalCred: document.getElementById("inTotalCred"),
-        inMajorCred: document.getElementById("inMajorCred"),
-        inLiberalCred: document.getElementById("inLiberalCred"),
-        inGpa: document.getElementById("inGpa"),
-        wrapMsc: document.getElementById("wrapMsc"),
-        wrapDesign: document.getElementById("wrapDesign"),
-        inMscCred: document.getElementById("inMscCred"),
-        inDesignCred: document.getElementById("inDesignCred"),
-        inEngCourses: document.getElementById("inEngCourses"),
-        inToeic: document.getElementById("inToeic"),
-        inSpeaking: document.getElementById("inSpeaking"),
-        inCapstone: document.getElementById("inCapstone"),
-        inInternship: document.getElementById("inInternship"),
-        hintTotal: document.getElementById("hintTotal"),
-        hintMajor: document.getElementById("hintMajor"),
-        hintLiberal: document.getElementById("hintLiberal"),
-        hintMsc: document.getElementById("hintMsc"),
-        hintDesign: document.getElementById("hintDesign"),
+        // Status GPA Strip & Manual Course Editor Modal
+        statusCurrGpa: document.getElementById("statusCurrGpa"),
+        statusMajorGpa: document.getElementById("statusMajorGpa"),
+        statusTermGpa: document.getElementById("statusTermGpa"),
+        statusCumGpa: document.getElementById("statusCumGpa"),
+        courseEditDialog: document.getElementById("courseEditDialog"),
+        ceSemesterTabs: document.getElementById("ceSemesterTabs"),
+        ceDialogTitle: document.getElementById("ceDialogTitle"),
+        ceSemStats: document.getElementById("ceSemStats"),
+        ceTableBody: document.getElementById("ceTableBody"),
+        ceAddRowBtn: document.getElementById("ceAddRowBtn"),
+        ceCloseTopBtn: document.getElementById("ceCloseTopBtn"),
+        ceCancelBtn: document.getElementById("ceCancelBtn"),
+        ceApplyAllBtn: document.getElementById("ceApplyAllBtn"),
+        ceTotalNote: document.getElementById("ceTotalNote"),
+        ceQuickTotal: document.getElementById("ceQuickTotal"),
+        ceQuickMajor: document.getElementById("ceQuickMajor"),
+        ceQuickLiberal: document.getElementById("ceQuickLiberal"),
+        ceQuickGpa: document.getElementById("ceQuickGpa"),
+        ceQuickMajorGpa: document.getElementById("ceQuickMajorGpa"),
+        ceQuickPlanCred: document.getElementById("ceQuickPlanCred"),
+        ceApplyQuickBtn: document.getElementById("ceApplyQuickBtn"),
 
         // Experience Log
         expCountPill: document.getElementById("expCountPill"),
@@ -2713,6 +2760,7 @@
       }) : null;
 
       function switchTab(tabId) {
+        if (tabId === "viewGrad") tabId = "viewQuests";
         if(tabId==="viewWein"){life.setSpecTab("wein");tabId="viewSpec";}
         activeTabId = tabId;
         if(tabId==="viewFeed")campus.markSeen();
@@ -2779,22 +2827,68 @@
          6. RENDERING FUNCTIONS
          ========================================================================= */
       function syncInputsFromState() {
-        const p = state.profile;
-        el.inName.value = p.name;
-        el.inGrade.value = p.grade;
-        el.inDept.dataset.key = p.deptKey;
-        el.inTotalCred.value = p.totalCred;
-        el.inMajorCred.value = p.majorCred;
-        el.inLiberalCred.value = p.liberalCred;
-        el.inMscCred.value = p.mscCred;
-        el.inDesignCred.value = p.designCred;
-        el.inGpa.value = p.gpa;
-        el.inEngCourses.value = p.engCourses;
-        el.inToeic.value = p.toeic;
-        el.inSpeaking.value = p.speaking;
-        el.inCapstone.checked = !!p.capstoneDone;
-        el.inInternship.checked = !!p.internshipDone;
         el.jobPostingInput.value = state.jobPosting || "";
+      }
+
+      const GRADE_POINTS = {
+        "A+": 4.5, "A0": 4.0, "B+": 3.5, "B0": 3.0,
+        "C+": 2.5, "C0": 2.0, "D+": 1.5, "D0": 1.0, "F": 0.0
+      };
+      const SEMESTER_LIST = [
+        "1학년 1학기", "1학년 2학기", "2학년 1학기", "2학년 2학기",
+        "3학년 1학기", "3학년 2학기", "4학년 1학기", "4학년 2학기",
+        "5학년 1학기", "5학년 2학기", "6학년 1학기", "6학년 2학기"
+      ];
+
+      function computeCourseStats(rows) {
+        let acquiredCred = 0, majorCred = 0, majorCount = 0;
+        let gradedCred = 0, weightedSum = 0, majorGradedCred = 0, majorWeightedSum = 0, plannedCred = 0;
+        (rows || []).forEach(row => {
+          const title = String(row.name || "").trim();
+          const cr = Math.max(0, Number(row.credits) || 0);
+          if (!title && cr === 0) return;
+          const gr = String(row.grade || "A+").trim();
+          const isMajor = !!row.isMajor;
+          if (gr === "예정") { plannedCred += cr; return; }
+          if (gr === "F" || gr === "NP") {
+            if (gr === "F" && cr > 0) {
+              gradedCred += cr;
+              if (isMajor) majorGradedCred += cr;
+            }
+            return;
+          }
+          acquiredCred += cr;
+          if (isMajor && cr > 0) { majorCred += cr; majorCount += 1; }
+          if (Object.hasOwn(GRADE_POINTS, gr) && cr > 0) {
+            gradedCred += cr;
+            weightedSum += GRADE_POINTS[gr] * cr;
+            if (isMajor) {
+              majorGradedCred += cr;
+              majorWeightedSum += GRADE_POINTS[gr] * cr;
+            }
+          }
+        });
+        return {
+          acquiredCred, majorCred, majorCount, gradedCred, weightedSum,
+          majorGradedCred, majorWeightedSum, plannedCred,
+          gpa: gradedCred > 0 ? weightedSum / gradedCred : 0,
+          majorGpa: majorGradedCred > 0 ? majorWeightedSum / majorGradedCred : null
+        };
+      }
+
+      function computeMajorGpa(currentState) {
+        const p = currentState.profile || {};
+        if (p.majorGpa != null && p.majorGpa !== "" && !Number.isNaN(Number(p.majorGpa))) {
+          return Number(p.majorGpa);
+        }
+        const sc = currentState.semesterCourses || {};
+        let mg = 0, mw = 0;
+        Object.values(sc).forEach(list => {
+          const st = computeCourseStats(list);
+          mg += st.majorGradedCred;
+          mw += st.majorWeightedSum;
+        });
+        return mg > 0 ? mw / mg : null;
       }
 
       function renderAll(prevLevel = null) {
@@ -2814,23 +2908,6 @@
           ? `${m.expInLevel.toLocaleString()} / ${m.expNeededForNext.toLocaleString()} EXP (${m.levelProgressPct}%)`
           : `MAX LEVEL (${m.totalExp.toLocaleString()} EXP)`;
 
-        // Department hints & ABEEK fields
-        el.deptRuleHint.textContent = r.isAbeek && r.design
-          ? `총 ${r.total} · 전공 ${r.major} · 설계 ${r.design}`
-          : `총 ${r.total} · 전공 ${r.major} · 교양 ${r.liberal}`;
-        el.hintTotal.textContent = `/ ${r.total}`;
-        el.hintMajor.textContent = `/ ${r.major}`;
-        el.hintLiberal.textContent = `/ ${r.liberal}`;
-        el.hintMsc.textContent = r.msc ? `/ ${r.msc}` : "기준 확인";
-        el.hintDesign.textContent = r.design ? `/ ${r.design}` : "기준 확인";
-        el.wrapMsc.classList.toggle("hidden", !r.isAbeek);
-        el.wrapDesign.classList.toggle("hidden", !r.isAbeek);
-        const b=r.verified && r.breakdown && r.breakdown.basic!=null && r.breakdown.designatedRequired!=null && r.breakdown.majorRequired!=null && r.breakdown;
-        el.deptBreakdownHint.classList.toggle("hidden",!b);
-        el.deptBreakdownHint.textContent=b?
-          `${p.entryYear||2023} 입학 · 기교 ${b.basic} · 심교 ${b.advanced} · 지교필 ${b.designatedRequired} · 지교 ${b.designated} · 전필 ${b.majorRequired} · 전공선택 ${b.majorElective}${r.engCourses?" · 영어 "+r.engCourses+"과목":""}`
-          +(b.abeekMajor?` · ABEEK 전공 ${b.abeekMajor}+ / 설계 ${r.design}+`:""):"";
-
         // Status Window (상태창)
         el.gradPctBadge.textContent = `${m.gradPct.toFixed(1)}%`;
         el.avatarLv.textContent = `Lv.${m.level}`;
@@ -2846,6 +2923,16 @@
         el.kpiTotalCred.textContent = `${p.totalCred} / ${r.total}`;
         el.kpiMajorCred.textContent = `전공 ${p.majorCred} · 교양 ${p.liberalCred}`;
         el.kpiGpa.textContent = Number(p.gpa || 0).toFixed(2);
+        const majorGpaVal = computeMajorGpa(state);
+        if (el.kpiMajorGpa) {
+          el.kpiMajorGpa.textContent = majorGpaVal != null ? majorGpaVal.toFixed(2) : "-";
+        }
+        if (el.kpiMajorGpaSub) {
+          el.kpiMajorGpaSub.textContent = `전공 ${p.majorCred || 0}학점`;
+        }
+        if (el.statusMajorGpa) {
+          el.statusMajorGpa.textContent = majorGpaVal != null ? majorGpaVal.toFixed(2) : "-";
+        }
         el.kpiStatAvg.textContent = `${m.statAvg}점`;
         el.kpiExpCount.textContent = `경험 ${state.experiences.length}건`;
         el.expCountPill.textContent = `${state.experiences.length}건`;
@@ -3005,22 +3092,43 @@
         el.statRadarSvgFallback.innerHTML = `<svg viewBox="0 0 280 220" width="100%" height="100%">${rings}${axes}<polygon points="${poly}" fill="rgba(96,165,250,0.24)" stroke="#60A5FA" stroke-width="2.2"/>${dots}${texts}</svg>`;
       }
 
+      function classifyQuestTag(q) {
+        const cat = String(q.category || "").trim();
+        const title = String(q.title || "").trim();
+        const text = `${cat} ${title}`;
+        if (q.id.startsWith("ai_") || cat.includes("AI")) {
+          const short = cat.replace(/^AI 추천\s*·?\s*/, "").trim() || "AI 추천";
+          return { label: `AI · ${short.slice(0, 6)}`, cls: "q-type-ai", group: "ai" };
+        }
+        if (q.id.startsWith("custom_")) {
+          if (cat.includes("공모")) return { label: "공모전", cls: "q-type-contest", group: "contest" };
+          if (cat.includes("프로젝트")) return { label: "프로젝트", cls: "q-type-project", group: "project" };
+          if (cat.includes("인턴")) return { label: "인턴", cls: "q-type-intern", group: "career" };
+          if (cat.includes("자격") || cat.includes("어학")) return { label: "자격·어학", cls: "q-type-cert", group: "career" };
+          if (cat.includes("대외")) return { label: "대외활동", cls: "q-type-extra", group: "contest" };
+          if (cat.includes("학업") || cat.includes("설계") || cat.includes("전공") || cat.includes("졸업")) return { label: cat, cls: "q-type-study", group: "study" };
+          return { label: cat || "내 목표", cls: "q-type-custom", group: "ai" };
+        }
+        if (/공모전|경진대회|해커톤|학회|멘토링/.test(text)) return { label: "공모전", cls: "q-type-contest", group: "contest" };
+        if (/프로젝트|캡스톤|포트폴리오/.test(text)) return { label: "프로젝트", cls: "q-type-project", group: "project" };
+        if (/인턴|현장실습|IPP/.test(text)) return { label: "인턴", cls: "q-type-intern", group: "career" };
+        if (/TOEIC|OPIc|자격|어학|기사|SQL|ADsP/.test(text)) return { label: "자격·어학", cls: "q-type-cert", group: "career" };
+        if (/대외|비교과|봉사|동아리/.test(text)) return { label: "대외활동", cls: "q-type-extra", group: "contest" };
+        if (/설계/.test(cat)) return { label: "설계", cls: "q-type-study", group: "study" };
+        if (/MSC/.test(cat)) return { label: "MSC", cls: "q-type-study", group: "study" };
+        if (/영어/.test(cat)) return { label: "영어강의", cls: "q-type-study", group: "study" };
+        if (/전공/.test(cat)) return { label: "전공", cls: "q-type-study", group: "study" };
+        if (/졸업/.test(cat)) return { label: "졸업", cls: "q-type-study", group: "study" };
+        return { label: cat.slice(0, 6) || "퀘스트", cls: "q-type-study", group: "study" };
+      }
+
       /* Clean RPG Quest Cards */
       function renderQuestList(metrics) {
-        const quests = metrics.allQuests;
-        const doneCount = quests.filter(q => state.completedQuests[q.id]).length;
-        const activeCount = quests.length - doneCount;
+        const all = metrics.allQuests;
+        const doneCount = all.filter(q => state.completedQuests[q.id]).length;
+        const activeCount = all.length - doneCount;
 
         el.questStatusText.textContent = `진행 ${activeCount} · 완료 ${doneCount}`;
-
-        if (quests.length === 0) {
-          el.questList.innerHTML = `
-            <div style="text-align:center;padding:20px;color:var(--ku-green);font-weight:800;background:var(--ku-green-soft);border-radius:14px;font-size:12.5px;">
-              🎉 모든 필수 퀘스트를 달성했습니다!
-            </div>
-          `;
-          return;
-        }
 
         const capNote = document.getElementById("customQuestCapNote");
         if (capNote) {
@@ -3029,20 +3137,51 @@
           capNote.textContent = `오늘 커스텀 보상 ${dayLog.claimedExp} / 600 EXP (${dayLog.count}/3건)`;
         }
 
+        if (el.questFilterBar) {
+          el.questFilterBar.querySelectorAll("[data-qfilter]").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.qfilter === activeQuestFilter);
+          });
+        }
+
+        const quests = activeQuestFilter === "all"
+          ? all
+          : all.filter(q => classifyQuestTag(q).group === activeQuestFilter);
+
+        if (all.length === 0) {
+          el.questList.innerHTML = `
+            <div style="text-align:center;padding:20px;color:var(--ku-green);font-weight:800;background:var(--ku-green-soft);border-radius:14px;font-size:12.5px;">
+              🎉 모든 필수 퀘스트를 달성했습니다!
+            </div>
+          `;
+          return;
+        }
+
+        if (quests.length === 0) {
+          el.questList.innerHTML = `
+            <div style="text-align:center;padding:18px;color:var(--ink-muted);font-weight:700;background:var(--bg-surface);border-radius:14px;font-size:12px;border:1px dashed var(--border-hairline);">
+              선택한 유형의 퀘스트가 없습니다. 아래에서 직접 추가하거나 '전체'를 눌러보세요.
+            </div>
+          `;
+          return;
+        }
+
         el.questList.innerHTML = quests.map(q => {
           const doneRec = state.completedQuests[q.id];
           const isDone = !!doneRec;
-          const awardedLabel = isDone && typeof doneRec === "object" && doneRec.awardedExp === 0 ? "완료 (상한·중복 0 EXP)" : isDone ? "보상 수령됨" : `+${q.exp} EXP`;
+          const awardedLabel = isDone && typeof doneRec === "object" && doneRec.awardedExp === 0 ? "완료 (0 EXP)" : isDone ? "수령 완료" : `+${q.exp} EXP`;
           const themeClass = `quest-${q.theme || "mint"}`;
           const isRemovable = q.id.startsWith("custom_") || q.id.startsWith("ai_");
+          const tag = classifyQuestTag(q);
+          const metaLine = q.shortMeta || (q.desc ? String(q.desc).slice(0, 38) + (String(q.desc).length > 38 ? "…" : "") : "");
           return `
             <article class="quest-card ${themeClass} ${isDone ? "completed" : ""}">
               <button type="button" class="quest-open-btn" data-quest-detail="${escapeHtml(q.id)}" aria-label="${escapeHtml(q.title)} 상세 보기">
                 <div class="quest-top">
-                  <span class="dark-tag">${escapeHtml(q.category)}</span>
+                  <span class="q-type-chip ${tag.cls}">${escapeHtml(tag.label)}</span>
                   <span class="exp-pill ${isDone ? "claimed" : ""} font-mono-num">${awardedLabel}</span>
                 </div>
                 <h3 class="quest-title">${escapeHtml(q.title)}</h3>
+                ${metaLine ? `<p class="quest-short-meta">${escapeHtml(metaLine)}</p>` : ""}
               </button>
               <div class="quest-bottom">
                 <button type="button" class="quest-toggle-btn ${isDone ? "done" : ""}" data-quest-id="${escapeHtml(q.id)}" data-quest-exp="${q.exp}">
@@ -3628,7 +3767,7 @@ ${jobText}
         clearPlaybookError();
         el.jsonPasteInput.value="";
         renderAll();
-        switchTab("viewGrad");
+        switchTab("viewQuests");
         if(!state.profile.department)campus.openProfile();
       }
       el.btnLoadSample.addEventListener("click",()=>{
@@ -3656,32 +3795,232 @@ ${jobText}
         replaceProfile(createInitialState());
       });
 
-      // Academic Inputs inside 상태창
-      const bindProfile = (node, key, transform = v => v) => {
-        const handler = () => {
+      // Manual Course & Credit Editor Modal (Screenshot 3 UI)
+      let ceActiveSemester = SEMESTER_LIST.includes(state.profile.grade) ? state.profile.grade : "2학년 2학기";
+      let ceDraftCourses = {};
+
+      function cloneSemesterCourses() {
+        const out = {};
+        const src = state.semesterCourses || {};
+        SEMESTER_LIST.forEach(sem => {
+          const list = Array.isArray(src[sem]) ? src[sem].map(r => ({
+            name: String(r.name || ""),
+            credits: Number(r.credits) || 0,
+            grade: String(r.grade || "A+"),
+            isMajor: !!r.isMajor
+          })) : [];
+          out[sem] = list;
+        });
+        if (out[ceActiveSemester].length === 0) {
+          for (let i = 0; i < 4; i++) out[ceActiveSemester].push({ name: "", credits: 0, grade: "A+", isMajor: false });
+        }
+        return out;
+      }
+
+      function ensureSpareRows(sem) {
+        ceDraftCourses[sem] ||= [];
+        const rows = ceDraftCourses[sem];
+        const emptyCount = rows.filter(r => !String(r.name || "").trim() && !(Number(r.credits) > 0)).length;
+        for (let i = emptyCount; i < 2; i++) {
+          rows.push({ name: "", credits: 0, grade: "A+", isMajor: false });
+        }
+      }
+
+      function renderCeTabs() {
+        if (!el.ceSemesterTabs) return;
+        el.ceSemesterTabs.innerHTML = SEMESTER_LIST.map(sem =>
+          `<button type="button" role="tab" class="ce-tab ${sem === ceActiveSemester ? "active" : ""}" aria-selected="${sem === ceActiveSemester}" data-ce-sem="${escapeHtml(sem)}">${escapeHtml(sem)}</button>`
+        ).join("");
+        const activeBtn = el.ceSemesterTabs.querySelector(".ce-tab.active");
+        if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+          activeBtn.scrollIntoView({ inline: "center", block: "nearest" });
+        }
+      }
+
+      function renderCeMetricsAndFooter() {
+        const semStats = computeCourseStats(ceDraftCourses[ceActiveSemester]);
+        if (el.ceDialogTitle) el.ceDialogTitle.textContent = ceActiveSemester;
+        if (el.ceSemStats) {
+          el.ceSemStats.innerHTML = `
+            <span>평점 <strong>${semStats.gpa.toFixed(2)}</strong></span>
+            <span>전공 <strong>${semStats.majorCount}</strong></span>
+            <span>취득 <strong>${semStats.acquiredCred}</strong></span>
+          `;
+        }
+        let allAcq = 0, allMaj = 0, allGraded = 0, allWeighted = 0, allMajG = 0, allMajW = 0, allPlan = 0;
+        Object.values(ceDraftCourses).forEach(list => {
+          const st = computeCourseStats(list);
+          allAcq += st.acquiredCred;
+          allMaj += st.majorCred;
+          allGraded += st.gradedCred;
+          allWeighted += st.weightedSum;
+          allMajG += st.majorGradedCred;
+          allMajW += st.majorWeightedSum;
+          allPlan += st.plannedCred;
+        });
+        const allGpa = allGraded > 0 ? allWeighted / allGraded : 0;
+        const allMajGpa = allMajG > 0 ? (allMajW / allMajG).toFixed(2) : "-";
+        if (el.ceTotalNote) {
+          el.ceTotalNote.textContent = `전체 합계: 취득 ${allAcq} · 전공 ${allMaj} · 평점 ${allGpa.toFixed(2)} · 전공평점 ${allMajGpa}${allPlan > 0 ? ` · 계획 +${allPlan}` : ""}`;
+        }
+      }
+
+      function renderCeTable() {
+        if (!el.ceTableBody) return;
+        ensureSpareRows(ceActiveSemester);
+        const rows = ceDraftCourses[ceActiveSemester];
+        const grades = ["A+", "A0", "B+", "B0", "C+", "C0", "D+", "D0", "F", "P", "NP", "예정"];
+        el.ceTableBody.innerHTML = rows.map((row, idx) => `
+          <tr data-ce-row="${idx}">
+            <td><input type="text" class="ce-input" data-ce-field="name" value="${escapeHtml(row.name)}" placeholder="과목명 입력" /></td>
+            <td class="center"><input type="number" class="ce-input ce-input-num font-mono-num" data-ce-field="credits" min="0" max="12" step="0.5" value="${row.credits || 0}" /></td>
+            <td class="center">
+              <select class="ce-select font-mono-num" data-ce-field="grade" aria-label="성적 선택">
+                ${grades.map(g => `<option value="${g}" ${row.grade === g ? "selected" : ""}>${g}</option>`).join("")}
+              </select>
+            </td>
+            <td class="center"><input type="checkbox" class="ce-major-check" data-ce-field="isMajor" aria-label="전공 여부" ${row.isMajor ? "checked" : ""} /></td>
+            <td class="center"><button type="button" class="ce-del-btn" data-ce-del="${idx}" title="행 삭제" aria-label="행 삭제">×</button></td>
+          </tr>
+        `).join("");
+        renderCeMetricsAndFooter();
+      }
+
+      function openCourseEditor() {
+        if (!el.courseEditDialog) return;
+        ceActiveSemester = SEMESTER_LIST.includes(state.profile.grade) ? state.profile.grade : "2학년 2학기";
+        ceDraftCourses = cloneSemesterCourses();
+        el.ceQuickTotal.value = state.profile.totalCred || 0;
+        el.ceQuickMajor.value = state.profile.majorCred || 0;
+        el.ceQuickLiberal.value = state.profile.liberalCred || 0;
+        el.ceQuickGpa.value = state.profile.gpa || 0;
+        if (el.ceQuickMajorGpa) {
+          el.ceQuickMajorGpa.value = state.profile.majorGpa != null ? state.profile.majorGpa : "";
+        }
+        el.ceQuickPlanCred.value = state.profile.planCred || 0;
+        renderCeTabs();
+        renderCeTable();
+        if (!el.courseEditDialog.open) el.courseEditDialog.showModal();
+      }
+      window.openKuCourseEditor = openCourseEditor;
+
+      if (el.ceCloseTopBtn) el.ceCloseTopBtn.addEventListener("click", () => el.courseEditDialog.close());
+      if (el.ceCancelBtn) el.ceCancelBtn.addEventListener("click", () => el.courseEditDialog.close());
+      if (el.courseEditDialog) {
+        el.courseEditDialog.addEventListener("click", (e) => {
+          if (e.target === el.courseEditDialog) el.courseEditDialog.close();
+        });
+      }
+      if (el.ceSemesterTabs) {
+        el.ceSemesterTabs.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-ce-sem]");
+          if (!btn) return;
+          ceActiveSemester = btn.dataset.ceSem;
+          renderCeTabs();
+          renderCeTable();
+        });
+      }
+      if (el.ceAddRowBtn) {
+        el.ceAddRowBtn.addEventListener("click", () => {
+          ceDraftCourses[ceActiveSemester] ||= [];
+          ceDraftCourses[ceActiveSemester].push({ name: "", credits: 3, grade: "A+", isMajor: false });
+          renderCeTable();
+          const inputs = el.ceTableBody.querySelectorAll('input[data-ce-field="name"]');
+          if (inputs.length) inputs[inputs.length - 1].focus();
+        });
+      }
+      if (el.ceTableBody) {
+        const handleCeChange = (e) => {
+          const tr = e.target.closest("[data-ce-row]");
+          if (!tr) return;
+          const idx = Number(tr.dataset.ceRow);
+          const field = e.target.dataset.ceField;
+          if (!field || !ceDraftCourses[ceActiveSemester]?.[idx]) return;
+          const row = ceDraftCourses[ceActiveSemester][idx];
+          if (field === "isMajor") row.isMajor = !!e.target.checked;
+          else if (field === "credits") row.credits = clamp(Number(e.target.value) || 0, 0, 12);
+          else row[field] = e.target.value;
+          renderCeMetricsAndFooter();
+        };
+        el.ceTableBody.addEventListener("input", handleCeChange);
+        el.ceTableBody.addEventListener("change", handleCeChange);
+        el.ceTableBody.addEventListener("click", (e) => {
+          const del = e.target.closest("[data-ce-del]");
+          if (!del) return;
+          ceDraftCourses[ceActiveSemester].splice(Number(del.dataset.ceDel), 1);
+          renderCeTable();
+        });
+      }
+      if (el.ceApplyQuickBtn) {
+        el.ceApplyQuickBtn.addEventListener("click", () => {
           const prevLv = computeMetrics(state).level;
-          state.profile[key] = transform(node.type === "checkbox" ? node.checked : node.value);
+          state.profile.totalCred = clamp(Number(el.ceQuickTotal.value) || 0, 0, 300);
+          state.profile.majorCred = clamp(Number(el.ceQuickMajor.value) || 0, 0, 260);
+          state.profile.liberalCred = clamp(Number(el.ceQuickLiberal.value) || 0, 0, 150);
+          state.profile.gpa = clamp(Number(el.ceQuickGpa.value) || 0, 0, 4.5);
+          if (el.ceQuickMajorGpa) {
+            const mgVal = el.ceQuickMajorGpa.value.trim();
+            state.profile.majorGpa = mgVal === "" ? null : clamp(Number(mgVal) || 0, 0, 4.5);
+          }
+          state.profile.planCred = clamp(Number(el.ceQuickPlanCred.value) || 0, 0, 30);
           saveState();
           renderAll(prevLv);
-        };
-        node.addEventListener("input", handler);
-        node.addEventListener("change", handler);
-      };
+          el.courseEditDialog.close();
+          showToast("학점 · 평점 수기 수정값을 반영했어요.");
+        });
+      }
+      if (el.ceApplyAllBtn) {
+        el.ceApplyAllBtn.addEventListener("click", () => {
+          const prevLv = computeMetrics(state).level;
+          const cleaned = {};
+          let allAcq = 0, allMaj = 0, allLib = 0, allGraded = 0, allWeighted = 0, allMajG = 0, allMajW = 0, allPlan = 0;
+          Object.entries(ceDraftCourses).forEach(([sem, list]) => {
+            const validRows = (list || []).filter(r => String(r.name || "").trim() || Number(r.credits) > 0);
+            if (validRows.length > 0) cleaned[sem] = validRows;
+            validRows.forEach(r => {
+              const cr = Math.max(0, Number(r.credits) || 0);
+              if (r.grade === "예정") { allPlan += cr; return; }
+              if (r.grade === "F" || r.grade === "NP") {
+                if (r.grade === "F" && cr > 0) {
+                  allGraded += cr;
+                  if (r.isMajor) allMajG += cr;
+                }
+                return;
+              }
+              allAcq += cr;
+              if (r.isMajor) allMaj += cr;
+              else allLib += cr;
+              if (Object.hasOwn(GRADE_POINTS, r.grade) && cr > 0) {
+                allGraded += cr;
+                allWeighted += GRADE_POINTS[r.grade] * cr;
+                if (r.isMajor) { allMajG += cr; allMajW += GRADE_POINTS[r.grade] * cr; }
+              }
+            });
+          });
+          state.semesterCourses = cleaned;
+          if (allAcq > 0 || allGraded > 0 || allPlan > 0) {
+            state.profile.totalCred = Math.round(allAcq * 10) / 10;
+            state.profile.majorCred = Math.round(allMaj * 10) / 10;
+            state.profile.liberalCred = Math.round(allLib * 10) / 10;
+            state.profile.gpa = allGraded > 0 ? Math.round((allWeighted / allGraded) * 100) / 100 : 0;
+            state.profile.majorGpa = allMajG > 0 ? Math.round((allMajW / allMajG) * 100) / 100 : null;
+            state.profile.planCred = Math.round(allPlan * 10) / 10;
+          }
+          saveState();
+          renderAll(prevLv);
+          el.courseEditDialog.close();
+          showToast("수강 과목과 학점을 상태창에 반영했어요!");
+        });
+      }
 
-      bindProfile(el.inName, "name", v => v);
-      bindProfile(el.inGrade, "grade", v => v);
-      // College and department are saved together in the profile dialog.
-      bindProfile(el.inTotalCred, "totalCred", v => clamp(Number(v) || 0, 0, 300));
-      bindProfile(el.inMajorCred, "majorCred", v => clamp(Number(v) || 0, 0, 260));
-      bindProfile(el.inLiberalCred, "liberalCred", v => clamp(Number(v) || 0, 0, 150));
-      bindProfile(el.inMscCred, "mscCred", v => clamp(Number(v) || 0, 0, 100));
-      bindProfile(el.inDesignCred, "designCred", v => clamp(Number(v) || 0, 0, 80));
-      bindProfile(el.inGpa, "gpa", v => clamp(Number(v) || 0, 0, 4.5));
-      bindProfile(el.inEngCourses, "engCourses", v => clamp(Number(v) || 0, 0, 50));
-      bindProfile(el.inToeic, "toeic", v => clamp(Number(v) || 0, 0, 990));
-      bindProfile(el.inSpeaking, "speaking", v => v);
-      bindProfile(el.inCapstone, "capstoneDone", Boolean);
-      bindProfile(el.inInternship, "internshipDone", Boolean);
+      if (el.questFilterBar) {
+        el.questFilterBar.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-qfilter]");
+          if (!btn) return;
+          activeQuestFilter = btn.dataset.qfilter || "all";
+          renderQuestList(computeMetrics(state));
+        });
+      }
 
       // Quest Complete Toggle, Delete, Anti-Farming Ledger & Detail Dialog
       const DAILY_CUSTOM_EXP_CAP = 600;
@@ -3880,20 +4219,25 @@ ${jobText}
           showToast("퀘스트 내용을 입력해 주세요.");
           return;
         }
+        const cat = el.customQuestCategory ? el.customQuestCategory.value : "내 목표";
         const exp = Number(el.customQuestExp.value) || 250;
-        const themes = ["mint", "gold", "blue", "rose"];
+        const themeMap = {
+          "공모전": "rose", "프로젝트": "mint", "인턴": "rose",
+          "자격·어학": "gold", "대외활동": "rose", "학업": "blue", "내 목표": "mint"
+        };
         state.customQuests.push({
           id: `custom_${Date.now()}`,
-          category: "내 커스텀 퀘스트",
+          category: cat,
           title,
+          shortMeta: "직접 등록한 퀘스트 · 완료 시 EXP 반영",
           desc: "직접 등록한 목표 퀘스트 — 완료 시 즉시 EXP 반영",
           exp,
-          theme: themes[state.customQuests.length % themes.length]
+          theme: themeMap[cat] || "mint"
         });
         el.customQuestInput.value = "";
         saveState();
         renderAll();
-        showToast(`⚔️ 새 퀘스트 등록 (+${exp} EXP)`);
+        showToast(`⚔️ [${cat}] 퀘스트 등록 (+${exp} EXP)`);
       });
 
       // Add & Delete Experience (EXP-ID)
