@@ -1873,7 +1873,7 @@
               <h2 class="board-title">AI 공략집</h2>
             </div>
             <a id="linkareerDynamicBtn" class="ref-link" href="https://linkareer.com/cover-letter/search" target="_blank" rel="noopener noreferrer">
-              링커리어 ↗
+              모집공고 ↗
             </a>
           </div>
 
@@ -3257,7 +3257,7 @@ ${jobText}
               {
                 targetStat: "실무 지표 확장",
                 actionTitle: "롯데e커머스 유사 합격자소서 분석 및 GA4/SQL 포트폴리오 정리",
-                detail: "링커리어 참고 합격작에서 마케팅 직무 키워드를 추출해 3개 스토리라인의 입사 후 포부를 구체화하세요.",
+                detail: "참고 합격작에서 마케팅 직무 키워드를 추출해 3개 스토리라인의 입사 후 포부를 구체화하세요.",
                 bonusExp: 300
               }
             ]
@@ -3404,10 +3404,10 @@ ${jobText}
             },
             {
               targetStat: m.rule.isAbeek ? "ABEEK 설계·졸업요건" : "실무 포트폴리오",
-              actionTitle: m.rule.isAbeek ? "잔여 ABEEK 선택설계·종합설계 및 전공영어강의 선점" : "링커리어 합격자소서 5편 벤치마킹 및 STAR 초안 완성",
+              actionTitle: m.rule.isAbeek ? "잔여 ABEEK 선택설계·종합설계 및 전공영어강의 선점" : "합격자소서 5편 벤치마킹 및 STAR 초안 완성",
               detail: m.rule.isAbeek
                 ? "수강신청 전 설계 과목의 선이수체계와 입학 연도별 영어강의 이수 기준을 요람에서 확인하세요."
-                : "링커리어 자소서 만능 검색기에서 목표 직무 최근 합격작 5편의 키워드를 추출해 3개 스토리라인 초안에 반영하세요.",
+                : "자소서 만능 검색기에서 목표 직무 최근 합격작 5편의 키워드를 추출해 3개 스토리라인 초안에 반영하세요.",
               bonusExp: 280
             }
           ]
@@ -3943,7 +3943,7 @@ ${jobText}
         const meta=KU_DATA.extraJobPostings.find(j=>state.jobPosting===j.content);
         const node=el.jobRefLinks;
         node.replaceChildren();
-        if(meta) for(const [field,title] of [["sourceUrl","공고 원문"],["listingUrl","링커리어 공고"],["coverLetterUrl","유사 합격자소서 참고"]]){
+        if(meta) for(const [field,title] of [["sourceUrl","공고 원문"],["listingUrl","모집공고"],["coverLetterUrl","유사 합격자소서 참고"]]){
           const url=C.safeLink(meta[field]);
           if(!url)continue;
           const link=document.createElement("a");

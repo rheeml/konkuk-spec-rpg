@@ -280,7 +280,7 @@
             </div>
             <div class="flexLine footLinks">
               ${canOpen&&dest?link(dest,label):srcLink}
-              ${canOpen&&o.url&&dest!==o.url?link(o.url,"링커리어 공고"):""}
+              ${canOpen&&o.url&&dest!==o.url?link(o.url,"모집공고"):""}
             </div>
           </div>`
         :`<div class="nc-footer">
@@ -481,8 +481,8 @@
     }
     function directJob(){
       const last=S().jobTarget;
-      form("공고 직접 입력",`<p class="miniCopy">링커리어에서 원하는 공고를 열고 직무와 자격요건을 붙여 넣으세요. 저장된 공고는 주소만 입력해도 찾아요.</p>
-        ${link(D.careers.portal,"링커리어 신입 공고")}
+      form("공고 직접 입력",`<p class="miniCopy">원하는 모집공고를 열고 직무와 자격요건을 붙여 넣으세요. 저장된 공고는 주소만 입력해도 찾아요.</p>
+        ${link(D.careers.portal,"모집공고")}
         ${field("공고 주소 (선택)","url",last?.own?last.url:"","https://linkareer.com/activity/…",false,1300)}
         ${field("기업 · 직무명","title",last?.own?last.title:"","예시 · 건설사 토목 설계")}
         ${field("핵심 역량 (쉼표로 구분)","tags",last?.own?last.tags?.join(", "):"","예시 · 구조, CAD, 시공")}
@@ -519,7 +519,7 @@
         </div>
         <section class="lifeCard">
           <div class="flexLine"><h3>내 기록으로 계산한 점수</h3>${open("viewExp","경험 "+exps.length+"건 ›")}</div>
-          <p class="miniCopy">쿠준히 자체 기준이에요. 실제 채용 합격률이나 링커리어 공식 점수와는 달라요.</p>
+          <p class="miniCopy">쿠준히 자체 기준이에요. 실제 채용 합격률이나 외부 공식 점수와는 달라요.</p>
           ${r.penalties?.length?`<div class="alertBox"><b>필수 요건 감점·상한 적용 (${r.rawTotal}점 → ${r.total}점)</b><br>${r.penalties.map(x=>`• ${e(x.reason)}`).join("<br>")}</div>`:""}
           ${r.parts.map(([title,n,max])=>`<div class="scoreLine"><span>${title}</span><div class="lifeTrack"><i style="width:${ratio(n,max)}%"></i></div><span><b>${n}</b> / ${max}</span></div>`).join("")}
           <div class="softNote">${e(next)}</div>
@@ -539,7 +539,7 @@
         <div class="lifeStack dense" id="careerJobs">
           <div class="list-header">
             <div class="list-header-title">
-              <h3>링커리어 신입 공고</h3>
+              <h3>모집공고</h3>
               <span class="count-pill" id="careerCount"></span>
             </div>
             <div class="list-header-actions">
@@ -548,7 +548,7 @@
             </div>
           </div>
           <div class="list-toolbar">
-            <div class="search-box">${searchIcon}<input class="lifeSearch" type="search" id="jobFilter" aria-label="신입 채용 공고 검색" placeholder="기업명, 직무 또는 링커리어 주소" value="${e(jobFilter)}"></div>
+            <div class="search-box">${searchIcon}<input class="lifeSearch" type="search" id="jobFilter" aria-label="모집공고 검색" placeholder="기업명, 직무 또는 공고 주소" value="${e(jobFilter)}"></div>
             <div class="chipStrip" role="group" aria-label="채용 상태 필터">
               ${Object.entries({all:"전체",open:"모집중",closed:"마감·실습"}).map(([k,v])=>`<button type="button" data-act="jobStatus" data-id="${k}" aria-pressed="${jobStatus===k}">${v}</button>`).join("")}
             </div>
