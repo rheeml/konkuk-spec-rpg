@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id);
   const D=window.KU_DATA, L=window.KULife, C=window.Campus;
   const guide="https://www.konkuk.ac.kr/sites/konkuk/down/konkuk_guide_students_2026.pdf";
-  const pages=["viewGrad","viewWein","viewStatus","viewSpec","viewCareer"];
+  const pages=["viewGrad","viewNotices","viewStatus","viewSpec","viewCareer"];
   const ratio=(x,n)=>n?Math.min(100,Math.round(x/n*1000)/10):0;
   const fmt=n=>n==null?"—":n.toFixed(2);
   const regKey=p=>C.goalKey(p);
@@ -25,9 +25,9 @@
     const memo=(label,key,v,ph="",max=1200)=>`<label class="field">${label}<textarea name="${key}" maxlength="${max}" rows="3" placeholder="${e(ph)}">${e(v)}</textarea></label>`;
     const warn=msg=>{const node=$("formNotice");if(node){node.textContent=msg;node.scrollIntoView({block:"nearest"})}};
     const finish=(msg,previous)=>{if(!save()){warn("저장 공간을 확인해 주세요.");return}sheet.close();sync();render(previous);toast(msg)};
-    let active="viewGrad",home=active,identity=null, filters={}, jobFilter="", jobStatus="all", jobSort="recommend", maxJobs=5;
-    const fresh=()=>({q:"",kind:"all",saved:false,status:"all",include:false,matchStudent:false,sort:"recommend",limit:8});
-    const filter=()=>filters[active]??=fresh();
+    let active="viewGrad",home=active,identity=null, specSection="wein", filters={}, jobFilter="", jobStatus="all", jobSort="recommend", maxJobs=5;
+    const fresh=(sec="wein")=>({q:"",kind:sec==="cert"?"certificate":"all",saved:false,status:"all",include:false,matchStudent:false,sort:"recommend",limit:8});
+    const filter=()=>filters[specSection]??=fresh(specSection);
     const searchIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`;
     const refreshIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>`;
     function form(title,body,onSave,action="저장하기"){
@@ -59,7 +59,7 @@
       const s=S(),p=s.profile;
       if(identity!==s){filters={};jobFilter="";jobStatus="all";jobSort="recommend";maxJobs=5;identity=s}
       if(active==="viewGrad")graduation(p,m);
-      if(active==="viewWein"||active==="viewSpec")catalog();
+      if(active==="viewSpec")catalog();
       if(active==="viewCareer")career();
     }
     const years=Object.keys(D.bulletins).sort().reverse();
@@ -308,48 +308,56 @@
       </article>`;
     }
     function catalog(){
-      const wein=active==="viewWein",f=filter(),target=$(active);
+      const wein=specSection==="wein",f=filter(),target=$("viewSpec");
       const student=S().profile, year=parseInt(student.grade,10);
       const showStudent=wein&&!f.saved;
       const directory={contest:["https://linkareer.com/list/contest","공모전"],intern:["https://linkareer.com/list/intern","인턴"],activity:["https://linkareer.com/list/activity","대외활동"]}[f.kind];
-      $(wein?"viewSpec":"viewWein").replaceChildren();
+      if($("viewWein"))$("viewWein").replaceChildren();
       const my=tracked(S()).filter(i=>(i.kind==="wein")===wein);
       const done=my.filter(i=>L.earned.has(i.status)||i.status==="최종 합격").length;
-      const kinds=wein?{all:"전체",notice:"회차별 공지",catalog:"연간 안내"}:{all:"전체",contest:"공모전",certificate:"자격증",intern:"인턴",activity:"대외활동",...(f.saved?{job:"채용"}:{})};
+      const kinds=wein
+        ?{all:"전체",notice:"회차별 공지",catalog:"연간 안내"}
+        :(f.saved
+          ?{all:"전체",certificate:"자격증",contest:"공모전",intern:"인턴",activity:"대외활동",job:"채용"}
+          :{certificate:"자격증",all:"전체",contest:"공모전",intern:"인턴",activity:"대외활동"});
       const statuses=Object.fromEntries([...new Set(my.map(i=>i.status))].map(v=>[v,v]));
       if(!Object.hasOwn(statuses,f.status))f.status="all";
       const actions=Object.entries(kinds).map(([k,v])=>`<button type="button" data-act="category" data-id="${k}" aria-pressed="${k===f.kind}">${v}</button>`).join("");
       const art=KUAvatar.growth(wein?2:4);
       target.innerHTML=`
-        <div class="lifeHeading"><h2>${wein?"교내 비교과":"스펙 관리"}</h2>${btn("manual","＋ 직접 등록","miniBtn")}</div>
+        <div class="lifeHeading"><h2>스펙 관리</h2>${btn("manual","＋ 직접 등록","miniBtn")}</div>
+        <div class="specSubTabs" role="tablist" aria-label="스펙 분류">
+          <button type="button" role="tab" data-act="specTab" data-id="wein" aria-pressed="${wein}">비교과</button>
+          <button type="button" role="tab" data-act="specTab" data-id="cert" aria-pressed="${!wein}">자격증</button>
+        </div>
         <div class="hubBanner ${wein?"campusBlue":"specMint"}">
-          <div><small>${wein?"건국대학교 · WE人傳":"내 지원 현황"}</small>
-          <h3>${wein?"위인전 프로그램":`저장 ${my.length}건 · 성과 ${done}건`}</h3>
+          <div><small>${wein?"건국대학교 · WE人傳":"자격증 · 대외활동"}</small>
+          <h3>${wein?"위인전 비교과":`저장 ${my.length}건 · 성과 ${done}건`}</h3>
           ${wein?link(D.wein.portal,"위인전 바로가기","heroBtn"):open("viewExp",`경험로그 ${S().experiences.length}건 보기 ›`,"heroBtn")}</div>
           <img alt="" src="${art}"></div>
         <div class="segments">
           ${["찾아보기",(wein?"내 비교과 ":"지원·결과 ")+my.length].map((t,i)=>`<button type="button" data-act="mine" data-id="${i}" aria-pressed="${f.saved===!!i}">${t}</button>`).join("")}
         </div>
         <div class="list-toolbar">
-          <div class="search-box">${searchIcon}<input id="listingSearch" type="search" class="lifeSearch" aria-label="프로그램 또는 공고 검색" value="${e(f.q)}" placeholder="${wein?"프로그램명·운영 부서 검색":"공고·기업·자격증 검색"}"></div>
+          <div class="search-box">${searchIcon}<input id="listingSearch" type="search" class="lifeSearch" aria-label="프로그램 또는 공고 검색" value="${e(f.q)}" placeholder="${wein?"비교과 프로그램·운영 부서 검색":"자격증·공모전·인턴 검색"}"></div>
           <div class="chipStrip">${actions}</div>
           <div class="list-meta-bar">
-            <div class="list-meta-left">
-              <strong id="listedCount" class="list-count-text"></strong>
-              ${showStudent?`<label class="filter-pill"><input type="checkbox" id="matchStudent" ${f.matchStudent?"checked":""}> ${e(student.department)}${year?" · "+year+"학년":""}</label>`:""}
-              ${!f.saved?`<label class="filter-pill"><input type="checkbox" id="closedCheck" ${f.include?"checked":""}> 마감 포함</label>`:""}
-            </div>
+            <strong id="listedCount" class="list-count-text"></strong>
             ${f.saved
               ?`<select id="trackStatus" class="sort-select" aria-label="결과별 보기">${opt({all:"모든 상태",...statuses},f.status)}</select>`
               :`<select id="listingSort" class="sort-select" aria-label="정렬 기준">${opt({recommend:"추천순",deadline:"마감임박순",title:"가나다순"},f.sort||"recommend")}</select>`}
           </div>
+          ${showStudent||!f.saved?`<div class="list-meta-left">
+            ${showStudent?`<label class="filter-pill"><input type="checkbox" id="matchStudent" ${f.matchStudent?"checked":""}> ${e(student.department)}${year?" · "+year+"학년":""}</label>`:""}
+            ${!f.saved?`<label class="filter-pill"><input type="checkbox" id="closedCheck" ${f.include?"checked":""}> 마감 포함</label>`:""}
+          </div>`:""}
           <div class="flexLine">
-            <p class="list-caption">${f.saved?"완료 성과만 경험로그에 자동 반영돼요.":wein?`${date(D.wein.updatedAt)} 스냅샷 · 모집·이수는 위인전에서 확인`:`스냅샷 ${date(C.feed().updatedAt)} · 자격 ${date(D.careers.updatedAt)} 기준`}</p>
+            <p class="list-caption">${f.saved?"완료 성과만 경험로그에 자동 반영돼요.":wein?`${date(D.wein.updatedAt)} 스냅샷 · 모집·이수는 위인전에서 확인`:`자격 ${date(D.careers.updatedAt)} · 대외공고 ${date(C.feed().updatedAt)} 기준`}</p>
             ${!wein&&!f.saved&&directory?`<a class="icon-pill-btn" target="_blank" rel="noopener noreferrer" href="${e(C.safeLink(directory[0]))}">${e(directory[1])} 전체 ↗</a>`:""}
           </div>
         </div>
         <div id="listingBody" class="lifeStack"></div>
-        ${wein?open("viewFeed","학교·학과 공지 더 보기 ›","secondary"):open("viewQuests","내 퀘스트 열기 ›","secondary")}`;
+        ${wein?open("viewNotices","건국대 공지사항 보기 ›","secondary"):open("viewQuests","내 퀘스트 열기 ›","secondary")}`;
       $("listingSearch").oninput=ev=>{f.q=ev.target.value;f.limit=8;drawList()};
       if($("matchStudent"))$("matchStudent").onchange=ev=>{f.matchStudent=ev.target.checked;f.limit=8;drawList()};
       if($("closedCheck"))$("closedCheck").onchange=ev=>{f.include=ev.target.checked;f.limit=8;drawList()};
@@ -358,7 +366,7 @@
       drawList();
     }
     function drawList(){
-      const f=filter(),wein=active==="viewWein";
+      const f=filter(),wein=specSection==="wein";
       let source=f.saved?tracked(S()).filter(i=>(i.kind==="wein")===wein):wein?school():[...outside(),...certs()];
       source=source.filter(i=>(f.kind==="all"||(wein?i.format:i.kind)===f.kind)
         &&(!f.q||L.norm(linkText(i)+" "+(i.result||"")+" "+(i.category||"")).includes(L.norm(f.q)))
@@ -409,10 +417,10 @@
             if(shared)s.jobPosting=formatJob(s.jobTarget);
           }
           clearJob();
-          if(active==="viewSpec"||active==="viewWein"){
+          if(active==="viewSpec"){
             const f=filter();
             if(f.saved&&f.status!=="all")f.status="all";
-            if(userAdded&&!old)Object.assign(f,fresh(),{saved:true});
+            if(userAdded&&!old)Object.assign(f,fresh(specSection),{saved:true,kind:"all"});
           }
           finish(L.earned.has(rec.status)?"저장하고 경험로그에 연결했어요.":"기록을 저장했어요. 실제 지원은 원문에서 진행하세요.",prev);
         },"내 기록 저장");
@@ -592,10 +600,11 @@
         case "plan":goal();break;
         case "course":course(id);break;
         case "dropCourse":updatePlan({courses:loadPlan(s).courses.filter((_,i)=>i!==Number(id))},"과목을 제외했어요.");break;
-        case "manual":editRecord("",active==="viewWein"?"wein":"contest");break;
+        case "manual":editRecord("",specSection==="wein"?"wein":"certificate");break;
+        case "specTab":specSection=id==="cert"?"cert":"wein";catalog();break;
         case "category":Object.assign(filter(),{kind:id,limit:8});catalog();break;
-        case "mine":Object.assign(filter(),fresh(),{saved:id==="1"});catalog();break;
-        case "resetFilter":Object.assign(filter(),fresh());catalog();break;
+        case "mine":Object.assign(filter(),fresh(specSection),{saved:id==="1",...(id==="1"?{kind:"all"}:{})});catalog();break;
+        case "resetFilter":Object.assign(filter(),fresh(specSection),{kind:"all"});catalog();break;
         case "record":editRecord(id);break;
         case "dropRecord":
           if(confirm("이 지원 기록과 연결된 경험을 지울까요?")){
@@ -623,7 +632,7 @@
         }
       }
     });
-    return {show,draw,editRecord,jobContext};
+    return {show,draw,editRecord,jobContext,setSpecTab(sec){specSection=sec==="cert"?"cert":"wein"}};
   }
   window.KUHub={connect};
 })();

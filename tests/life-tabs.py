@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         field("result").fill(result)
         submit()
 
-    assert [t.strip() for t in page.locator(".nav-tab").all_text_contents()] == ["졸업","비교과","상태창","스펙","취업"]
+    assert [t.strip() for t in page.locator(".nav-tab").all_text_contents()] == ["졸업","공지사항","상태창","스펙","취업"]
     page.fill("#majorSearch","사회환경")
     page.select_option("#profileYear","2023")
     page.fill("#ageInput","22")
@@ -72,8 +72,11 @@ with sync_playwright() as pw:
     assert "심화전공" in page.inner_text("#studyContent") and "/ 72" in page.inner_text("#studyContent")
     page.select_option("#studyYear","2023")
     assert page.inner_text("#predictedGpa")=="3.55"
-    tab("Wein")
-    assert page.locator('#viewWein a[href*="wein.konkuk.ac.kr"]').count()
+    tab("Notices")
+    page.wait_for_selector("#uniNoticeList .uniNoticeItem")
+    tab("Spec")
+    act("specTab","wein")
+    assert page.locator('#viewSpec a[href*="wein.konkuk.ac.kr"]').count()
     count = int(page.inner_text("#listedCount").split("건")[0])
     page.check("#matchStudent")
     assert 0 < int(page.inner_text("#listedCount").split("건")[0]) < count
@@ -91,6 +94,7 @@ with sync_playwright() as pw:
     assert "실습용" in page.inner_text(".jobHero")
     initial = int(page.inner_text("#readinessScore"))
     tab("Spec")
+    act("specTab","cert")
     act("category","intern")
     page.check("#closedCheck")
     assert page.locator("#listingBody article").count()>0
@@ -106,6 +110,7 @@ with sync_playwright() as pw:
     tab("Career")
     assert int(page.inner_text("#readinessScore"))==initial
     tab("Spec")
+    act("specTab","cert")
     act("mine","1")
     record(key,"취득")
     exp=state()["experiences"][-1]
@@ -120,6 +125,7 @@ with sync_playwright() as pw:
     act("playJob")
     assert "한국상하수도협회" in page.input_value("#jobPostingInput")
     tab("Spec")
+    act("specTab","cert")
     act("mine","1")
     record(key,"취소")
     assert len(state()["experiences"])==1 and len(state()["tracked"][key]["history"])==3
@@ -134,6 +140,7 @@ with sync_playwright() as pw:
     field("status").select_option("지원 완료")
     submit()
     tab("Spec")
+    act("specTab","cert")
     act("mine","1")
     act("category","job")
     assert "지원 완료" in page.inner_text("#listingBody")
@@ -154,7 +161,7 @@ with sync_playwright() as pw:
     assert "교량 설계 공모전" in page.inner_text("#listingBody")
     for w in [320,390,820]:
         page.set_viewport_size({"width":w,"height":844})
-        for name in ("Grad","Wein","Status","Spec","Career"):
+        for name in ("Grad","Notices","Status","Spec","Career"):
             tab(name)
     assert not errors,errors
     print(f"4 tabs: PASS | GPA 3.50 -> 3.55 | completed credential {initial} -> {raised} -> {initial} | 320/390/820 px")

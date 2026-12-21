@@ -37,7 +37,7 @@ with sync_playwright() as playwright:
     if page.is_visible("#authDialog"):
         page.click(".auth-guest-btn")
     def tab(name):
-        if name in ["Status","Spec","Wein","Grad","Career"]:
+        if name in ["Status","Spec","Notices","Grad","Career"]:
             page.click('[data-tab="view'+name+'"]')
         else:
             page.click("#openTools")
@@ -132,7 +132,7 @@ with sync_playwright() as playwright:
     assert state()["profile"]["age"]==23 and len(state()["customQuests"])==1
     for width in (320,390):
         page.set_viewport_size({"width":width,"height":820})
-        for name in ("Quests","Status","Feed","Exp","Playbook","Grad","Wein","Spec","Career"):
+        for name in ("Quests","Status","Feed","Exp","Playbook","Grad","Notices","Spec","Career"):
             tab(name)
             overflow=page.evaluate("document.documentElement.scrollWidth-window.innerWidth")
             assert overflow<=1,(width,name,overflow)
