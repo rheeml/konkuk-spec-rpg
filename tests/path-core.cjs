@@ -152,4 +152,25 @@ test("A hospital name containing university does not indicate a teaching positio
   s.experiences.push({id:"EXP-01",title:"학교 교육 멘토링",result:"교사 보조"});
   const job={organization:"중앙대학교병원",title:"[중앙대학교병원] 약제팀 정규약사 모집",tags:["약사/제약","의료/바이오"]};
   assert.equal(readiness(job,s).parts[0][1],0);
+  assert.ok(readiness(job,s).penalties.some(p=>p.code==="license_약사"));
+});
+
+test("Graduate degree requirement caps undergraduate readiness score and reports penalty", () => {
+  const s = {
+    profile: { grade: "3학년 2학기", gpa: 4.1, majorCred: 54, toeic: 880, speaking: "IH", internshipDone: true },
+    experiences: [
+      { id: "EXP-01", category: "연구/인턴", title: "에너지 데이터 분석 및 연구 설계", result: "효율 22% 개선" },
+      { id: "EXP-02", category: "프로젝트", title: "공정 관리 및 SQL 분석", result: "처리 속도 35% 개선" },
+      { id: "EXP-03", category: "자격증", title: "ADsP 데이터분석 준전문가", result: "취득" }
+    ]
+  };
+  const job = {
+    title: "[한국에너지기술연구원] 신규직원 채용(연구직)",
+    summary: "신입 · 화학/에너지/환경 · 대전 · 석사 이상",
+    tags: ["연구", "분석", "설계", "관리"]
+  };
+  const r = readiness(job, s);
+  assert.equal(r.capApplied, 55);
+  assert.ok(r.total <= 55, `Expected capped score <= 55, got ${r.total}`);
+  assert.ok(r.penalties.some(p => p.code === "degree"));
 });

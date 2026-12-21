@@ -48,7 +48,7 @@
       if(pages.includes(page))home=page;
       $("toolBack").hidden=pages.includes(page);
       document.querySelectorAll(".nav-tab").forEach(node=>{
-        const main=node.dataset.tab===home;
+        const main=pages.includes(page)&&node.dataset.tab===page;
         node.classList.toggle("active",main);
         if(main)node.setAttribute("aria-current","page");else node.removeAttribute("aria-current");
       });
@@ -65,7 +65,7 @@
     const years=Object.keys(D.bulletins).sort().reverse();
     $("studyYear").replaceChildren(...years.map(y=>new Option(y+" 입학",y)),new Option("기타 연도","manual"));
     $("studyYear").onchange=ev=>{
-      const s=S();s.profile.entryYear=ev.target.value;clearJob();save();render();
+      const s=S();s.profile.entryYear=ev.target.value;s.profile.entryYearConfirmed=true;clearJob();save();render();
     };
     const keys=["total","major","liberal","design","msc","engCourses"];
     function graduation(p,m){
@@ -97,7 +97,7 @@
       const notice=rule.personal?"직접 설정한 목표":rule.verified?rule.basis:"학과별 수치 미확인";
       const entries=plan.courses.map((item,i)=>`<button class="planRow" type="button" data-act="course" data-id="${i}">
         <span><b>${e(item.title)}</b><small>${e(L.kinds[item.kind])}${item.english?" · 영어":""}${item.repeat?" · 기취득":""} · ${item.credits}학점</small></span><b>${e(item.mark)}　›</b></button>`).join("");
-      const fallbackYear=!p.entryYear?`<p class="alertBox">입학 연도 미설정으로 2023년을 미리 보고 있어요. ${btn("profile","학번 확인")}</p>`:"";
+      const fallbackYear=(!p.entryYear&&!p.entryYearConfirmed)?`<p class="alertBox">입학 연도 미설정으로 2023년을 미리 보고 있어요. ${btn("profile","학번 확인")}</p>`:"";
       $("studyContent").innerHTML=`
         ${fallbackYear}
         <div class="metricsRow">
@@ -319,11 +319,11 @@
         ?{all:"전체",notice:"회차별 공지",catalog:"연간 안내"}
         :(f.saved
           ?{all:"전체",certificate:"자격증",contest:"공모전",intern:"인턴",activity:"대외활동",job:"채용"}
-          :{certificate:"자격증",all:"전체",contest:"공모전",intern:"인턴",activity:"대외활동"});
+          :{all:"전체",certificate:"자격증",contest:"공모전",intern:"인턴",activity:"대외활동"});
       const statuses=Object.fromEntries([...new Set(my.map(i=>i.status))].map(v=>[v,v]));
       if(!Object.hasOwn(statuses,f.status))f.status="all";
       const actions=Object.entries(kinds).map(([k,v])=>`<button type="button" data-act="category" data-id="${k}" aria-pressed="${k===f.kind}">${v}</button>`).join("");
-      const art=KUAvatar.growth(wein?2:4);
+      const art=wein?KUAvatar.growth(2):(KUAvatar.image(student.college||"공과대학")||KUAvatar.growth(4));
       target.innerHTML=`
         <div class="lifeHeading"><h2>스펙 관리</h2>${btn("manual","＋ 직접 등록","miniBtn")}</div>
         <div class="specSubTabs" role="tablist" aria-label="스펙 분류">
@@ -396,9 +396,18 @@
       const kind=old?.kind||initialKind||"contest",userAdded=!old||old.own;
       const choose=!!(!old && kind!=="wein");
       const statusOpts=k=>Object.fromEntries(L.statusList[k].map(v=>[v,v]));
+      const phByKind={
+        wein:["예시 · KU 커리어 로드맵 특강","예시 · 건국대 진로취업센터"],
+        certificate:["예시 · 컴퓨터활용능력 1급 / 토목기사","예시 · 대한상공회의소 / 한국산업인력공단"],
+        contest:["예시 · 건국대 생성형 AI 활용 공모전","예시 · 주최 기관명"],
+        intern:["예시 · 하계 IPP 현장실습 / 직무 인턴","예시 · 기업·기관명"],
+        activity:["예시 · 대학생 서포터즈·학회 활동","예시 · 운영 단체명"],
+        job:["예시 · 2027 신입 백엔드 개발자","예시 · 채용 기업명"]
+      };
+      const [titlePh,orgPh]=phByKind[kind]||["예시 · 활동 또는 자격증명","운영 기관"];
       const f=form(existing?"지원 결과 수정":old?"관심·지원 기록":"직접 등록",`
         ${choose?select("종류","kind",Object.fromEntries(Object.entries(L.labels).filter(([k])=>k!=="wein")),kind):`<div><span class="token">${L.labels[kind]}</span> ${old?resultBadge(old):""}</div>`}
-        ${userAdded?field("활동·공고명","title",old?.title,"예시 · 토목기사",true)+field("기관·기업","organization",old?.organization,"운영 기관")+field("원문 주소 (선택)","url",old?.url,"https://",false,1300)+`<label class="field">접수 마감일 (선택)<input type="date" name="deadline" value="${e(old?.deadline)}"></label>`:`<div><b>${e(old.title)}</b><p class="miniCopy">${link(old.url,"원문 보기")}</p></div>`}
+        ${userAdded?field("활동·공고명","title",old?.title,titlePh,true)+field("기관·기업","organization",old?.organization,orgPh)+field("원문 주소 (선택)","url",old?.url,"https://",false,1300)+`<label class="field">접수 마감일 (선택)<input type="date" name="deadline" value="${e(old?.deadline)}"></label>`:`<div><b>${e(old.title)}</b><p class="miniCopy">${link(old.url,"원문 보기")}</p></div>`}
         <div class="pair">${select("진행 상태","status",statusOpts(kind),existing?.status||"관심")}
           <label class="field">신청·지원일 (선택)<input type="date" name="appliedOn" max="${L.today()}" value="${e(existing?.appliedOn)}"></label></div>
         ${field("역할 · 기간 (선택)","role",existing?.role,"팀에서 한 일이나 활동 기간")}
@@ -429,7 +438,14 @@
         $("statusHint").textContent=L.earned.has(status.value)?"성과를 경험로그에 연결해 취업 점수에 반영해요. 역할·결과는 AI 공략집 요청에도 포함됩니다.":
           existing&&L.earned.has(existing.status)?"완료 전 상태로 바꾸면 연결된 경험과 점수를 회수해요.":"이 기기에만 기록돼요. 지원서 제출과 접수 확인은 원문 사이트에서 진행하세요.";
       }
-      if(choose)f.elements.kind.onchange=()=>{status.innerHTML=opt(statusOpts(f.elements.kind.value),"관심");hint()};
+      if(choose)f.elements.kind.onchange=()=>{
+        const k=f.elements.kind.value;
+        status.innerHTML=opt(statusOpts(k),"관심");
+        const pair=phByKind[k]||["예시 · 활동 또는 자격증명","운영 기관"];
+        if(f.elements.title)f.elements.title.placeholder=pair[0];
+        if(f.elements.organization)f.elements.organization.placeholder=pair[1];
+        hint();
+      };
       status.onchange=hint;hint();
     }
     function addQuest(id){
@@ -494,18 +510,21 @@
           <div class="jobRole"><h3>${e(job.title)}</h3>
           <div class="scoreRing" style="--score:${r.total*3.6}deg"><div><strong id="readinessScore">${r.total}</strong><small>/ 100점</small></div></div></div>
           <p>${e(job.description?job.description.slice(0,105):job.summary)}${job.deadline?" · "+e(timing(job)):""}</p>
-          ${/석사|박사/.test(job.summary)?'<p>대학원 학력 요건이 있어요. 지원 자격을 먼저 확인하세요.</p>':""}
+          ${r.penalties?.length?`<p class="heroWarn">⚠️ ${e(r.penalties.map(x=>x.label).join(" · "))}${r.capApplied!=null?` (상한 ${r.capApplied}점 적용)`:""}</p>`:""}
           <div class="flexLine">${btn("chooseJob","공고 바꾸기  ↓","heroBtn")}${link(job.url,"공고 원문","heroBtn")}</div>
         </div>
         <section class="lifeCard">
           <div class="flexLine"><h3>내 기록으로 계산한 점수</h3>${open("viewExp","경험 "+exps.length+"건 ›")}</div>
           <p class="miniCopy">쿠준히 자체 기준이에요. 실제 채용 합격률이나 링커리어 공식 점수와는 달라요.</p>
+          ${r.penalties?.length?`<div class="alertBox"><b>필수 요건 감점·상한 적용 (${r.rawTotal}점 → ${r.total}점)</b><br>${r.penalties.map(x=>`• ${e(x.reason)}`).join("<br>")}</div>`:""}
           ${r.parts.map(([title,n,max])=>`<div class="scoreLine"><span>${title}</span><div class="lifeTrack"><i style="width:${ratio(n,max)}%"></i></div><span><b>${n}</b> / ${max}</span></div>`).join("")}
           <div class="softNote">${e(next)}</div>
-          <details class="fine"><summary>점수 근거와 계산식</summary>
+          <details class="fine" ${r.penalties?.length?"open":""}><summary>점수 근거와 계산식</summary>
+            ${r.penalties?.length?`<ul class="proof">${r.penalties.map(x=>`<li><b>${e(x.label)}</b> · ${e(x.reason)}</li>`).join("")}</ul>`:""}
             ${proof?`<ul class="proof">${proof}</ul>`:"<p>공고와 연결되는 경험을 아직 찾지 못했어요.</p>"}
             ${r.missing.length?`<p>경험에서 찾지 못한 키워드 · ${e(r.missing.join(", "))}</p>`:""}
-            <p>직무 연결 · 공고·태그에서 추린 일치어당 10점, 직무 연관어당 4점(최대 12), 연결된 경험당 4점(최대 8), 총 40점 한도.</p>
+            <p>직무 연결 · 직무 특화 일치어당 10점, 범용 키워드(관리·분석·기획·연구·설계·기술·개발)당 6점(범용 최대 18점), 직무 연관어당 4점(최대 12), 연결된 경험당 4점(최대 8), 총 40점 한도.</p>
+            <p>필수 요건 보정 · 석사/박사 학위(상한 55점·직무연결 -15점), 경력 필수(상한 60점·-12점), 전문면허 미보유(상한 58점·-12점), 명시적 어학 기준 미달(-6점)을 반영해요.</p>
             <p>활동 성과 · 자격증을 뺀 성과 기록 ${r.completed}건(건당 5, 최대 15), 숫자와 단위가 있는 기록 ${r.quantified}건(건당 3, 최대 6), 인턴·연구·종합설계 여부 4점.</p>
             <p>학업 · 평점 4.5에 12점, 전공 48학점에 8점을 비례 배정해 반올림해요. 자격·어학 · 자격증 ${r.certs}건(건당 5, 최대 10), 어학 성적 입력 시 5점.</p>
             <p>나이, 단순 지원 횟수, 예상 성적은 제외해요. 키워드가 일치해도 실력이나 자격이 검증된 것은 아니에요. 공고의 필수조건은 원문에서 확인하세요.</p>

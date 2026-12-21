@@ -619,6 +619,115 @@
       background: var(--ink-muted);
     }
 
+    .quest-open-btn {
+      all: unset;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      cursor: pointer;
+      text-align: left;
+      border-radius: 10px;
+    }
+
+    .quest-open-btn:focus-visible {
+      outline: 2.5px solid #deab42;
+      outline-offset: 2px;
+    }
+
+    .strategy-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .strategy-btn {
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 11px;
+      padding: 7px 8px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.15s;
+    }
+
+    .strategy-btn strong {
+      font-size: 11.5px;
+      color: var(--ink-primary);
+    }
+
+    .strategy-btn small {
+      font-size: 10px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .strategy-btn[aria-pressed="true"] {
+      background: var(--ku-green-soft);
+      border-color: var(--ku-green);
+      box-shadow: 0 2px 8px rgba(3, 107, 63, 0.14);
+    }
+
+    .strategy-btn[aria-pressed="true"] strong {
+      color: var(--ku-green-dark);
+    }
+
+    .balance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .balance-pill.synergy {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .balance-pill.imbalanced {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .balance-pill.normal {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .backup-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .backup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
     .quest-toggle-btn {
       display: inline-flex;
       align-items: center;
@@ -1421,6 +1530,14 @@
         <button type="button" id="btnLoadSample" class="btn btn-ku btn-sm">샘플 불러오기</button>
         <button type="button" id="btnReset" class="btn btn-ghost btn-sm">초기화</button>
       </div>
+      <div class="backup-box">
+        <p class="miniCopy">게스트 모드 데이터 백업 · 복원 (JSON 파일)</p>
+        <div class="backup-actions">
+          <button type="button" id="btnExportBackup" class="btn btn-ghost btn-sm">JSON 내보내기</button>
+          <button type="button" id="btnImportBackup" class="btn btn-ghost btn-sm">JSON 가져오기</button>
+        </div>
+        <input type="file" id="inputImportBackup" accept="application/json,.json" class="hidden" />
+      </div>
     </dialog>
     <main class="app-main">
       <button type="button" id="restoreProfile" class="hidden">샘플 체험 중 · 복귀 ↩</button>
@@ -1458,7 +1575,10 @@
 
           <!-- Add Custom Quest -->
           <div style="display:flex;flex-direction:column;gap:7px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-soft);">
-            <div style="font-size:11px;font-weight:800;color:var(--ink-secondary);">+ 나만의 퀘스트 추가</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:11px;font-weight:800;color:var(--ink-secondary);">+ 나만의 퀘스트 추가</span>
+              <span id="customQuestCapNote" class="font-mono-num" style="font-size:10.5px;font-weight:700;color:var(--ku-green);">오늘 커스텀 보상 0 / 600 EXP (0/3건)</span>
+            </div>
             <div style="display:flex;gap:6px;">
               <input id="customQuestInput" class="input" type="text" placeholder="예: 선이수체계 확인 및 지도교수 면담" style="flex:1;" />
               <select id="customQuestExp" class="select font-mono-num" style="width:98px;">
@@ -1467,6 +1587,7 @@
                 <option value="400">+400</option>
               </select>
             </div>
+            <p style="margin:0;font-size:10.5px;color:var(--ink-muted);">일일 커스텀 보상 최대 600 EXP(3건) · 동일 퀘스트 삭제 후 재등록 시 추가 EXP 미지급</p>
             <button id="btnAddCustomQuest" class="btn btn-ghost btn-sm" type="button" style="width:100%;">
               퀘스트 등록하기
             </button>
@@ -1565,14 +1686,39 @@
 
           <!-- 5-Stat Radar Chart + Stat Bars -->
           <div class="radar-wrap">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
               <span style="font-size:12px;font-weight:800;">5대 핵심 스탯</span>
+              <span id="statBalancePill" class="balance-pill normal">표준 성장 100%</span>
             </div>
             <div class="radar-canvas-box">
               <canvas id="statRadarCanvas" aria-label="5대 스탯 레이더 차트"></canvas>
               <div id="statRadarSvgFallback" class="hidden" style="width:100%;height:100%;"></div>
             </div>
             <div id="statList" class="stat-list"></div>
+            <div class="strategy-box" aria-label="학기 행동력 전략 배분">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span style="font-size:11.5px;font-weight:800;color:var(--ink-primary);">이번 학기 육성 전략 (10 AP 배분)</span>
+                <span id="strategySummary" style="font-size:10.5px;font-weight:700;color:var(--ku-green);">균형 3·3·2·2</span>
+              </div>
+              <div id="strategyGrid" class="strategy-grid" role="group" aria-label="육성 전략 선택">
+                <button type="button" class="strategy-btn" data-strategy="balanced" aria-pressed="true">
+                  <strong>균형 성장형</strong>
+                  <small>전 스탯 기본 100% · 균형 시너지 유리</small>
+                </button>
+                <button type="button" class="strategy-btn" data-strategy="academic" aria-pressed="false">
+                  <strong>학점 집중형</strong>
+                  <small>전공·교양 +10% / 대외·비교과 -5%</small>
+                </button>
+                <button type="button" class="strategy-btn" data-strategy="career" aria-pressed="false">
+                  <strong>실전·취업 집중형</strong>
+                  <small>프로젝트·자격 +10% / 균형교양 -5%</small>
+                </button>
+                <button type="button" class="strategy-btn" data-strategy="activity" aria-pressed="false">
+                  <strong>스펙·대외 확장형</strong>
+                  <small>대외·자격 +8% / 전공심화 -5%</small>
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Konkuk Official Links -->
@@ -2023,6 +2169,8 @@
           completedQuests: {},
           customQuests: [],
           aiQuests: [],
+          questExpLedger: {},
+          semesterFocus: "balanced",
           jobPosting: "",
           lastPlaybook: null,
           lastPlaybookSource: ""
@@ -2033,6 +2181,8 @@
         return {
           profile: {
             name: "김건국 (사회환경)",
+            entryYear: "2023",
+            entryYearConfirmed: true,
             deptKey: "civil_abeek",
             grade: "3학년 2학기",
             totalCred: 102,
@@ -2115,7 +2265,9 @@
             experiences: Array.isArray(parsed.experiences) ? parsed.experiences : base.experiences,
             completedQuests: parsed.completedQuests || {},
             customQuests: Array.isArray(parsed.customQuests) ? parsed.customQuests : [],
-            aiQuests: Array.isArray(parsed.aiQuests) ? parsed.aiQuests : []
+            aiQuests: Array.isArray(parsed.aiQuests) ? parsed.aiQuests : [],
+            questExpLedger: parsed.questExpLedger && typeof parsed.questExpLedger === "object" ? parsed.questExpLedger : {},
+            semesterFocus: parsed.semesterFocus || "balanced"
           };
         } catch (e) {
           return createInitialState();
@@ -2211,23 +2363,52 @@
         if (p.internshipDone) extraPoints += 20;
         const extraStat = Math.round(clamp(extraPoints, 0, 100));
 
+        const focusModes = {
+          balanced: { label: "균형 3·3·2·2", mult: { major: 1, liberal: 1, project: 1, cert: 1, extra: 1 } },
+          academic: { label: "학점 5·2·2·1", mult: { major: 1.1, liberal: 1.1, project: 1, cert: 1, extra: 0.95 } },
+          career:   { label: "취업 2·2·3·3", mult: { major: 1, liberal: 0.95, project: 1.1, cert: 1.1, extra: 1 } },
+          activity: { label: "대외 2·4·3·1", mult: { major: 0.95, liberal: 1, project: 1, cert: 1.08, extra: 1.08 } }
+        };
+        const focusKey = Object.hasOwn(focusModes, currentState.semesterFocus) ? currentState.semesterFocus : "balanced";
+        const mult = focusModes[focusKey].mult;
+
         const stats = [
-          { key: "major", label: "전공심화", score: majorStat },
-          { key: "liberal", label: "균형교양", score: liberalStat },
-          { key: "project", label: "실전프로젝트", score: projectStat },
-          { key: "cert", label: "어학·자격", score: certStat },
-          { key: "extra", label: "대외·비교과", score: extraStat }
+          { key: "major", label: "전공심화", score: Math.round(clamp(majorStat * mult.major, 0, 100)) },
+          { key: "liberal", label: "균형교양", score: Math.round(clamp(liberalStat * mult.liberal, 0, 100)) },
+          { key: "project", label: "실전프로젝트", score: Math.round(clamp(projectStat * mult.project, 0, 100)) },
+          { key: "cert", label: "어학·자격", score: Math.round(clamp(certStat * mult.cert, 0, 100)) },
+          { key: "extra", label: "대외·비교과", score: Math.round(clamp(extraStat * mult.extra, 0, 100)) }
         ];
 
         const statAvg = Math.round(stats.reduce((acc, s) => acc + s.score, 0) / stats.length);
         const sortedStats = [...stats].sort((a, b) => a.score - b.score);
         const lowestStat = sortedStats[0];
         const highestStat = sortedStats[sortedStats.length - 1];
+        const statSpread = highestStat.score - lowestStat.score;
+        let balanceStatus = "normal";
+        let balanceMult = 1;
+        let balanceText = "표준 성장 100%";
+        if (statAvg >= 20) {
+          if (lowestStat.score >= 45 && statSpread <= 30) {
+            balanceStatus = "synergy";
+            balanceMult = 1.10;
+            balanceText = "균형 시너지 +10% EXP";
+          } else if (statSpread >= 60 && lowestStat.score < 25) {
+            balanceStatus = "imbalanced";
+            balanceMult = 0.92;
+            balanceText = `스탯 편중 -8% (${lowestStat.label} 보완 필요)`;
+          }
+        }
 
         const autoQuests = generateAutoQuests(p, rule, missing, stats, exps);
         const allQuests = [...(currentState.customQuests || []).slice().reverse(), ...(currentState.aiQuests || []).slice().reverse(), ...autoQuests];
 
-        const questBonusExp = allQuests.reduce((sum, q) => sum + (currentState.completedQuests[q.id] ? q.exp : 0), 0);
+        const questBonusExp = allQuests.reduce((sum, q) => {
+          const rec = currentState.completedQuests[q.id];
+          if (!rec) return sum;
+          const earnedVal = (typeof rec === "object" && rec !== null && typeof rec.awardedExp === "number") ? rec.awardedExp : q.exp;
+          return sum + earnedVal;
+        }, 0);
         const baseExp =
           Math.round((p.totalCred || 0) * 14) +
           Math.round((p.gpa || 0) * 140) +
@@ -2236,7 +2417,7 @@
           (p.capstoneDone ? 250 : 0) +
           (p.internshipDone ? 300 : 0);
 
-        const totalExp = Math.max(0, baseExp + questBonusExp);
+        const totalExp = Math.max(0, Math.round((baseExp + questBonusExp) * balanceMult));
 
         const levelThresholds = [];
         for (let lv = 1; lv <= 20; lv++) {
@@ -2257,6 +2438,7 @@
 
         return {
           rule, gradPct, missing, stats, statAvg, lowestStat, highestStat,
+          balanceStatus, balanceText, focusKey, focusLabel: focusModes[focusKey].label,
           allQuests, totalExp, level, expInLevel, expNeededForNext, levelProgressPct,
           tier: tierInfo.name, tierSubtitle: tierInfo.subtitle
         };
@@ -2683,7 +2865,18 @@
           `<span class="grad-chip ${c.ok ? "ok" : "warn"} font-mono-num">${escapeHtml(c.text)}</span>`
         ).join("");
 
-        // 5-Stat Bars
+        // 5-Stat Bars + Balance Synergy & Semester Strategy UI
+        const balPill = document.getElementById("statBalancePill");
+        if (balPill) {
+          balPill.className = `balance-pill ${m.balanceStatus}`;
+          balPill.textContent = m.balanceText;
+        }
+        const stratSum = document.getElementById("strategySummary");
+        if (stratSum) stratSum.textContent = m.focusLabel;
+        document.querySelectorAll("#strategyGrid [data-strategy]").forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.strategy === m.focusKey));
+        });
+
         el.statList.innerHTML = m.stats.map(s => {
           const isLow = s.key === m.lowestStat.key;
           const isTop = s.key === m.highestStat.key && s.score > 0;
@@ -2828,17 +3021,28 @@
           return;
         }
 
+        const capNote = document.getElementById("customQuestCapNote");
+        if (capNote) {
+          const day = window.KULife?.today ? window.KULife.today() : new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+          const dayLog = state.questExpLedger?.[day] || { claimedExp: 0, count: 0 };
+          capNote.textContent = `오늘 커스텀 보상 ${dayLog.claimedExp} / 600 EXP (${dayLog.count}/3건)`;
+        }
+
         el.questList.innerHTML = quests.map(q => {
-          const isDone = !!state.completedQuests[q.id];
+          const doneRec = state.completedQuests[q.id];
+          const isDone = !!doneRec;
+          const awardedLabel = isDone && typeof doneRec === "object" && doneRec.awardedExp === 0 ? "완료 (상한·중복 0 EXP)" : isDone ? "보상 수령됨" : `+${q.exp} EXP`;
           const themeClass = `quest-${q.theme || "mint"}`;
           const isRemovable = q.id.startsWith("custom_") || q.id.startsWith("ai_");
           return `
-            <article class="quest-card ${themeClass} ${isDone ? "completed" : ""}" data-quest-detail="${escapeHtml(q.id)}" tabindex="0" role="button" aria-label="${escapeHtml(q.title)} 상세 보기">
-              <div class="quest-top">
-                <span class="dark-tag">${escapeHtml(q.category)}</span>
-                <span class="exp-pill ${isDone ? "claimed" : ""} font-mono-num">${isDone ? "보상 수령됨" : `+${q.exp} EXP`}</span>
-              </div>
-              <h3 class="quest-title">${escapeHtml(q.title)}</h3>
+            <article class="quest-card ${themeClass} ${isDone ? "completed" : ""}">
+              <button type="button" class="quest-open-btn" data-quest-detail="${escapeHtml(q.id)}" aria-label="${escapeHtml(q.title)} 상세 보기">
+                <div class="quest-top">
+                  <span class="dark-tag">${escapeHtml(q.category)}</span>
+                  <span class="exp-pill ${isDone ? "claimed" : ""} font-mono-num">${awardedLabel}</span>
+                </div>
+                <h3 class="quest-title">${escapeHtml(q.title)}</h3>
+              </button>
               <div class="quest-bottom">
                 <button type="button" class="quest-toggle-btn ${isDone ? "done" : ""}" data-quest-id="${escapeHtml(q.id)}" data-quest-exp="${q.exp}">
                   <span>${isDone ? "✓ 완료됨 (취소)" : "⚔️ 퀘스트 완료"}</span>
@@ -3478,13 +3682,63 @@ ${jobText}
       bindProfile(el.inCapstone, "capstoneDone", Boolean);
       bindProfile(el.inInternship, "internshipDone", Boolean);
 
-      // Quest Complete Toggle, Delete & Detail Dialog
+      // Quest Complete Toggle, Delete, Anti-Farming Ledger & Detail Dialog
+      const DAILY_CUSTOM_EXP_CAP = 600;
+      const DAILY_CUSTOM_COUNT_CAP = 3;
+      const isUserCustomQuest = (qId) =>
+        qId.startsWith("custom_") && !qId.startsWith("custom_notice_") && !qId.startsWith("custom_uni_");
+      const questTitleHash = (title) => String(title || "").trim().toLowerCase().replace(/\s+/g, "");
+      const getTodayLedger = () => {
+        const day = window.KULife?.today ? window.KULife.today() : new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+        state.questExpLedger ||= {};
+        const log = state.questExpLedger[day] ||= { claimedExp: 0, count: 0, completedHashes: [], byQuestId: {} };
+        log.completedHashes ||= [];
+        log.byQuestId ||= {};
+        return { day, log };
+      };
+
       let openQuestId = null;
       function toggleQuestComplete(qId, qExp) {
         const prevLv = computeMetrics(state).level;
+        const customFlag = isUserCustomQuest(qId);
+        const questObj = computeMetrics(state).allQuests.find(item => item.id === qId);
+
         if (state.completedQuests[qId]) {
+          const prevRec = state.completedQuests[qId];
+          const lostExp = (typeof prevRec === "object" && typeof prevRec.awardedExp === "number") ? prevRec.awardedExp : qExp;
           delete state.completedQuests[qId];
-          showToast(`퀘스트 완료 취소 (-${qExp} EXP)`);
+          if (customFlag && typeof prevRec === "object" && prevRec.date && state.questExpLedger?.[prevRec.date]) {
+            const log = state.questExpLedger[prevRec.date];
+            const entry = log.byQuestId?.[qId];
+            if (entry) {
+              log.claimedExp = Math.max(0, (log.claimedExp || 0) - entry.exp);
+              log.count = Math.max(0, (log.count || 0) - 1);
+              log.completedHashes = (log.completedHashes || []).filter(h => h !== entry.hash);
+              delete log.byQuestId[qId];
+            }
+          }
+          showToast(`퀘스트 완료 취소 (-${lostExp} EXP)`);
+        } else if (customFlag) {
+          const { day, log } = getTodayLedger();
+          const hash = questTitleHash(questObj?.title || qId);
+          if (log.completedHashes.includes(hash)) {
+            state.completedQuests[qId] = { awardedExp: 0, date: day, reason: "duplicate" };
+            showToast("⚠️ 오늘 이미 보상을 받은 동일 퀘스트입니다 (재등록 악용 방지 · +0 EXP)");
+          } else if (log.count >= DAILY_CUSTOM_COUNT_CAP || log.claimedExp >= DAILY_CUSTOM_EXP_CAP) {
+            state.completedQuests[qId] = { awardedExp: 0, date: day, reason: "cap" };
+            showToast("⚠️ 일일 커스텀 보상 상한(600 EXP · 3건) 도달 — 체크리스트만 완료됨");
+          } else {
+            const remaining = Math.max(0, DAILY_CUSTOM_EXP_CAP - log.claimedExp);
+            const awarded = Math.min(qExp, remaining);
+            log.claimedExp += awarded;
+            log.count += 1;
+            log.completedHashes.push(hash);
+            log.byQuestId[qId] = { exp: awarded, hash };
+            state.completedQuests[qId] = { awardedExp: awarded, date: day };
+            showToast(awarded < qExp
+              ? `⚔️ 퀘스트 완료! 일일 상한 잔여 +${awarded} EXP 획득`
+              : `⚔️ 퀘스트 완료! +${awarded} EXP 획득!`);
+          }
         } else {
           state.completedQuests[qId] = true;
           showToast(`⚔️ 퀘스트 완료! +${qExp} EXP 획득!`);
@@ -3545,15 +3799,78 @@ ${jobText}
         if (card) openQuestDetail(card.dataset.questDetail);
       });
 
-      el.questList.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" && e.key !== " ") return;
-        if (e.target.closest("button")) return;
-        const card = e.target.closest("[data-quest-detail]");
-        if (card) {
-          e.preventDefault();
-          openQuestDetail(card.dataset.questDetail);
-        }
-      });
+      // Semester Focus Strategy (Trade-off) selector
+      const stratGrid = document.getElementById("strategyGrid");
+      if (stratGrid) {
+        stratGrid.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-strategy]");
+          if (!btn) return;
+          const prevLv = computeMetrics(state).level;
+          state.semesterFocus = btn.dataset.strategy || "balanced";
+          saveState();
+          renderAll(prevLv);
+          showToast(`전략 변경: ${btn.querySelector("strong")?.textContent || state.semesterFocus}`);
+        });
+      }
+
+      // Guest JSON Backup Export / Import
+      const btnExport = document.getElementById("btnExportBackup");
+      const btnImport = document.getElementById("btnImportBackup");
+      const inputImport = document.getElementById("inputImportBackup");
+      if (btnExport) {
+        btnExport.addEventListener("click", () => {
+          try {
+            const day = window.KULife?.today ? window.KULife.today() : new Date().toISOString().slice(0, 10);
+            const payload = { version: 2, exportedAt: new Date().toISOString(), state };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `kujunhi-backup-${day}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast("📤 백업 JSON 파일을 내보냈어요.");
+          } catch (err) {
+            showToast("백업 파일 생성에 실패했어요.");
+          }
+        });
+      }
+      if (btnImport && inputImport) {
+        btnImport.addEventListener("click", () => {
+          inputImport.value = "";
+          inputImport.click();
+        });
+        inputImport.addEventListener("change", async () => {
+          const file = inputImport.files?.[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            const restored = parsed?.state && parsed.state.profile ? parsed.state : parsed;
+            if (!restored?.profile || !Array.isArray(restored.experiences)) {
+              showToast("⚠️ 올바른 쿠준히 백업 JSON 형식이 아닙니다.");
+              return;
+            }
+            const base = createInitialState();
+            replaceProfile({
+              ...base,
+              ...restored,
+              profile: { ...base.profile, ...(restored.profile || {}) },
+              experiences: restored.experiences,
+              completedQuests: restored.completedQuests || {},
+              customQuests: Array.isArray(restored.customQuests) ? restored.customQuests : [],
+              aiQuests: Array.isArray(restored.aiQuests) ? restored.aiQuests : [],
+              questExpLedger: restored.questExpLedger && typeof restored.questExpLedger === "object" ? restored.questExpLedger : {},
+              semesterFocus: restored.semesterFocus || "balanced"
+            });
+            if ($("appMenu").open) $("appMenu").close();
+            showToast("📥 백업 JSON 데이터를 복원했어요!");
+          } catch {
+            showToast("⚠️ JSON 파일을 읽지 못했습니다. 형식을 확인해 주세요.");
+          }
+        });
+      }
 
       // Add Custom Quest
       el.btnAddCustomQuest.addEventListener("click", () => {

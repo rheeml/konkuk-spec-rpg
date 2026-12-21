@@ -175,7 +175,7 @@
       if(values.includes(selected))node.value=selected;
     };
     function draft(){
-      return {entryYear:year.value,department:dep.value,college:col.value,age:age.validity.valid?Number(age.value):null,ageType:unit.value,bulletinChoice:getState().profile.bulletinChoice,goals:getState().profile.goals};
+      return {entryYear:year.value||"2023",department:dep.value,college:col.value,age:age.validity.valid?Number(age.value):null,ageType:unit.value,bulletinChoice:getState().profile.bulletinChoice,goals:getState().profile.goals};
     }
     function updateNote(){
       const p=draft(), info=majors[p.department];
@@ -223,9 +223,9 @@
       const s=getState(),p=s.profile, next=draft(), name=next.department;
       if(!majors[name]||!next.age)return;
       p.grade=grade.value||estimate(next)+"학년 1학기";
-      Object.assign(p,next,{deptKey:code(name)});
+      Object.assign(p,next,{entryYear:next.entryYear||"2023",entryYearConfirmed:true,deptKey:code(name)});
       s.lastPlaybook=null;$("jsonPasteInput").value="";
-      preview=0;count=8;save();sync();dialog.close();render();go("viewGrad");
+      preview=0;count=8;save();sync();dialog.close();go("viewGrad");render();
       toast(name+" 쿠가 준비됐어요.");
     };
     $("targetForm").onsubmit=e=>{
@@ -261,7 +261,7 @@
       $("avatarTitle").title=gear;
       $("stageHeading").textContent=preview?`미리보기 · ${idx}단계`:`성장 도감 · ${now}/5`;
       $("backToKu").classList.toggle("hidden",!preview);
-      $("growthBook").innerHTML=[1,3,6,10,15].map((v,j)=>`<button type="button" data-stage="${j+1}" aria-label="${stages[j]} 레벨 ${v}부터" aria-pressed="${idx===j+1}"><img src="${KUAvatar.growth(j+1)}" alt=""><span>${j+1===now?"현재":"Lv."+v}</span></button>`).join("");
+      $("growthBook").innerHTML=[1,3,6,10,15].map((v,j)=>`<button type="button" data-stage="${j+1}" aria-label="${stages[j]} 레벨 ${v}부터" aria-pressed="${idx===j+1}"><img src="${KUAvatar.stageThumb?KUAvatar.stageThumb(college,j+1):KUAvatar.growth(j+1)}" alt=""><span>${j+1===now?"현재":"Lv."+v}</span></button>`).join("");
       KUAvatar.render($("kuViewport"),college,m.level,preview);
     }
     let targetKey="";

@@ -518,6 +518,27 @@ dialog::backdrop {
   padding: 10px 12px;
 }
 
+/* Consistent vertical centering for native <select> elements across modals and forms */
+select.select,
+.field select,
+.life select,
+#lifeSheet select {
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: normal;
+  vertical-align: middle;
+}
+
+.heroWarn {
+  background: rgba(254, 243, 199, 0.22);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  border-radius: 12px;
+  padding: 7px 10px;
+  color: #fef08a !important;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
 /* Preserve strict KU mascot ratio & original colors (zero filter distortion) */
 .hubBanner img,
 .welcome img,
@@ -525,6 +546,28 @@ dialog::backdrop {
   filter: none !important;
   object-fit: contain;
   aspect-ratio: auto;
+}
+
+/* Mobile Fluid Width (<= 480px) */
+@media (max-width: 480px) {
+  .app-shell {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand-sub {
+    display: none;
+  }
+  .status-pill-btn {
+    padding: 4px 7px 4px 8px;
+    font-size: 11px;
+    gap: 5px;
+  }
 }
 
 @media (max-width: 372px) {
@@ -540,5 +583,166 @@ dialog::backdrop {
   .nav-tab svg {
     width: 19px;
     height: 19px;
+  }
+}
+
+/* Tablet Workspace (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --shell-width: 720px;
+  }
+  .app-shell {
+    width: min(720px, calc(100% - 28px));
+    max-width: 720px;
+    margin: 14px auto;
+    border-radius: 28px;
+  }
+  #listingBody,
+  #careerItems,
+  #uniNoticeList,
+  #feedList,
+  .quest-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  #listingBody > button,
+  #listingBody > .blank,
+  #careerItems > button,
+  #careerItems > .blank,
+  #uniNoticeList > .emptyFeed,
+  #feedList > .emptyFeed {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Desktop Sidebar + 2-Column Main Workspace (>= 1024px) */
+@media (min-width: 1024px) {
+  :root {
+    --shell-width: 1180px;
+  }
+  .app-shell {
+    width: min(1180px, calc(100% - 48px));
+    max-width: 1180px;
+    margin: 20px auto;
+    min-height: calc(100vh - 40px);
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .app-header {
+    grid-column: 1 / -1;
+    border-radius: 30px 30px 0 0;
+    padding: 14px 24px;
+  }
+  .api-drawer,
+  #authBanner,
+  .auth-banner,
+  .auth-guest-banner {
+    grid-column: 1 / -1;
+  }
+  .bottom-nav {
+    grid-column: 1;
+    grid-row: 4;
+    position: sticky;
+    top: 82px;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: auto;
+    max-width: none;
+    margin: 18px 0 20px 18px;
+    padding: 12px 10px;
+    border-radius: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 15;
+  }
+  .nav-tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    min-height: 46px;
+    font-size: 13.5px;
+    font-weight: 750;
+  }
+  .nav-tab svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .app-main {
+    grid-column: 2;
+    grid-row: 4;
+    padding: 20px 24px 36px;
+    min-width: 0;
+  }
+  .toast-wrap {
+    bottom: 24px;
+  }
+  #studyContent {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  #studyContent > .metricsRow,
+  #studyContent > .alertBox,
+  #studyContent > #homeNoticeWidget,
+  #studyContent > button[data-open] {
+    grid-column: 1 / -1;
+  }
+  #viewStatus.active {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 16px;
+    align-items: start;
+  }
+  #viewStatus.active > .kuStage {
+    grid-column: 1;
+    grid-row: 1;
+    position: static;
+  }
+  #viewStatus.active > #careerCard {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #viewStatus.active > .board-card:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  #viewStatus.active > .board-card:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+  #listingBody,
+  #careerItems,
+  #uniNoticeList,
+  #feedList,
+  .quest-list,
+  .exp-log-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  #listingBody > button,
+  #listingBody > .blank,
+  #careerItems > button,
+  #careerItems > .blank,
+  #uniNoticeList > .emptyFeed,
+  #feedList > .emptyFeed {
+    grid-column: 1 / -1;
+  }
+  #homeNoticeWidget .notice-widget-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
   }
 }

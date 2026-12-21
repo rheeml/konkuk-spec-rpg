@@ -79,14 +79,79 @@
     const related=[...new Set(groups.filter(g=>g.slice(0,5).some(w=>has(text,w))).flat())].filter(w=>!direct.includes(w));
     return {direct,related};
   }
+  const genericWords=new Set(["관리","분석","기획","연구","설계","기술","개발","운영","지원"]);
+  const speakingRank={NONE:0,IL:1,IM1:2,IM2:3,IM3:4,IH:5,AL:6};
+  function evaluateEligibility(job,state,evidence){
+    const p=state.profile||{}, rows=state.experiences||[];
+    const fullText=[job.title,job.summary,job.description,...(job.tags||[])].filter(Boolean).join(" ");
+    const certText=rows.filter(e=>e.category==="자격증").map(e=>[e.title,e.result].join(" ")).join(" ");
+    const profileEvidence=[p.grade||"",...evidence].join(" ");
+    const penalties=[];
+
+    if(/석사\s*이상|박사\s*이상|석·?박사|대학원\s*졸업|석사\s*학위|박사\s*학위/i.test(fullText) &&
+       !/석사|박사|대학원/.test(profileEvidence)){
+      penalties.push({
+        code:"degree",label:"필수 학력 요건 미충족 (석사·박사 이상)",
+        fitDeduction:15,otherDeduction:0,cap:55,
+        reason:"대학원 학위(석사/박사 이상) 요건이 명시된 공고로, 학부 프로필 기준 직무 연결 -15점 및 총점 상한 55점을 적용했습니다."
+      });
+    }
+    if(/(?:경력\s*[1-9]\d?\s*년\s*이상|경력직\s*채용|경력\s*필수)/i.test(fullText) &&
+       !/신입|경력\s*무관|무관/.test(fullText) && !p.internshipDone && !rows.some(e=>e.category==="연구/인턴")){
+      penalties.push({
+        code:"experience",label:"필수 경력 요건 미충족",
+        fitDeduction:12,otherDeduction:0,cap:60,
+        reason:"경력 필수 공고이나 관련 실무·인턴 경험이 없어 직무 연결 -12점 및 총점 상한 60점을 적용했습니다."
+      });
+    }
+    const licenses=[
+      ["약사",/정규\s*약사|약사\s*면허|약사\s*모집/],
+      ["간호사",/간호사\s*면허|정규\s*간호사/],
+      ["수의사",/수의사\s*면허|전임\s*수의사/],
+      ["변호사",/변호사\s*자격/],
+      ["공인회계사",/공인회계사|CPA\s*필수/i]
+    ];
+    for(const [licName,re] of licenses){
+      if(re.test(fullText) && !has(certText,licName) && !has(profileEvidence,licName+" 면허")){
+        penalties.push({
+          code:"license_"+licName,label:`필수 면허·자격 미보유 (${licName})`,
+          fitDeduction:12,otherDeduction:0,cap:58,
+          reason:`${licName} 면허·자격이 필수인 직무로, 보유 자격증에 확인되지 않아 직무 연결 -12점 및 총점 상한 58점을 적용했습니다.`
+        });
+      }
+    }
+    const toeicReq=fullText.match(/TOEIC\s*(\d{3})\s*(?:점\s*)?이상/i);
+    if(toeicReq && Number(p.toeic||0)<Number(toeicReq[1])){
+      penalties.push({
+        code:"toeic",label:`어학 기준 미달 (TOEIC ${toeicReq[1]}+)`,
+        fitDeduction:0,otherDeduction:6,cap:null,
+        reason:`공고의 TOEIC ${toeicReq[1]}점 이상 기준 대비 현재 ${Number(p.toeic||0)}점으로 -6점을 감점했습니다.`
+      });
+    }
+    const opicReq=fullText.match(/OPIc\s*(IH|AL)\s*이상/i);
+    if(opicReq && (speakingRank[p.speaking]||0)<(speakingRank[opicReq[1].toUpperCase()]||5)){
+      penalties.push({
+        code:"opic",label:`스피킹 기준 미달 (OPIc ${opicReq[1].toUpperCase()}+)`,
+        fitDeduction:0,otherDeduction:6,cap:null,
+        reason:`공고의 OPIc ${opicReq[1].toUpperCase()} 이상 기준 대비 현재 ${p.speaking||"미입력"}으로 -6점을 감점했습니다.`
+      });
+    }
+    return penalties;
+  }
   // All points come from recorded experience and profile, never from planned courses, age or applications.
   function readiness(job,state){
-    const p=state.profile, rows=state.experiences||[], {direct,related}=keywords(job);
+    const p=state.profile||{}, rows=state.experiences||[], {direct,related}=keywords(job);
     const evidence=rows.map(e=>[e.title,e.role,e.result].join(" "));
     const hits=words=>words.map(w=>({word:w,ids:rows.filter((e,k)=>has(evidence[k],w)).map(e=>e.id)})).filter(r=>r.ids.length);
     const exact=hits(direct),near=hits(related);
     const linked=new Set([...exact,...near].flatMap(e=>e.ids));
-    const fit=Math.min(40,exact.length*10+Math.min(12,near.length*4)+Math.min(8,linked.size*4));
+    const specificExactPts=exact.filter(x=>!genericWords.has(x.word)).length*10;
+    const genericExactPts=Math.min(18,exact.filter(x=>genericWords.has(x.word)).length*6);
+    const rawFit=Math.min(40,specificExactPts+genericExactPts+Math.min(12,near.length*4)+Math.min(8,linked.size*4));
+    const penalties=evaluateEligibility(job,state,evidence);
+    const fitDeduction=penalties.reduce((s,x)=>s+(x.fitDeduction||0),0);
+    const otherDeduction=penalties.reduce((s,x)=>s+(x.otherDeduction||0),0);
+    const fit=Math.max(0,rawFit-fitDeduction);
     const completed=rows.filter(e=>e.category!=="자격증" && (e.result||"").trim() && e.result!=="핵심 성과 기록");
     const quantified=completed.filter(e=>/\d+(?:[.,]\d+)?\s*(?:%|명|건|회|팀|개|일|원|초|분|시간|점|위|개월|종|ms|배|편|행|km)/i.test(e.result));
     const work=Math.min(25,Math.min(15,completed.length*5)+Math.min(6,quantified.length*3)+(p.internshipDone||p.capstoneDone||rows.some(e=>e.category==="연구/인턴")?4:0));
@@ -94,7 +159,11 @@
     const cert=Math.min(10,certs.length*5)+(p.toeic>0||(p.speaking&&p.speaking!=="NONE")?5:0);
     const study=Math.round(limit(p.gpa,0,4.5)/4.5*12+Math.min(8,Math.max(0,p.majorCred||0)/6));
     const missing=direct.filter(w=>!exact.some(x=>x.word===w));
-    return {total:fit+work+cert+study,exact,near,missing,direct,completed:completed.length,quantified:quantified.length,certs:certs.length,
+    const rawTotal=Math.max(0,fit+work+cert+study-otherDeduction);
+    const caps=penalties.map(x=>x.cap).filter(c=>c!=null);
+    const capApplied=caps.length?Math.min(...caps):null;
+    const total=capApplied!=null?Math.min(capApplied,rawTotal):rawTotal;
+    return {total,rawTotal,capApplied,penalties,exact,near,missing,direct,completed:completed.length,quantified:quantified.length,certs:certs.length,
       parts:[["직무 연결",fit,40],["활동 성과",work,25],["학업",study,20],["자격·어학",cert,15]]};
   }
   function saveRecord(s,record){

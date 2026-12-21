@@ -24,7 +24,7 @@ body {background:#e4eee8;font-family:"Pretendard Variable",Pretendard,"Apple SD 
 .lifeHeading,.flexLine,.itemActions,.scoreLine,#toolBack{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lifeHeading h2{font-size:22px;font-weight:820;letter-spacing:-.065em;line-height:1.3}
 .life h3,#lifeSheet h3{font-size:16px;letter-spacing:-.045em;line-height:1.42;font-weight:800}
-.life select,.miniBtn {background:white;border:1px solid #d6e6dd;color:#165a3e;border-radius:12px;min-height:37px;padding:6px 9px;font-size:12px;font-weight:750}
+.life select,.miniBtn {background:white;border:1px solid #d6e6dd;color:#165a3e;border-radius:12px;min-height:37px;padding:0 10px;line-height:normal;font-size:12px;font-weight:750;box-sizing:border-box}
 .life a,.life button,#lifeSheet button,#appMenu button,#toolBack button{cursor:pointer;text-decoration:none;transition:background-color .16s,box-shadow .16s}
 .life button:active,#appMenu button:active,#lifeSheet button:active {transform:translateY(1px)}
 .primary,.secondary,.heroBtn,.plain,.danger,.myMajor,.x-btn,#toolBack button{border:0;background:none;color:var(--leaf);font-weight:750;font-size:13px;line-height:1.38;letter-spacing:-.025em;padding:0}
@@ -116,7 +116,8 @@ body {background:#e4eee8;font-family:"Pretendard Variable",Pretendard,"Apple SD 
 .search-box .lifeSearch:focus {background:#fff;border-color:#036b3f;outline:2px solid #036b3f24}
 .lifeSearch,.field textarea {width:100%;border:1px solid #d5e2da;background:#fff;color:var(--fg);font-size:14px;line-height:1.5;border-radius:13px;padding:10px 13px;resize:vertical}
 .lifeSearch:focus,.field textarea:focus {outline:2px solid #27895e}
-.chipStrip {display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px}
+.chipStrip {display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 12px 4px 2px;scroll-padding-inline:12px}
+.chipStrip::after {content:"";flex:0 0 8px}
 .chipStrip::-webkit-scrollbar {display:none}
 .chipStrip button {flex-shrink:0;border-radius:999px;padding:6px 12px;border:1px solid #dce8e1;background:#f7faf8;color:#415b4e;font-size:12px;font-weight:750;white-space:nowrap}
 .chipStrip button:hover {background:#ecf5f0}
@@ -199,6 +200,7 @@ body {background:#e4eee8;font-family:"Pretendard Variable",Pretendard,"Apple SD 
 #formNotice:empty {display:none}
 .toolGrid {display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:16px 0}
 .toolGrid button {background:#edf6f0;color:#16432f;min-height:52px;border:0;font-size:13px;font-weight:750;border-radius:14px}
+.toolGrid button:last-child:nth-child(odd) {grid-column:1 / -1}
 .toolGrid span {color:var(--leaf)}
 .field input[type=date]{min-width:0;max-width:100%}
 #profileDialog .welcome {min-height:105px;padding-block:10px}

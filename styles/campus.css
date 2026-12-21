@@ -17,7 +17,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,su
 .line {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .field {display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:750;color:#344d42;min-width:0}
-.field input,.field select {width:100%;height:42px;background:#fff;border:1px solid #cedbd3;padding:0 10px;border-radius:11px;font-size:14px;font-family:inherit;color:#183b2d;text-overflow:ellipsis}
+.field input,.field select {width:100%;height:42px;line-height:normal;background:#fff;border:1px solid #cedbd3;padding:0 11px;border-radius:11px;font-size:14px;font-family:inherit;color:#183b2d;text-overflow:ellipsis;box-sizing:border-box}
+.field select {padding-block:0;line-height:40px;vertical-align:middle}
 .field input:focus,.field select:focus {outline:2px solid #2b966b}
 dialog {padding:0;border:none;border-radius:26px;width:min(425px,94vw);max-height:94dvh;color:#1c3028;box-shadow:0 22px 90px #011d1638;overscroll-behavior:contain}
 dialog::backdrop {background:#062d20ad;backdrop-filter:blur(7px)}
@@ -72,7 +73,8 @@ summary {cursor:pointer;color:var(--ku-green);font-weight:700}
 .nav-tab.nav-center {font-weight:750}
 .feedTop a {color:#fff}
 #feedTools {display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #dfebe4;border-radius:18px;padding:12px;box-shadow:0 1px 3px #0e302905}
-#feedFilters {display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0;padding-bottom:1px}
+#feedFilters {display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0;padding:2px 12px 4px 2px;scroll-padding-inline:12px}
+#feedFilters::after {content:"";flex:0 0 8px}
 #feedFilters::-webkit-scrollbar {display:none}
 #feedFilters button {flex-shrink:0;background:#f7faf8;border:1px solid #dce8e1;font-size:12px;padding:6px 12px;border-radius:999px;font-weight:750;color:#415b4e;white-space:nowrap}
 #feedFilters button:hover {background:#ecf5f0}
@@ -144,7 +146,8 @@ input:not([type=checkbox]),select.select,textarea.textarea,.field input,.field s
 
 /* Unified Konkuk Multi-Board Notices Page & Widget */
 .feed-mode-switch {margin:2px 0}
-#uniNoticeCats {display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+#uniNoticeCats {display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 12px 4px 2px;scroll-padding-inline:12px}
+#uniNoticeCats::after {content:"";flex:0 0 8px}
 #uniNoticeCats::-webkit-scrollbar {display:none}
 #uniNoticeCats button {flex-shrink:0;display:inline-flex;align-items:center;gap:4px;background:#f7faf8;border:1px solid #dce8e1;font-size:12px;padding:6px 11px;border-radius:999px;font-weight:750;color:#415b4e;white-space:nowrap}
 #uniNoticeCats button:hover {background:#ecf5f0}

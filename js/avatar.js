@@ -21,6 +21,7 @@
   const art = window.KUArt || {};
   const image = college => art.college?.[entry(college)[0] - 1] || '';
   const growth = phase => art.growth?.[phase - 1] || '';
+  const stageThumb = (college, phase) => (Number(phase) === 4 ? (image(college) || growth(4)) : growth(phase));
   const theme = college => entry(college)[4];
   const stage = level => level >= 15 ? 5 : level >= 10 ? 4 : level >= 6 ? 3 : level >= 3 ? 2 : 1;
   const views = new WeakMap();
@@ -676,5 +677,5 @@
     const preview=Number(previewStage);
     view.update(college,Number(level)||1,Number.isInteger(preview)&&preview>=1&&preview<=5 ? preview : 0);
   }
-  window.KUAvatar=Object.freeze({render,image,growth,theme,stage,destroy:el=>views.get(el)?.destroy()});
+  window.KUAvatar=Object.freeze({render,image,growth,stageThumb,theme,stage,destroy:el=>views.get(el)?.destroy()});
 })();
