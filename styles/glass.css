@@ -1705,6 +1705,30 @@ select.select,
 }
 
 /* Status Tab: Quick Spec & Experience Registration Card */
+.status-spec-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.status-spec-fill-btn {
+  border: 1px solid var(--sp-rim);
+  background: rgba(19, 31, 50, 0.78);
+  color: var(--sp-ink-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.status-spec-fill-btn:hover {
+  border-color: rgba(147, 197, 253, 0.55);
+  color: #ffffff;
+  background: rgba(59, 130, 246, 0.18);
+}
 .status-spec-add-btn {
   border: 1px solid rgba(96, 165, 250, 0.55);
   background: var(--sp-blue);

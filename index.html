@@ -1813,7 +1813,10 @@
             <div>
               <h2 class="board-title">내 스펙 · 경험 등록</h2>
             </div>
-            <button type="button" id="btnStatusAddSpec" class="status-spec-add-btn">+ 직접 등록</button>
+            <div class="status-spec-head-actions">
+              <button type="button" id="btnFillDemoAccount" class="status-spec-fill-btn">임의 예시 채우기</button>
+              <button type="button" id="btnStatusAddSpec" class="status-spec-add-btn">+ 직접 등록</button>
+            </div>
           </div>
           <p class="status-spec-sub">자격증·학생회·공모전 우승·동아리·인턴 등 내 기록을 추가하면 5대 스탯·경험치·AI 공략집에 바로 반영돼요.</p>
           <div id="statusSpecChips" class="status-spec-chips" role="group" aria-label="유형별 빠른 등록">
@@ -4275,6 +4278,72 @@ ${jobText}
         renderAll();
         showToast(`⚔️ [${cat}] 퀘스트 등록 (+${exp} EXP)`);
       });
+
+      const btnFillDemoAccount = document.getElementById("btnFillDemoAccount");
+      if (btnFillDemoAccount) {
+        btnFillDemoAccount.addEventListener("click", () => {
+          const hasExisting = (state.experiences || []).length > 0 || (state.profile.totalCred || 0) > 0;
+          if (hasExisting && !confirm("현재 기록에 임의 예시 학점·과목·스펙·퀘스트를 채워 넣을까요?")) return;
+          const prevLv = computeMetrics(state).level;
+          const p = state.profile;
+          if (!p.department) {
+            p.department = "사회환경공학부";
+            p.college = "공과대학";
+            p.deptKey = "civil_abeek";
+          }
+          if (!p.entryYear) { p.entryYear = "2023"; p.entryYearConfirmed = true; }
+          if (!p.age) { p.age = 22; p.ageType = "full"; }
+          if (!p.grade || p.grade === "1학년 1학기") p.grade = "3학년 1학기";
+          p.totalCred = 53;
+          p.majorCred = 12;
+          p.liberalCred = 38;
+          p.designCred = 2;
+          p.gpa = 3.59;
+          p.majorGpa = 4.0;
+          p.planCred = 3;
+          p.expectedTermGpa = 4.5;
+          p.toeic = 825;
+          p.speaking = "IM3";
+          state.semesterCourses = {
+            "2학년 2학기": [
+              { name: "판타지영화읽기:판타지영화의이해,분석,활용", credits: 2, grade: "A+", isMajor: false },
+              { name: "기초측량학및실습", credits: 3, grade: "A+", isMajor: true },
+              { name: "수리학및실험", credits: 3, grade: "C+", isMajor: true },
+              { name: "토질역학및실험", credits: 3, grade: "A+", isMajor: true },
+              { name: "재료역학", credits: 3, grade: "A+", isMajor: true },
+              { name: "최신환경문제의이해", credits: 1, grade: "P", isMajor: false },
+              { name: "기초물리학", credits: 1, grade: "P", isMajor: false },
+              { name: "미적분의기초", credits: 1, grade: "P", isMajor: false },
+              { name: "생명과학의기초", credits: 1, grade: "P", isMajor: false },
+              { name: "화학의기초", credits: 1, grade: "P", isMajor: false },
+              { name: "수치해석", credits: 3, grade: "A+", isMajor: false }
+            ],
+            "3학년 1학기": [
+              { name: "상하수도공학및설계", credits: 3, grade: "예정", isMajor: true }
+            ]
+          };
+          const demoRecords = [
+            { id: "own-demo-drv1", kind: "certificate", own: true, title: "자동차운전면허 1종 보통", organization: "한국도로교통공단", status: "보유", appliedOn: "2024-02-15", role: "자격 취득", result: "운전면허 1종 보통 취득 (현장 이동 가능)" },
+            { id: "own-demo-exc", kind: "certificate", own: true, title: "굴착기운전기능사", organization: "한국산업인력공단", status: "취득", appliedOn: "2025-08-20", role: "국가기술자격", result: "건설기계 실기 합격 및 면허 발급" },
+            { id: "own-demo-council", kind: "council", own: true, title: "공과대학 학생회 기획국장", organization: "건국대학교 공과대학 학생회", status: "활동 완료", appliedOn: "2025-12-20", role: "기획국장 · 2025.03~12", result: "신입생 환영회·학부 행사 4회 기획, 참여자 320명 운영" },
+            { id: "own-demo-contest", kind: "contest", own: true, title: "K-water 빅데이터 물관리 공모전", organization: "한국수자원공사", status: "우승·입상", appliedOn: "2026-08-18", role: "모델링 팀장 · 2026.05~08", result: "최우수상 수상 · 시계열 예측 모델로 누수 탐지 정확도 18.4% 개선" },
+            { id: "own-demo-club", kind: "club", own: true, title: "교내 CAD·GIS 스터디 동아리 운영진", organization: "학술동아리", status: "활동 완료", appliedOn: "2026-06-25", role: "스터디장 · 2026.03~06", result: "부원 18명 주간 QGIS 실습 세션 10회 운영" },
+            { id: "own-demo-proj", kind: "experience", own: true, customLabel: "프로젝트", title: "기후변화물순환설계 팀프로젝트 (설계 2학점)", organization: "사회환경공학부", status: "완료", appliedOn: "2026-06-15", role: "SWMM 해석 · 2026.03~06", result: "일감호 유역 침수 시뮬레이션 및 LID 배치안 도출, 첨두유량 24% 저감" }
+          ];
+          demoRecords.forEach(r => window.KULife.saveRecord(state, { ...r, updated: Date.now() }));
+          const demoQuests = [
+            { id: "custom_demo_intern", category: "인턴", title: "하계 IPP 현장실습 지원서 작성", shortMeta: "고정 보상 +400 EXP · 직접 등록 퀘스트", desc: "유형별 고정 보상(+400 EXP) — 완료 시 즉시 EXP 반영", exp: QUEST_CATEGORY_EXP["인턴"], theme: "rose" },
+            { id: "custom_demo_cert", category: "자격·어학", title: "토목기사 필기 기출 3개년 풀이", shortMeta: "고정 보상 +260 EXP · 직접 등록 퀘스트", desc: "유형별 고정 보상(+260 EXP) — 완료 시 즉시 EXP 반영", exp: QUEST_CATEGORY_EXP["자격·어학"], theme: "gold" },
+            { id: "custom_demo_contest", category: "공모전", title: "2026 건국대 생성형 AI 활용 사례 공모전 제출", shortMeta: "고정 보상 +300 EXP · 직접 등록 퀘스트", desc: "유형별 고정 보상(+300 EXP) — 완료 시 즉시 EXP 반영", exp: QUEST_CATEGORY_EXP["공모전"], theme: "rose" }
+          ];
+          state.customQuests = state.customQuests || [];
+          demoQuests.forEach(q => { if (!state.customQuests.some(x => x.id === q.id)) state.customQuests.push(q); });
+          state.lastPlaybook = null;
+          saveState();
+          renderAll(prevLv);
+          showToast("임의 예시 데이터(학점·과목·스펙·퀘스트)를 채웠어요!");
+        });
+      }
 
       const btnStatusAddSpec = document.getElementById("btnStatusAddSpec");
       if (btnStatusAddSpec) {
