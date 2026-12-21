@@ -25,7 +25,7 @@
     const memo=(label,key,v,ph="",max=1200)=>`<label class="field">${label}<textarea name="${key}" maxlength="${max}" rows="3" placeholder="${e(ph)}">${e(v)}</textarea></label>`;
     const warn=msg=>{const node=$("formNotice");if(node){node.textContent=msg;node.scrollIntoView({block:"nearest"})}};
     const finish=(msg,previous)=>{if(!save()){warn("저장 공간을 확인해 주세요.");return}sheet.close();sync();render(previous);toast(msg)};
-    let active="viewQuests",home=active,identity=null, specSection="wein", filters={}, jobFilter="", jobStatus="all", jobSort="recommend", maxJobs=5;
+    let active="viewStatus",home=active,identity=null, specSection="wein", filters={}, jobFilter="", jobStatus="all", jobSort="recommend", maxJobs=5;
     const fresh=(sec="wein")=>({q:"",kind:sec==="cert"?"certificate":"all",saved:false,status:"all",include:false,matchStudent:false,sort:"recommend",limit:8});
     const filter=()=>filters[specSection]??=fresh(specSection);
     const searchIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`;

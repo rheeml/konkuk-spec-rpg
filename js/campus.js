@@ -227,7 +227,7 @@
       p.grade=grade.value||estimate(next)+"학년 1학기";
       Object.assign(p,next,{entryYear:next.entryYear||"2023",entryYearConfirmed:true,deptKey:code(name)});
       s.lastPlaybook=null;$("jsonPasteInput").value="";
-      preview=0;count=8;save();sync();dialog.close();go("viewQuests");render();
+      preview=0;count=8;save();sync();dialog.close();go("viewStatus");render();
       toast(name+" 쿠가 준비됐어요.");
     };
     if($("targetForm")){

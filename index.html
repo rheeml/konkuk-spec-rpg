@@ -1619,7 +1619,7 @@
            TAB 1: 퀘스트 (기존 졸업 탭 대체)
            ===================================================== -->
       <div id="toolBack" hidden><button type="button" data-act="back">‹ 돌아가기</button><button type="button" data-act="menu">내 쿠와 활동 ☰</button></div>
-      <section id="viewQuests" class="tab-view active" aria-label="퀘스트 보드">
+      <section id="viewQuests" class="tab-view" aria-label="퀘스트 보드">
         <!-- Quest Board -->
         <div class="board-card">
           <div class="board-head">
@@ -1678,7 +1678,7 @@
       <!-- =====================================================
            TAB 2: 상태창 (기본 홈 · 내 캐릭터 시트 · 스펙 수정)
            ===================================================== -->
-      <section id="viewStatus" class="tab-view" aria-label="내 상태창">
+      <section id="viewStatus" class="tab-view active" aria-label="내 상태창">
         <div class="kuStage">
           <div class="line"><div><span class="kicker" id="avatarCampus"></span><h2 id="avatarTitle">나의 쿠</h2></div><button type="button" data-profile class="lightPill">프로필 수정</button></div>
           <div id="kuViewport" aria-label="드래그로 돌리고 누르면 반응하는 쿠"></div>
@@ -2015,9 +2015,9 @@
     </main>
 
     <nav class="bottom-nav" aria-label="하단 메인 메뉴">
-      <button type="button" data-tab="viewQuests" class="nav-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>퀘스트</span><span id="navQuestBadge" class="nav-badge font-mono-num hidden"></span></button>
+      <button type="button" data-tab="viewQuests" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>퀘스트</span><span id="navQuestBadge" class="nav-badge font-mono-num hidden"></span></button>
       <button type="button" data-tab="viewNotices" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>공지사항</span></button>
-      <button type="button" data-tab="viewStatus" class="nav-tab nav-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>상태창</span></button>
+      <button type="button" data-tab="viewStatus" class="nav-tab nav-center active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>상태창</span></button>
       <button type="button" data-tab="viewSpec" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14v17H5zM9 2h6v4H9zM8 12l2 2 5-5M9 18h6"/></svg><span>스펙</span></button>
       <button type="button" data-tab="viewCareer" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12q9 4 18 0M12 13v3"/></svg><span>취업</span></button>
     </nav>
@@ -2266,7 +2266,7 @@
       }
 
       let state = loadState();
-      let activeTabId = "viewQuests";
+      let activeTabId = "viewStatus";
       let radarChartInstance = null;
       let activeQuestFilter = "all";
 
@@ -3796,7 +3796,7 @@ ${jobText}
         clearPlaybookError();
         el.jsonPasteInput.value="";
         renderAll();
-        switchTab("viewQuests");
+        switchTab("viewStatus");
         if(!state.profile.department)campus.openProfile();
       }
       el.btnLoadSample.addEventListener("click",()=>{
