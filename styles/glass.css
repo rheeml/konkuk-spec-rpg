@@ -1,125 +1,308 @@
 /* ==========================================================================
-   Liquid Glass & Soft Aurora Mesh UI Theme (Konkuk Deep Green Edition)
-   Inspired by modern frosted-glass mobile dashboards:
-   - Luminous pastel mesh-gradient backdrop (mint / sky / soft lavender-blush)
-   - Frosted translucent glass cards with crisp white specular rim highlights
-   - Pill search bars, circular frosted action buttons, concentric hero halos
-   - Floating Liquid Glass capsule bottom dock with glowing active pill
-   - Strict KU mascot compliance: zero filter distortion, object-fit: contain
+   Soft Light Neumorphism UI System (Konkuk Spec RPG)
+   Palette: #E0E5EC (surface), #FFFFFF (highlight), #A3B1C6 (shadow), #6D7F99 (slate accent)
+   Typography: Clean sans-serif | H1: 44px | H2: 28px | Body: 16px | LH: 1.5
+   Layout: 12-col extruded grid | 24px gutter | 32px margin | 28px soft geometry
+   Motion: 200ms ease-in-out | honors prefers-reduced-motion
+   Accessibility: WCAG AA+ slate text contrast, visible focus, non-color state cues
    ========================================================================== */
 
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.56);
-  --glass-bg-strong: rgba(255, 255, 255, 0.72);
-  --glass-bg-soft: rgba(255, 255, 255, 0.40);
-  --glass-border: rgba(255, 255, 255, 0.76);
-  --glass-border-subtle: rgba(255, 255, 255, 0.52);
-  --glass-shadow: 0 10px 30px rgba(24, 38, 52, 0.07), inset 0 1px 1px rgba(255, 255, 255, 0.88);
-  --glass-shadow-hover: 0 14px 36px rgba(18, 42, 36, 0.11), inset 0 1px 1px rgba(255, 255, 255, 0.94);
-  --glass-blur: blur(22px) saturate(165%);
-  --glass-fg: #122126;
-  --glass-sub: #4b5d63;
+  /* Core Neumorphic Palette */
+  --nm-bg: #E0E5EC;
+  --nm-hi: #FFFFFF;
+  --nm-sh: #A3B1C6;
+  --nm-accent: #6D7F99;
+
+  /* High-contrast neutral slate ink steps derived from #6D7F99 */
+  --nm-ink: #1F2D3D;        /* ~11.1:1 on #E0E5EC */
+  --nm-ink-2: #36475E;      /* ~7.4:1  on #E0E5EC */
+  --nm-ink-muted: #4A5B73;  /* ~5.3:1  on #E0E5EC */
+  --nm-ink-soft: #566882;   /* ~4.6:1  on #E0E5EC */
+
+  /* Soft 3D Extrusion & Recessed Wells */
+  --nm-out: 9px 9px 18px #A3B1C6, -9px -9px 18px #FFFFFF;
+  --nm-out-sm: 5px 5px 10px #A3B1C6, -5px -5px 10px #FFFFFF;
+  --nm-out-lift: 11px 11px 22px #A3B1C6, -11px -11px 22px #FFFFFF;
+  --nm-in: inset 6px 6px 12px #A3B1C6, inset -6px -6px 12px #FFFFFF;
+  --nm-in-sm: inset 3px 3px 6px #A3B1C6, inset -3px -3px 6px #FFFFFF;
+  --nm-rim: rgba(255, 255, 255, 0.56);
+  --nm-rim-dark: rgba(163, 177, 198, 0.45);
+
+  /* Geometry & Motion Tokens */
+  --nm-radius: 28px;
+  --nm-radius-md: 20px;
+  --nm-radius-sm: 14px;
+  --nm-dur: 200ms;
+  --nm-ease: ease-in-out;
+
+  /* Override upstream theme tokens so inline/legacy rules unify */
+  --ku-green: #4A5B73;
+  --ku-green-dark: #1F2D3D;
+  --ku-green-soft: #E0E5EC;
+  --ku-green-border: rgba(109, 127, 153, 0.45);
+  --bg-outer: #E0E5EC;
+  --bg-shell: #E0E5EC;
+  --bg-surface: #E0E5EC;
+  --bg-chip: #D6DCE5;
+  --border-hairline: rgba(163, 177, 198, 0.45);
+  --border-soft: rgba(163, 177, 198, 0.35);
+  --ink-primary: #1F2D3D;
+  --ink-secondary: #36475E;
+  --ink-muted: #4A5B73;
+  --accent-red: #6D7F99;
+  --accent-red-soft: #E0E5EC;
+  --accent-blue: #4A5B73;
+  --accent-blue-soft: #E0E5EC;
+  --fg: #1F2D3D;
+  --sub: #4A5B73;
+  --line: rgba(163, 177, 198, 0.42);
+  --leaf: #36475E;
+  --mint: #E0E5EC;
+  --forest: #1F2D3D;
+  --muted: #4A5B73;
+  --shell-width: 480px;
+  --shadow-shell: var(--nm-out);
+  --shadow-card: var(--nm-out-sm);
 }
 
-/* 1. Soft Pastel Aurora Mesh Background */
-body {
-  background-color: #e6ecf1;
-  background-image:
-    radial-gradient(ellipse 68% 48% at 12% 8%, rgba(114, 186, 224, 0.42) 0%, transparent 62%),
-    radial-gradient(ellipse 62% 52% at 88% 18%, rgba(214, 166, 212, 0.40) 0%, transparent 64%),
-    radial-gradient(ellipse 70% 55% at 78% 68%, rgba(162, 134, 214, 0.30) 0%, transparent 65%),
-    radial-gradient(ellipse 66% 52% at 16% 78%, rgba(102, 204, 162, 0.30) 0%, transparent 64%),
-    linear-gradient(165deg, #edf2f7 0%, #e9edf3 46%, #e7eef0 100%);
-  background-attachment: fixed;
-  color: var(--glass-fg);
+/* 1. Base Typography & Seamless Canvas */
+html, body {
+  background: var(--nm-bg) !important;
+  background-image: none !important;
+  color: var(--nm-ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
 }
 
+h1, h2, h3, h4, p {
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+h1:not(.brand-title) {
+  font-size: clamp(32px, 5vw, 44px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--nm-ink);
+}
+
+h2,
+.board-title,
+.lifeHeading h2,
+.feedTop h2,
+.kuStage h2,
+.welcome h2 {
+  font-size: clamp(22px, 4.2vw, 28px);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--nm-ink);
+}
+
+/* Accessible Focus & Reduced Motion */
+:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--nm-ink) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Global Interactive Motion Token */
+button,
+.btn,
+.nav-tab,
+.status-pill-btn,
+.icon-circle-btn,
+.lifeCard,
+.notice-card,
+.uniNoticeItem,
+.feedItem,
+.quest-card,
+.exp-log-card,
+.notice-widget-row,
+.strategy-btn,
+.preset-chip,
+.cta-banner,
+.toolGrid button,
+.chipStrip button,
+#feedFilters button,
+#uniNoticeCats button,
+.segments button,
+.specSubTabs button,
+#growthBook button {
+  transition: box-shadow var(--nm-dur) var(--nm-ease),
+              transform var(--nm-dur) var(--nm-ease),
+              background-color var(--nm-dur) var(--nm-ease),
+              color var(--nm-dur) var(--nm-ease),
+              border-color var(--nm-dur) var(--nm-ease);
+}
+
+/* 2. App Shell & Header */
 .app-shell {
-  background: transparent;
-  box-shadow: 0 0 60px rgba(20, 35, 50, 0.08);
+  background: var(--nm-bg) !important;
+  border: none !important;
+  box-shadow: var(--nm-out);
   position: relative;
 }
 
 .app-main {
-  background: transparent;
-  padding: 14px 16px calc(114px + env(safe-area-inset-bottom));
+  background: transparent !important;
+  padding: 20px 16px calc(114px + env(safe-area-inset-bottom));
+  gap: 24px;
 }
 
-/* 2. Frosted Floating Top Header */
+.tab-view {
+  gap: 24px;
+}
+
+.life,
+.lifeStack,
+#lifeForm {
+  gap: 20px;
+  font-size: 16px;
+  color: var(--nm-ink);
+}
+
 .app-header {
-  background: rgba(246, 249, 252, 0.54);
-  backdrop-filter: blur(24px) saturate(175%);
-  -webkit-backdrop-filter: blur(24px) saturate(175%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.68);
-  box-shadow: 0 4px 20px rgba(20, 36, 48, 0.04);
+  background: var(--nm-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid rgba(163, 177, 198, 0.35);
+  box-shadow: 0 6px 14px rgba(163, 177, 198, 0.45);
   padding: 12px 16px;
 }
 
 .ku-emblem {
   border-radius: 50%;
-  background: linear-gradient(135deg, #047948 0%, #035935 100%);
-  box-shadow: 0 6px 16px rgba(3, 107, 63, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  background: var(--nm-bg);
+  color: var(--nm-ink);
+  border: 1px solid var(--nm-rim);
+  box-shadow: var(--nm-out-sm);
 }
 
 .brand-title {
-  color: #102024;
-  letter-spacing: -0.03em;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--nm-ink);
+  letter-spacing: 0;
+  line-height: 1.3;
 }
 
 .brand-sub {
-  color: #51656c;
-}
-
-.status-pill-btn {
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.84);
-  box-shadow: 0 4px 14px rgba(16, 36, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.status-pill-btn:hover {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: rgba(3, 107, 63, 0.35);
+  color: var(--nm-ink-muted);
+  font-weight: 500;
 }
 
 .header-right {
-  gap: 5px;
+  gap: 8px;
+}
+
+.status-pill-btn {
+  background: var(--nm-bg);
+  border: 1px solid var(--nm-rim-dark);
+  box-shadow: var(--nm-out-sm);
+  color: var(--nm-ink);
+}
+
+.status-pill-btn:hover {
+  box-shadow: var(--nm-in-sm);
+  border-color: var(--nm-accent);
+}
+
+.status-pill-dot {
+  background: var(--nm-accent);
+  box-shadow: none;
+}
+
+.status-pill-lv {
+  background: var(--nm-ink-2);
+  color: var(--nm-hi);
 }
 
 .icon-circle-btn {
-  width: 32px;
-  height: 32px;
-  background: rgba(255, 255, 255, 0.58);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  box-shadow: 0 4px 14px rgba(18, 36, 44, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.92);
-  color: #162a2e;
+  width: 36px;
+  height: 36px;
+  background: var(--nm-bg);
+  border: 1px solid var(--nm-rim-dark);
+  box-shadow: var(--nm-out-sm);
+  color: var(--nm-ink);
 }
 
 .icon-circle-btn:hover {
-  background: rgba(255, 255, 255, 0.84);
-  border-color: rgba(255, 255, 255, 0.96);
-  transform: translateY(-1px);
+  box-shadow: var(--nm-in-sm);
+  transform: none;
 }
 
-/* Guest Banner — Soft Glass Pill Banner */
+.icon-circle-btn.has-key {
+  background: var(--nm-bg);
+  box-shadow: var(--nm-in-sm);
+  border-color: var(--nm-ink-2);
+  color: var(--nm-ink);
+}
+
+/* Guest Banner & API Drawer */
+.auth-banner,
 .auth-guest-banner {
-  background: rgba(255, 248, 232, 0.64) !important;
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+  background: var(--nm-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid var(--nm-rim-dark) !important;
+  color: var(--nm-ink-2) !important;
+  box-shadow: var(--nm-in-sm);
+}
+
+.auth-banner.logged-in,
+.auth-banner.conflict {
+  background: var(--nm-bg) !important;
+  border-bottom-color: var(--nm-rim-dark) !important;
+  color: var(--nm-ink) !important;
+}
+
+.auth-sync-pill {
+  background: var(--nm-bg);
+  border: 1px solid var(--nm-rim-dark);
+  box-shadow: var(--nm-out-sm);
+  color: var(--nm-ink-2);
+}
+
+.auth-banner-btn {
+  background: var(--nm-ink-2);
+  color: var(--nm-hi);
+  border: 1px solid var(--nm-rim-dark);
+  box-shadow: var(--nm-out-sm);
+}
+
+.auth-banner-btn.ghost {
+  background: var(--nm-bg);
+  color: var(--nm-ink);
 }
 
 .api-drawer {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+  background: var(--nm-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--nm-rim-dark);
+  box-shadow: var(--nm-in-sm);
 }
 
-/* 3. Frosted Glass Cards & Panels */
+/* 3. Soft Extruded Cards & Containers (28px Geometry) */
 .lifeCard,
 .board-card,
 .metricsRow,
@@ -128,394 +311,840 @@ body {
 .mini-status-card,
 .quest-card,
 .exp-card,
+.exp-log-card,
 .notice-card,
 .uniNoticeItem,
-.feedItem {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  box-shadow: var(--glass-shadow);
+.feedItem,
+.quick-bar,
+.fit-card,
+.strategy-card,
+.gap-item,
+.ocrRow {
+  background: var(--nm-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--nm-rim);
+  border-radius: var(--nm-radius);
+  box-shadow: var(--nm-out);
+  color: var(--nm-ink);
+}
+
+.lifeCard,
+.board-card {
+  padding: 24px;
 }
 
 .lifeCard:hover,
 .notice-card:hover,
 .uniNoticeItem:hover,
-.feedItem:hover {
-  background: rgba(255, 255, 255, 0.68);
-  border-color: rgba(255, 255, 255, 0.92);
-  box-shadow: var(--glass-shadow-hover);
+.feedItem:hover,
+.quest-card:hover,
+.exp-log-card:hover {
+  box-shadow: var(--nm-out-lift);
+  border-color: var(--nm-rim);
 }
 
 .notice-card.is-closed,
 .feedItem.is-closed {
-  background: rgba(246, 249, 250, 0.44);
-  border-color: rgba(255, 255, 255, 0.56);
+  background: var(--nm-bg) !important;
+  box-shadow: var(--nm-in-sm);
+  border-color: var(--nm-rim-dark);
+  opacity: 0.78;
+}
+
+.notice-card.is-closed .nc-title,
+.feedItem.is-closed .feedTitle {
+  color: var(--nm-ink-muted);
 }
 
 .metricsRow {
-  padding: 16px 4px;
+  padding: 20px 8px;
 }
 
 .metricsRow div + div {
-  border-left: 1px solid rgba(18, 42, 36, 0.08);
+  border-left: 1px solid var(--nm-rim-dark);
+}
+
+.metricsRow b {
+  color: var(--nm-ink);
+}
+
+.metricsRow div:last-child b {
+  color: var(--nm-ink-2);
+}
+
+.metricsRow small,
+.progressBlock small,
+.forecastFoot,
+.miniCopy,
+.fine p,
+.fine li,
+.ageLine {
+  color: var(--nm-ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .planRow {
   background: transparent;
-  border-top: 1px solid rgba(18, 42, 36, 0.08);
+  border-top: 1px solid var(--nm-rim-dark);
+  color: var(--nm-ink);
 }
 
+.planRow > b {
+  color: var(--nm-ink-2);
+}
+
+/* Recessed Note & Summary Wells */
 .softNote,
+.alertBox,
 .nc-guide,
-.notice-summary-list {
-  background: rgba(255, 255, 255, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-left: 3px solid #036b3f;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+.notice-summary-list,
+.helper-box,
+.star-box,
+.fit-subpanel,
+.mode-b-box,
+.ocrDrop,
+.ocrSummary {
+  background: var(--nm-bg) !important;
+  border: 1px solid var(--nm-rim-dark) !important;
+  border-left: 4px solid var(--nm-accent) !important;
+  border-radius: var(--nm-radius-md);
+  box-shadow: var(--nm-in-sm);
+  color: var(--nm-ink-2) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.alertBox {
+  border-left-color: var(--nm-ink) !important;
 }
 
 .notice-widget-row {
-  background: rgba(255, 255, 255, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 16px;
+  background: var(--nm-bg);
+  border: 1px solid var(--nm-rim);
+  border-radius: var(--nm-radius-sm);
+  box-shadow: var(--nm-out-sm);
 }
 
 .notice-widget-row:hover {
-  background: rgba(255, 255, 255, 0.74);
-  border-color: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--nm-in-sm);
+  border-color: var(--nm-rim-dark);
 }
 
-/* 4. Luminous Frosted Aurora Hero Cards */
+.notice-widget-title,
+.nc-title,
+.listing h3,
+.uni-title,
+.feedTitle {
+  color: var(--nm-ink);
+}
+
+.notice-widget-sub,
+.nc-meta,
+.itemBody,
+.nc-summary,
+.uni-src,
+.uni-date,
+.feedItem .line small {
+  color: var(--nm-ink-muted);
+}
+
+/* 4. Hero Panels (Seamless Soft Extruded Slate Architecture — High-Contrast Ink) */
 .studyHero,
 .jobHero,
 .hubBanner,
-.feedTop {
-  border-radius: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  box-shadow:
-    0 18px 38px rgba(10, 48, 36, 0.18),
-    inset 0 1px 1px rgba(255, 255, 255, 0.38);
+.feedTop,
+.welcome {
+  background: var(--nm-bg) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--nm-rim);
+  border-radius: var(--nm-radius);
+  box-shadow: var(--nm-out);
+  color: var(--nm-ink) !important;
+  padding: 24px;
 }
 
 .studyHero {
-  background:
-    radial-gradient(ellipse at 86% 24%, rgba(164, 132, 224, 0.46) 0%, transparent 56%),
-    radial-gradient(ellipse at 18% 92%, rgba(44, 186, 134, 0.42) 0%, transparent 58%),
-    linear-gradient(132deg, rgba(8, 72, 54, 0.90) 0%, rgba(18, 108, 76, 0.86) 54%, rgba(64, 78, 128, 0.84) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(118px, 38%, 210px);
+  align-items: center;
+  gap: 10px 16px;
 }
 
-.jobHero {
-  background:
-    radial-gradient(ellipse at 85% 32%, rgba(206, 124, 184, 0.44) 0%, transparent 55%),
-    radial-gradient(ellipse at 14% 88%, rgba(36, 168, 122, 0.38) 0%, transparent 58%),
-    linear-gradient(130deg, rgba(16, 66, 62, 0.90) 0%, rgba(48, 86, 108, 0.86) 55%, rgba(104, 68, 118, 0.85) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+#studyMain {
+  width: auto;
+  min-height: 132px;
 }
 
-.hubBanner.campusBlue {
-  background:
-    radial-gradient(ellipse at 88% 25%, rgba(182, 146, 224, 0.42) 0%, transparent 58%),
-    linear-gradient(130deg, rgba(24, 72, 108, 0.90) 0%, rgba(38, 102, 132, 0.86) 100%);
+#homeKu {
+  position: static;
+  width: 100%;
+  height: clamp(138px, 34vw, 182px);
 }
 
-.hubBanner.specMint,
-.feedTop {
-  background:
-    radial-gradient(ellipse at 90% 24%, rgba(154, 138, 220, 0.38) 0%, transparent 56%),
-    radial-gradient(ellipse at 12% 90%, rgba(46, 176, 124, 0.38) 0%, transparent 58%),
-    linear-gradient(128deg, rgba(6, 74, 52, 0.90) 0%, rgba(12, 114, 74, 0.86) 100%);
+#studyBar {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
+.studyHero::before,
+.jobHero::before,
+.hubBanner::before,
+.studyHero::after {
+  display: none;
+}
+
+.studyHero h3,
+.jobHero h3,
+.hubBanner h3,
+.feedTop h2,
+.welcome h2 {
+  color: var(--nm-ink) !important;
+}
+
+.studyHero p,
+#studyMain p,
+.jobHero p,
+.jobHero > small,
+.hubBanner small,
+.feedTop small,
+.feedTop .line:last-child,
+.welcome p,
+.welcome small,
+.kicker,
+.myMajor,
+#viewNotices .feedTop small,
+#viewNotices .feedTop #uniNoticePageInfo {
+  color: var(--nm-ink-2) !important;
+}
+
+.feedTop a {
+  color: var(--nm-ink);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.heroValue {
+  color: var(--nm-ink-2);
+}
+
+.heroValue strong {
+  font-size: clamp(34px, 6vw, 44px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--nm-ink);
 }
 
 .heroBtn,
-.feedTop .lightPill {
+.feedTop .lightPill,
+.lightPill {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.20);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  background: var(--nm-bg) !important;
+  border: 1px solid var(--nm-rim-dark) !important;
+  box-shadow: var(--nm-out-sm) !important;
+  color: var(--nm-ink) !important;
+  padding: 8px 14px;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .heroBtn:hover,
-.feedTop .lightPill:hover {
-  background: rgba(255, 255, 255, 0.30);
+.feedTop .lightPill:hover,
+.lightPill:hover {
+  box-shadow: var(--nm-in-sm) !important;
 }
 
-/* Concentric dashed ring halo on readiness score dial (matching reference clock dial) */
+/* Sculpted Neumorphic Progress Bars & Score Ring */
+.lifeTrack,
+#studyBar .lifeTrack,
+.bar-track,
+.stat-mini-bar {
+  background: var(--nm-bg) !important;
+  box-shadow: var(--nm-in-sm);
+  border: 1px solid var(--nm-rim-dark);
+  height: 10px;
+  border-radius: 999px;
+}
+
+.lifeTrack i,
+#studyBar .lifeTrack i,
+.bar-fill-ku,
+.stat-mini-fill {
+  background: linear-gradient(90deg, #6D7F99 0%, #4A5B73 100%) !important;
+}
+
+.lifeTrack b,
+#studyBar .lifeTrack b,
+.bar-fill-dark {
+  background: linear-gradient(90deg, #8F9EB3 0%, #6D7F99 100%) !important;
+}
+
+.stat-mini-fill.low {
+  background: repeating-linear-gradient(
+    -45deg,
+    #4A5B73,
+    #4A5B73 5px,
+    #8294AD 5px,
+    #8294AD 10px
+  ) !important;
+}
+
+#studyBar .flexLine {
+  color: var(--nm-ink-2);
+}
+
 .scoreRing {
-  position: relative;
-  box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.08);
-  outline: 1.5px dashed rgba(255, 255, 255, 0.42);
-  outline-offset: 6px;
+  background: conic-gradient(#4A5B73 var(--score), rgba(163, 177, 198, 0.35) 0) !important;
+  box-shadow: var(--nm-out-sm);
+  outline: none;
+  padding: 8px;
 }
 
 .scoreRing div {
-  background: rgba(16, 48, 46, 0.86);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--nm-bg) !important;
+  box-shadow: var(--nm-in-sm);
+  color: var(--nm-ink);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-/* 3D KU Stage — Airy Glass Pedestal */
+.scoreRing strong {
+  color: var(--nm-ink);
+  font-size: 32px;
+  letter-spacing: 0;
+}
+
+.scoreRing small {
+  color: var(--nm-ink-muted);
+}
+
+.heroWarn {
+  background: var(--nm-bg) !important;
+  border: 1px solid var(--nm-ink-2) !important;
+  border-left: 4px solid var(--nm-ink) !important;
+  box-shadow: var(--nm-in-sm);
+  border-radius: 14px;
+  padding: 8px 12px;
+  color: var(--nm-ink) !important;
+  font-weight: 700;
+}
+
+/* 3D KU Stage — Sculpted Soft Extruded Pedestal */
 .kuStage {
-  background:
-    radial-gradient(ellipse at 50% 34%, rgba(255, 255, 255, 0.85) 0%, transparent 62%),
-    linear-gradient(155deg, rgba(226, 246, 238, 0.68), rgba(212, 232, 244, 0.62));
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  border-radius: 26px;
-  box-shadow: var(--glass-shadow);
+  background: var(--nm-bg) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--nm-rim);
+  border-radius: var(--nm-radius);
+  box-shadow: var(--nm-out);
+  color: var(--nm-ink);
+  padding: 24px;
+}
+
+.kuStage .kicker,
+.stageLegend span {
+  color: var(--nm-ink-muted);
 }
 
 #growthBook button {
-  background: rgba(255, 255, 255, 0.56);
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  background: var(--nm-bg);
+  border: 1px solid var(--nm-rim-dark);
+  box-shadow: var(--nm-out-sm);
   border-radius: 14px;
+  color: var(--nm-ink-2);
+}
+
+#growthBook button:hover {
+  box-shadow: var(--nm-in-sm);
 }
 
 #growthBook button[aria-pressed="true"] {
-  background: rgba(255, 255, 255, 0.90);
-  border-color: #036b3f;
-  box-shadow: 0 4px 12px rgba(3, 107, 63, 0.14);
+  background: var(--nm-bg);
+  box-shadow: var(--nm-in);
+  border: 2px solid var(--nm-ink);
+  color: var(--nm-ink);
+  font-weight: 800;
 }
 
-/* 5. Pill Glass Search Bars, Filter Chips, Segments & Buttons */
+/* Character Sheet Hero & Radar Well */
+.char-hero {
+  background: var(--nm-bg) !important;
+  border: 1px solid var(--nm-rim-dark);
+  border-radius: var(--nm-radius-md);
+  box-shadow: var(--nm-in-sm);
+}
+
+.avatar-ring {
+  background: var(--nm-bg);
+  border: 1px solid var(--nm-rim);
+  box-shadow: var(--nm-out-sm);
+}
+
+.avatar-inner {
+  background: var(--nm-bg);
+  box-shadow: var(--nm-in-sm);
+  color: var(--nm-ink);
+}
+
+.avatar-lv-badge {
+  background: var(--nm-ink);
+  color: var(--nm-hi);
+  border-color: var(--nm-bg);
+}
+
+.kpi-box,
+.radar-wrap,
+.strategy-box {
+  background: var(--nm-bg) !important;
+  border: 1px solid var(--nm-rim-dark);
+  border-radius: var(--nm-radius-md);
+  box-shadow: var(--nm-in-sm);
+}
+
+.kpi-label,
+.kpi-sub {
+  color: var(--nm-ink-muted);
+}
+
+.kpi-val,
+.kpi-val.ku {
+  color: var(--nm-ink);
+}
+
+/* 5. Recessed Inputs & Tactile Controls */
 .search-box .lifeSearch,
-.lifeSearch {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.60);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  box-shadow: inset 0 1px 2px rgba(16, 36, 42, 0.04);
+.lifeSearch,
+.input,
+.select,
+.textarea,
+.field input,
+.field select,
+.api-input,
+.auth-input,
+.quick-bar select,
+.life select,
+.ocrTitleInput,
+.ocrRowControls select,
+.ocrRowControls input[type=number] {
+  background: var(--nm-bg) !important;
+  border: 1px solid var(--nm-rim-dark) !important;
+  box-shadow: var(--nm-in-sm) !important;
+  color: var(--nm-ink) !important;
+  border-radius: 14px;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.search-box .lifeSearch {
+  border-radius: 999px !important;
+}
+
+.search-box svg {
+  color: var(--nm-ink-muted);
 }
 
 .search-box .lifeSearch:focus,
-.lifeSearch:focus {
-  background: rgba(255, 255, 255, 0.86);
-  border-color: rgba(3, 107, 63, 0.45);
-  outline: 2px solid rgba(3, 107, 63, 0.18);
+.lifeSearch:focus,
+.input:focus,
+.select:focus,
+.textarea:focus,
+.field input:focus,
+.field select:focus,
+.api-input:focus,
+.auth-input:focus {
+  background: var(--nm-bg) !important;
+  border-color: var(--nm-ink) !important;
+  box-shadow: var(--nm-in) !important;
 }
 
-.segments {
-  background: rgba(255, 255, 255, 0.44);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 999px;
-  padding: 4px;
-  box-shadow: inset 0 1px 2px rgba(18, 36, 44, 0.04);
+.check-row {
+  background: var(--nm-bg);
+  border: 1px solid var(--nm-rim-dark);
+  box-shadow: var(--nm-in-sm);
+  border-radius: var(--nm-radius-sm);
 }
 
-.segments button {
-  border-radius: 999px;
-  color: #465d63;
+input[type="checkbox"] {
+  accent-color: var(--nm-ink-2);
 }
 
-.segments button[aria-pressed="true"] {
-  background: rgba(255, 255, 255, 0.88);
-  color: #036b3f;
-  box-shadow: 0 4px 14px rgba(16, 42, 36, 0.09);
+/* Segmented Control Trays */
+.segments,
+.specSubTabs,
+.auth-seg {
+  background: var(--nm-bg) !important;
+  border: 1px solid var(--nm-rim-dark) !important;
+  box-shadow: var(--nm-in-sm) !important;
+  border-radius: 999px !important;
+  padding: 5px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-.specSubTabs {
-  background: rgba(255, 255, 255, 0.46);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.74);
-  border-radius: 999px;
-  padding: 4px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.74);
+.segments button,
+.specSubTabs button,
+.auth-seg-btn {
+  border-radius: 999px !important;
+  color: var(--nm-ink-muted);
+  background: transparent;
+  font-weight: 600;
+  min-height: 40px;
 }
 
-.specSubTabs button {
-  border-radius: 999px;
-  min-height: 38px;
-  padding: 7px 6px;
-  font-size: 13.5px;
-  color: #4b6166;
+.segments button:hover,
+.specSubTabs button:hover,
+.auth-seg-btn:hover {
+  color: var(--nm-ink);
+  box-shadow: var(--nm-out-sm);
 }
 
-.specSubTabs button[aria-pressed="true"] {
-  background: linear-gradient(135deg, #036b3f 0%, #098552 100%);
-  color: #fff;
-  box-shadow: 0 6px 16px rgba(3, 107, 63, 0.28);
+.segments button[aria-pressed="true"],
+.specSubTabs button[aria-pressed="true"],
+.auth-seg-btn.active {
+  background: var(--nm-bg) !important;
+  color: var(--nm-ink) !important;
+  font-weight: 800;
+  border: 1px solid var(--nm-rim) !important;
+  box-shadow: var(--nm-out-sm) !important;
 }
 
 .specSubTabs button[aria-pressed="true"]::after {
   display: none;
 }
 
+/* Filter Chips & Strategy Buttons (Non-Color State Cues + Hover Inset Press) */
 .chipStrip button,
 #feedFilters button,
 #uniNoticeCats button,
 .filter-pill,
 .icon-pill-btn,
 .sort-select,
-.miniBtn {
-  background: rgba(255, 255, 255, 0.56) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.80) !important;
+.miniBtn,
+.preset-chip,
+.strategy-btn,
+.ref-link {
+  background: var(--nm-bg) !important;
+  border: 1px solid var(--nm-rim-dark) !important;
   border-radius: 999px !important;
-  color: #243b3e !important;
-  box-shadow: 0 2px 8px rgba(18, 36, 44, 0.04);
+  color: var(--nm-ink-2) !important;
+  box-shadow: var(--nm-out-sm) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.strategy-btn,
+.ref-link {
+  border-radius: 14px !important;
+}
+
+.chipStrip button:hover,
+#feedFilters button:hover,
+#uniNoticeCats button:hover,
+.filter-pill:hover,
+.icon-pill-btn:hover,
+.miniBtn:hover,
+.preset-chip:hover,
+.strategy-btn:hover,
+.ref-link:hover {
+  box-shadow: var(--nm-in-sm) !important;
+  color: var(--nm-ink) !important;
 }
 
 .chipStrip button[aria-pressed="true"],
 #feedFilters button[aria-pressed="true"],
-#uniNoticeCats button[aria-pressed="true"] {
-  background: linear-gradient(135deg, #102a24 0%, #1d473a 100%) !important;
-  border-color: rgba(255, 255, 255, 0.25) !important;
-  color: #fff !important;
-  box-shadow: 0 5px 14px rgba(16, 42, 36, 0.22);
+#uniNoticeCats button[aria-pressed="true"],
+.strategy-btn[aria-pressed="true"] {
+  background: var(--nm-bg) !important;
+  box-shadow: var(--nm-in) !important;
+  border: 2px solid var(--nm-ink) !important;
+  color: var(--nm-ink) !important;
+  font-weight: 800 !important;
+}
+
+.strategy-btn[aria-pressed="true"] strong::before {
+  content: "✓ ";
 }
 
 .filter-pill:has(input:checked) {
-  background: rgba(226, 247, 236, 0.78) !important;
-  border-color: rgba(3, 107, 63, 0.35) !important;
-  color: #036b3f !important;
+  background: var(--nm-bg) !important;
+  box-shadow: var(--nm-in-sm) !important;
+  border-color: var(--nm-ink) !important;
+  color: var(--nm-ink) !important;
+  font-weight: 800;
 }
 
+/* Primary, Secondary, Ghost & Disabled Buttons (Clear Pressed vs Disabled Separation) */
 .primary,
-.btn-ku {
-  background: linear-gradient(135deg, #036b3f 0%, #08824e 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+.btn-ku,
+.btn-dark,
+.cta-banner,
+.cta-banner.ku,
+.quest-toggle-btn,
+.listing .primary.wide,
+.listing .primary.wide.is-picked {
+  background: var(--nm-ink-2) !important;
+  color: var(--nm-hi) !important;
+  border: 1px solid rgba(31, 45, 61, 0.25) !important;
   border-radius: 14px;
-  box-shadow: 0 6px 16px rgba(3, 107, 63, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: var(--nm-out-sm);
 }
 
 .primary:hover,
-.btn-ku:hover {
-  background: linear-gradient(135deg, #025934 0%, #066e41 100%);
+.btn-ku:hover,
+.btn-dark:hover,
+.cta-banner:hover,
+.quest-toggle-btn:hover,
+.listing .primary.wide:hover {
+  background: var(--nm-ink) !important;
+  box-shadow: inset 2px 2px 5px rgba(15, 23, 34, 0.45);
+  filter: none;
+}
+
+.cta-banner-sub {
+  color: #E0E5EC;
+}
+
+.cta-banner-pill {
+  background: var(--nm-bg);
+  color: var(--nm-ink);
+  border: 1px solid var(--nm-rim);
 }
 
 .secondary,
-.btn-ghost {
-  background: rgba(255, 255, 255, 0.60);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+.btn-ghost,
+.auth-dup-btn {
+  background: var(--nm-bg) !important;
+  border: 1px solid var(--nm-rim-dark) !important;
   border-radius: 14px;
-  color: #154032;
+  color: var(--nm-ink) !important;
+  box-shadow: var(--nm-out-sm);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .secondary:hover,
-.btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.85);
+.btn-ghost:hover,
+.auth-dup-btn:hover {
+  box-shadow: var(--nm-in-sm);
+  background: var(--nm-bg) !important;
 }
 
-.listing .primary.wide {
-  background: linear-gradient(135deg, #132c25 0%, #1d4438 100%);
-  border-radius: 14px;
-}
-
+.quest-toggle-btn.done,
 .listing .primary.wide.is-picked {
-  background: linear-gradient(135deg, #036b3f 0%, #098552 100%);
+  background: var(--nm-bg) !important;
+  color: var(--nm-ink) !important;
+  border: 2px solid var(--nm-ink) !important;
+  box-shadow: var(--nm-in-sm) !important;
 }
 
-/* 6. Floating Liquid Glass Bottom Capsule Dock (Signature Element!) */
+button:disabled,
+.btn:disabled,
+.feedItem button[disabled] {
+  background: #D7DDE6 !important;
+  color: var(--nm-ink-soft) !important;
+  border: 1px dashed rgba(109, 127, 153, 0.55) !important;
+  box-shadow: none !important;
+  opacity: 0.72 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+/* Monochrome Soft Badges, Pills & Tier Chips (Non-color borders + crisp contrast) */
+.pill,
+.pill-ku,
+.live-badge,
+.soft-tag,
+.dark-tag,
+.count-pill,
+.token,
+.savedState,
+.dday-pill,
+.uni-cat-badge,
+.tier-badge,
+.balance-pill,
+.grad-chip,
+.exp-pill,
+.cite-badge,
+.wordTags span,
+.feedItem .tags span,
+.nc-age-chip,
+.ocrTag,
+.ocrCheck {
+  background: var(--nm-bg) !important;
+  color: var(--nm-ink-2) !important;
+  border: 1px solid var(--nm-rim-dark) !important;
+  box-shadow: var(--nm-out-sm);
+}
+
+.exp-pill,
+.cite-valid,
+.dark-tag,
+.tier-Challenger {
+  background: var(--nm-ink-2) !important;
+  color: var(--nm-hi) !important;
+  border-color: var(--nm-ink) !important;
+}
+
+.grad-chip.warn,
+.balance-pill.imbalanced,
+.dday-pill.tone-urgent,
+.cite-invalid,
+.ocrRow.dropped,
+.ocrTag.drop,
+.error-box {
+  background: var(--nm-bg) !important;
+  color: var(--nm-ink) !important;
+  border: 1.5px solid var(--nm-ink) !important;
+  box-shadow: var(--nm-in-sm);
+}
+
+.dot-red,
+.dot-green {
+  background: var(--nm-ink-2);
+}
+
+.fit-score-badge {
+  background: var(--nm-ink-2);
+  color: var(--nm-hi);
+  box-shadow: var(--nm-out-sm);
+}
+
+/* 6. Floating Soft Extruded Bottom Dock / Desktop Left Sidebar */
 .bottom-nav {
   position: fixed;
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: max(14px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   width: min(calc(100% - 24px), calc(var(--shell-width, 480px) - 24px));
   max-width: calc(var(--shell-width, 480px) - 24px);
-  border-radius: 999px;
+  border-radius: var(--nm-radius);
   padding: 6px;
-  gap: 4px;
-  background: rgba(246, 250, 252, 0.62);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  box-shadow:
-    0 14px 36px rgba(14, 34, 42, 0.14),
-    0 2px 8px rgba(14, 34, 42, 0.06),
-    inset 0 1px 1px rgba(255, 255, 255, 0.94);
+  gap: 6px;
+  background: var(--nm-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--nm-rim) !important;
+  box-shadow: var(--nm-out) !important;
 }
 
 .nav-tab {
   min-height: 52px;
-  border-radius: 999px;
-  color: #465b61;
+  border-radius: 22px;
+  color: var(--nm-ink-muted);
   background: transparent;
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  border: 1px solid transparent;
+  font-weight: 600;
 }
 
 .nav-tab:hover {
-  background: rgba(255, 255, 255, 0.44);
-  color: #122a24;
+  background: var(--nm-bg);
+  box-shadow: var(--nm-in-sm);
+  color: var(--nm-ink);
 }
 
 .nav-tab.active,
 .nav-tab.nav-center.active {
-  background: linear-gradient(135deg, rgba(3, 107, 63, 0.92) 0%, rgba(16, 148, 98, 0.92) 100%);
-  color: #ffffff;
-  box-shadow:
-    0 6px 18px rgba(3, 107, 63, 0.34),
-    inset 0 1px 1px rgba(255, 255, 255, 0.42);
+  background: var(--nm-bg) !important;
+  color: var(--nm-ink) !important;
+  font-weight: 800;
+  border: 1px solid var(--nm-ink-2) !important;
+  box-shadow: var(--nm-in) !important;
 }
 
 .nav-tab.nav-center:not(.active) {
-  background: rgba(255, 255, 255, 0.46);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  color: #036b3f;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: var(--nm-ink-muted);
 }
 
 .toast-wrap {
-  bottom: calc(82px + env(safe-area-inset-bottom));
+  bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
 .toast {
-  background: rgba(18, 34, 32, 0.84);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--nm-ink);
+  color: var(--nm-hi);
+  border: 1px solid var(--nm-rim);
   border-radius: 999px;
   padding: 10px 18px;
+  box-shadow: var(--nm-out-sm);
 }
 
-/* 7. Frosted Glass Modals & Dialogs */
-dialog {
-  background: rgba(247, 251, 252, 0.86);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.86);
-  border-radius: 28px;
-  box-shadow: 0 24px 64px rgba(12, 32, 40, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.92);
+.toast.levelup {
+  background: var(--nm-ink-2);
+  border: 2px solid var(--nm-hi);
 }
 
-dialog::backdrop {
-  background: rgba(14, 30, 36, 0.34);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+/* 7. Soft Extruded Modals & Dialogs */
+dialog,
+#authDialog,
+#lifeSheet,
+#appMenu,
+#ocrDialog {
+  background: var(--nm-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--nm-rim) !important;
+  border-radius: var(--nm-radius) !important;
+  box-shadow: 16px 16px 32px #A3B1C6, -16px -16px 32px #FFFFFF !important;
+  color: var(--nm-ink) !important;
+}
+
+dialog::backdrop,
+#authDialog::backdrop,
+#ocrDialog::backdrop {
+  background: rgba(31, 45, 61, 0.36);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.x-btn,
+.auth-close-btn {
+  background: var(--nm-bg);
+  border: 1px solid var(--nm-rim-dark);
+  box-shadow: var(--nm-out-sm);
+  color: var(--nm-ink);
+}
+
+.x-btn:hover,
+.auth-close-btn:hover {
+  box-shadow: var(--nm-in-sm);
 }
 
 .toolGrid button {
-  background: rgba(255, 255, 255, 0.64);
-  border: 1px solid rgba(255, 255, 255, 0.86);
-  border-radius: 18px;
-  box-shadow: 0 4px 14px rgba(18, 36, 44, 0.05);
+  background: var(--nm-bg);
+  border: 1px solid var(--nm-rim-dark);
+  border-radius: var(--nm-radius-sm);
+  box-shadow: var(--nm-out-sm);
+  color: var(--nm-ink);
 }
 
 .toolGrid button:hover {
-  background: rgba(255, 255, 255, 0.90);
+  box-shadow: var(--nm-in-sm);
+}
+
+.toolGrid span {
+  color: var(--nm-ink-2);
+}
+
+.ocrActions {
+  background: var(--nm-bg);
+  border-top: 1px solid var(--nm-rim-dark);
 }
 
 .app-disclaimer {
-  background: rgba(255, 255, 255, 0.42);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 16px;
-  padding: 10px 12px;
+  background: var(--nm-bg);
+  border: 1px solid var(--nm-rim-dark);
+  border-radius: var(--nm-radius-md);
+  box-shadow: var(--nm-in-sm);
+  color: var(--nm-ink-muted);
+  padding: 14px 16px;
 }
 
 /* Consistent vertical centering for native <select> elements across modals and forms */
@@ -523,20 +1152,11 @@ select.select,
 .field select,
 .life select,
 #lifeSheet select {
-  padding-top: 0;
-  padding-bottom: 0;
-  line-height: normal;
+  height: auto;
+  min-height: 38px;
+  padding: 8px 10px;
+  line-height: 1.35;
   vertical-align: middle;
-}
-
-.heroWarn {
-  background: rgba(254, 243, 199, 0.22);
-  border: 1px solid rgba(253, 224, 71, 0.45);
-  border-radius: 12px;
-  padding: 7px 10px;
-  color: #fef08a !important;
-  font-weight: 700;
-  line-height: 1.45;
 }
 
 /* Preserve strict KU mascot ratio & original colors (zero filter distortion) */
@@ -548,6 +1168,10 @@ select.select,
   aspect-ratio: auto;
 }
 
+/* =========================================================================
+   8. Responsive 12-Column Soft Extruded Grid System
+   ========================================================================= */
+
 /* Mobile Fluid Width (<= 480px) */
 @media (max-width: 480px) {
   .app-shell {
@@ -556,6 +1180,16 @@ select.select,
     margin: 0;
     border-radius: 0;
     box-shadow: none;
+  }
+  .lifeCard,
+  .board-card,
+  .studyHero,
+  .jobHero,
+  .hubBanner,
+  .feedTop,
+  .kuStage {
+    padding: 16px;
+    border-radius: 22px;
   }
 }
 
@@ -574,7 +1208,7 @@ select.select,
   .bottom-nav {
     width: calc(100% - 14px);
     padding: 5px;
-    gap: 2px;
+    gap: 3px;
   }
   .nav-tab {
     min-height: 48px;
@@ -586,16 +1220,20 @@ select.select,
   }
 }
 
-/* Tablet Workspace (768px - 1023px) */
+/* Tablet Workspace (768px - 1023px): 24px gutter, symmetric 2-column grid */
 @media (min-width: 768px) and (max-width: 1023px) {
   :root {
-    --shell-width: 720px;
+    --shell-width: 740px;
   }
   .app-shell {
-    width: min(720px, calc(100% - 28px));
-    max-width: 720px;
-    margin: 14px auto;
-    border-radius: 28px;
+    width: min(740px, calc(100% - 32px));
+    max-width: 740px;
+    margin: 24px auto;
+    border-radius: var(--nm-radius);
+    overflow: hidden;
+  }
+  .app-main {
+    padding: 24px 24px calc(114px + env(safe-area-inset-bottom));
   }
   #listingBody,
   #careerItems,
@@ -604,7 +1242,7 @@ select.select,
   .quest-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 24px;
     align-items: start;
   }
   #listingBody > button,
@@ -617,51 +1255,58 @@ select.select,
   }
 }
 
-/* Desktop Sidebar + 2-Column Main Workspace (>= 1024px) */
+/* Desktop 12-Column Extruded Grid (>= 1024px): 24px gutter, 32px margin, 28px spacing */
 @media (min-width: 1024px) {
   :root {
-    --shell-width: 1180px;
+    --shell-width: 1280px;
   }
   .app-shell {
-    width: min(1180px, calc(100% - 48px));
-    max-width: 1180px;
-    margin: 20px auto;
-    min-height: calc(100vh - 40px);
-    border-radius: 30px;
-    background: rgba(255, 255, 255, 0.24);
-    border: 1px solid rgba(255, 255, 255, 0.65);
+    width: min(1280px, calc(100% - 64px));
+    max-width: 1280px;
+    margin: 32px auto;
+    padding: 28px;
+    min-height: calc(100vh - 64px);
+    border-radius: var(--nm-radius);
+    background: var(--nm-bg) !important;
+    box-shadow: var(--nm-out);
     display: grid;
-    grid-template-columns: 224px minmax(0, 1fr);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: 24px;
+    row-gap: 28px;
     align-items: start;
   }
   .app-header {
     grid-column: 1 / -1;
-    border-radius: 30px 30px 0 0;
-    padding: 14px 24px;
+    border-radius: var(--nm-radius);
+    border: 1px solid var(--nm-rim);
+    box-shadow: var(--nm-out-sm);
+    padding: 16px 24px;
+    position: static;
   }
   .api-drawer,
   #authBanner,
   .auth-banner,
   .auth-guest-banner {
     grid-column: 1 / -1;
+    border-radius: var(--nm-radius-md);
   }
   .bottom-nav {
-    grid-column: 1;
+    grid-column: 1 / span 3;
     grid-row: 4;
     position: sticky;
-    top: 82px;
+    top: 28px;
     left: auto;
     bottom: auto;
     transform: none;
     width: auto;
     max-width: none;
-    margin: 18px 0 20px 18px;
-    padding: 12px 10px;
-    border-radius: 26px;
+    margin: 0;
+    padding: 16px 12px;
+    border-radius: var(--nm-radius);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 10px;
     z-index: 15;
   }
   .nav-tab {
@@ -669,9 +1314,10 @@ select.select,
     justify-content: flex-start;
     gap: 12px;
     padding: 12px 16px;
-    min-height: 46px;
-    font-size: 13.5px;
-    font-weight: 750;
+    min-height: 48px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 18px;
   }
   .nav-tab svg {
     width: 20px;
@@ -679,19 +1325,27 @@ select.select,
     flex-shrink: 0;
   }
   .app-main {
-    grid-column: 2;
+    grid-column: 4 / span 9;
     grid-row: 4;
-    padding: 20px 24px 36px;
+    padding: 0 0 12px;
     min-width: 0;
+    gap: 28px;
+  }
+  .tab-view {
+    gap: 28px;
   }
   .toast-wrap {
-    bottom: 24px;
+    bottom: 28px;
   }
   #studyContent {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
     align-items: start;
+  }
+  #studyContent > .lifeCard,
+  #studyContent > .board-card {
+    grid-column: span 6;
   }
   #studyContent > .metricsRow,
   #studyContent > .alertBox,
@@ -701,21 +1355,21 @@ select.select,
   }
   #viewStatus.active {
     display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    gap: 16px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
     align-items: start;
   }
   #viewStatus.active > .kuStage {
-    grid-column: 1;
+    grid-column: 1 / span 5;
     grid-row: 1;
     position: static;
   }
   #viewStatus.active > #careerCard {
-    grid-column: 1;
+    grid-column: 1 / span 5;
     grid-row: 2;
   }
   #viewStatus.active > .board-card:nth-child(3) {
-    grid-column: 2;
+    grid-column: 6 / span 7;
     grid-row: 1 / span 2;
   }
   #viewStatus.active > .board-card:nth-child(4) {
@@ -728,9 +1382,17 @@ select.select,
   .quest-list,
   .exp-log-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
     align-items: start;
+  }
+  #listingBody > *,
+  #careerItems > *,
+  #uniNoticeList > *,
+  #feedList > *,
+  .quest-list > *,
+  .exp-log-list > * {
+    grid-column: span 6;
   }
   #listingBody > button,
   #listingBody > .blank,
@@ -742,7 +1404,10 @@ select.select,
   }
   #homeNoticeWidget .notice-widget-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+  }
+  #homeNoticeWidget .notice-widget-list > * {
+    grid-column: span 4;
   }
 }
