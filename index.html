@@ -3206,11 +3206,15 @@
         const listEl = document.getElementById("statusSpecList");
         if (!listEl) return;
         const exps = state.experiences || [];
-        if (!exps.length) {
+        const linkedIds = new Set(exps.map(e => e.sourceRecord).filter(Boolean));
+        const ongoing = Object.values(state.tracked || {})
+          .filter(rec => rec && !linkedIds.has(rec.id))
+          .sort((a, b) => (b.updated || 0) - (a.updated || 0));
+        if (!exps.length && !ongoing.length) {
           listEl.innerHTML = `<div class="status-spec-empty">아직 등록된 스펙·경험이 없어요. 위 유형 버튼을 눌러 바로 추가해 보세요!</div>`;
           return;
         }
-        listEl.innerHTML = exps.slice().reverse().map(exp => `
+        const expHtml = exps.slice().reverse().map(exp => `
           <div class="status-spec-item">
             <div class="status-spec-item-top">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
@@ -3220,9 +3224,24 @@
               </div>
               <button type="button" class="btn btn-xs btn-ghost" data-status-spec-edit="${escapeHtml(exp.id)}">${exp.sourceRecord ? "수정" : "삭제"}</button>
             </div>
-            ${exp.result ? `<p class="status-spec-item-res">${escapeHtml(exp.result)}</p>` : ""}
+            ${exp.role || exp.result ? `<p class="status-spec-item-res">${escapeHtml([exp.role, exp.result].filter(Boolean).join(" · "))}</p>` : ""}
           </div>
         `).join("");
+        const labelMap = (window.KULife && window.KULife.labels) || {};
+        const ongoingHtml = ongoing.map(rec => `
+          <div class="status-spec-item">
+            <div class="status-spec-item-top">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+                <span class="soft-tag">${escapeHtml(labelMap[rec.kind] || rec.kind || "활동")}</span>
+                <span class="ku-tag">${escapeHtml(rec.status || "진행 중")}</span>
+                <strong class="status-spec-item-title">${escapeHtml(rec.title)}</strong>
+              </div>
+              <button type="button" class="btn btn-xs btn-ghost" data-status-tracked-edit="${escapeHtml(rec.id)}">수정</button>
+            </div>
+            ${rec.role || rec.result ? `<p class="status-spec-item-res">${escapeHtml([rec.role, rec.result].filter(Boolean).join(" · "))}</p>` : ""}
+          </div>
+        `).join("");
+        listEl.innerHTML = ongoingHtml + expHtml;
       }
 
       /* Clean Experience Log Cards */
@@ -4302,8 +4321,8 @@ ${jobText}
           p.majorGpa = 3.97;
           p.planCred = 3;
           p.expectedTermGpa = 4.5;
-          p.toeic = 825;
-          p.speaking = "IM3";
+          p.toeic = 0;
+          p.speaking = "IH";
           state.semesterCourses = {
             "1학년 1학기": [
               { name: "미적분학", credits: 3, grade: "A0", isMajor: false },
@@ -4350,26 +4369,26 @@ ${jobText}
               { name: "상하수도공학및설계", credits: 3, grade: "예정", isMajor: true }
             ]
           };
+          state.tracked = {};
+          state.experiences = [];
+          state.nextExpNum = 1;
           const demoRecords = [
-            { id: "own-demo-drv1", kind: "certificate", own: true, title: "자동차운전면허 1종 보통", organization: "한국도로교통공단", status: "보유", appliedOn: "2024-02-15", role: "자격 취득", result: "운전면허 1종 보통 취득 (현장 이동 가능)" },
-            { id: "own-demo-exc", kind: "certificate", own: true, title: "굴착기운전기능사", organization: "한국산업인력공단", status: "취득", appliedOn: "2025-08-20", role: "국가기술자격", result: "건설기계 실기 합격 및 면허 발급" },
-            { id: "own-demo-council", kind: "council", own: true, title: "공과대학 학생회 기획국장", organization: "건국대학교 공과대학 학생회", status: "활동 완료", appliedOn: "2025-12-20", role: "기획국장 · 2025.03~12", result: "신입생 환영회·학부 행사 4회 기획, 참여자 320명 운영" },
-            { id: "own-demo-contest", kind: "contest", own: true, title: "K-water 빅데이터 물관리 공모전", organization: "한국수자원공사", status: "우승·입상", appliedOn: "2026-08-18", role: "모델링 팀장 · 2026.05~08", result: "최우수상 수상 · 시계열 예측 모델로 누수 탐지 정확도 18.4% 개선" },
-            { id: "own-demo-club", kind: "club", own: true, title: "교내 CAD·GIS 스터디 동아리 운영진", organization: "학술동아리", status: "활동 완료", appliedOn: "2026-06-25", role: "스터디장 · 2026.03~06", result: "부원 18명 주간 QGIS 실습 세션 10회 운영" },
-            { id: "own-demo-proj", kind: "experience", own: true, customLabel: "프로젝트", title: "기후변화물순환설계 팀프로젝트 (설계 2학점)", organization: "사회환경공학부", status: "완료", appliedOn: "2026-06-15", role: "SWMM 해석 · 2026.03~06", result: "일감호 유역 침수 시뮬레이션 및 LID 배치안 도출, 첨두유량 24% 저감" }
+            { id: "own-demo-taeyeon", kind: "club", own: true, title: "태연 (태권도 동아리)", organization: "건국대학교", status: "활동 중", appliedOn: "2023-03-02", role: "부원 · 1학년~현재 (2023.03~현재)", result: "1학년부터 현재까지 태권도 동아리 꾸준한 활동" },
+            { id: "own-demo-bbold", kind: "club", own: true, title: "B-bold (학과 학술동아리)", organization: "사회환경공학부", status: "활동 완료", appliedOn: "2026-09-01", role: "2학년 2학기 (2026.09~12)", result: "2학년 2학기 학과 학술동아리 활동" },
+            { id: "own-demo-kuai", kind: "contest", own: true, title: "2026 건국대 생성형 AI 활용 사례 공모전", organization: "건국대학교 융합혁신교육센터", status: "준비 중", appliedOn: "2026-12-21", role: "진행 중 · 2026.12", result: "건국대 스펙 육성 RPG(쿠준히) 개발 및 출품 준비 중" },
+            { id: "own-demo-com1", kind: "certificate", own: true, title: "컴퓨터활용능력 1급", organization: "대한상공회의소", status: "취득", role: "국가기술자격", result: "보유" },
+            { id: "own-demo-drv1", kind: "certificate", own: true, title: "자동차운전면허 1종 보통", organization: "한국도로교통공단", status: "보유", role: "운전면허", result: "1종 보통 보유" },
+            { id: "own-demo-tos", kind: "certificate", own: true, title: "토익스피킹 IH", organization: "ETS / YBM", status: "보유", role: "어학 성적", result: "TOEIC Speaking IH 보유" }
           ];
           demoRecords.forEach(r => window.KULife.saveRecord(state, { ...r, updated: Date.now() }));
           const demoQuests = [
-            { id: "custom_demo_intern", category: "인턴", title: "하계 IPP 현장실습 지원서 작성", shortMeta: "고정 보상 +400 EXP · 직접 등록 퀘스트", desc: "유형별 고정 보상(+400 EXP) — 완료 시 즉시 EXP 반영", exp: QUEST_CATEGORY_EXP["인턴"], theme: "rose" },
-            { id: "custom_demo_cert", category: "자격·어학", title: "토목기사 필기 기출 3개년 풀이", shortMeta: "고정 보상 +260 EXP · 직접 등록 퀘스트", desc: "유형별 고정 보상(+260 EXP) — 완료 시 즉시 EXP 반영", exp: QUEST_CATEGORY_EXP["자격·어학"], theme: "gold" },
             { id: "custom_demo_contest", category: "공모전", title: "2026 건국대 생성형 AI 활용 사례 공모전 제출", shortMeta: "고정 보상 +300 EXP · 직접 등록 퀘스트", desc: "유형별 고정 보상(+300 EXP) — 완료 시 즉시 EXP 반영", exp: QUEST_CATEGORY_EXP["공모전"], theme: "rose" }
           ];
-          state.customQuests = state.customQuests || [];
-          demoQuests.forEach(q => { if (!state.customQuests.some(x => x.id === q.id)) state.customQuests.push(q); });
+          state.customQuests = demoQuests;
           state.lastPlaybook = null;
           saveState();
           renderAll(prevLv);
-          showToast("임의 예시 데이터(학점·과목·스펙·퀘스트)를 채웠어요!");
+          showToast("예시 데이터(성적표·동아리·공모전·자격증)를 반영했어요!");
         });
       }
 
@@ -4388,6 +4407,11 @@ ${jobText}
       const statusSpecList = document.getElementById("statusSpecList");
       if (statusSpecList) {
         statusSpecList.addEventListener("click", (e) => {
+          const tBtn = e.target.closest("[data-status-tracked-edit]");
+          if (tBtn) {
+            life.editRecord(tBtn.dataset.statusTrackedEdit);
+            return;
+          }
           const btn = e.target.closest("[data-status-spec-edit]");
           if (!btn) return;
           const id = btn.dataset.statusSpecEdit;
