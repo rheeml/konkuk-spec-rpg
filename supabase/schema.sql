@@ -112,3 +112,30 @@ drop policy if exists "Users can delete own state" on public.user_app_states;
 create policy "Users can delete own state"
   on public.user_app_states for delete to authenticated
   using ((select auth.uid()) = user_id);
+
+-- 5) 건국대 통합 공지사항 테이블 ((source, source_id) 유니크 키로 중복 방지)
+create table if not exists public.notices (
+  id bigserial primary key,
+  source text not null,
+  source_id text not null,
+  category text not null,
+  title text not null,
+  summary_lines jsonb not null default '[]'::jsonb,
+  url text not null,
+  published_at text,
+  created_at timestamptz not null default now(),
+  unique (source, source_id)
+);
+
+create index if not exists idx_notices_published_desc
+  on public.notices (published_at desc nulls last, created_at desc);
+
+create index if not exists idx_notices_category
+  on public.notices (category);
+
+alter table public.notices enable row level security;
+
+drop policy if exists "Anyone can read notices" on public.notices;
+create policy "Anyone can read notices"
+  on public.notices for select to anon, authenticated
+  using (true);

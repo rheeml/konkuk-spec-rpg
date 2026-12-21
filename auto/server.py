@@ -10,12 +10,12 @@ import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = {"js/path-core.js", "js/life.js", "js/auth.js", "styles/life.css", "styles/auth.css",
-          "data/bulletins.json", "data/wein.json", "data/careers.json",
+PUBLIC = {"js/path-core.js", "js/life.js", "js/auth.js", "js/notices.js", "styles/life.css", "styles/auth.css",
+          "data/bulletins.json", "data/wein.json", "data/careers.json", "data/notices.json",
           "index.html", "data/majors.json", "data/feed.json", "data/friend_presets.json",
           "data/offline.js", "data/dept_urls.json", "styles/campus.css", "js/campus.js",
           "assets/ku.js", "assets/three.min.js", "js/avatar.js", "vendor/chart.umd.js"}
@@ -40,6 +40,7 @@ def periodic_refresh(hours):
         with CRAWL_LOCK:
             changed = False
             for name, args, seconds in (
+                ("통합공지", ["-m", "auto.notices.collector", "--limit", "10"], 180),
                 ("알림", [str(BOT), "--all-departments", "--no-ai"], 360),
                 ("채용", [str(ROOT / "auto/careers.py"), "--details", "12"], 180),
             ):
@@ -97,10 +98,62 @@ class LocalHandler(BaseHTTPRequestHandler):
     def valid_host(self):
         return self.headers.get("Host") in [f"{name}:{self.server.server_port}" for name in ("localhost", "127.0.0.1")]
 
+    def query_notices_api(self, query_string):
+        """Serve paginated, filtered notices from SQLite (or JSON snapshot fallback). Never live-crawls."""
+        params = parse_qs(query_string)
+        category = (params.get("category") or [""])[0].strip()
+        q = (params.get("q") or [""])[0].strip()
+        try:
+            page = max(1, int((params.get("page") or ["1"])[0]))
+            limit = max(1, min(50, int((params.get("limit") or ["10"])[0])))
+        except ValueError:
+            return self.send_data(400, {"error": "잘못된 페이지 파라미터입니다."})
+
+        db_path = ROOT / "data" / "notices.db"
+        if db_path.is_file():
+            sys.path.insert(0, str(ROOT))
+            from auto.notices.store import query_sqlite
+            return self.send_data(200, query_sqlite(db_path=db_path, category=category, q=q, page=page, limit=limit))
+
+        snap_path = ROOT / "data" / "notices.json"
+        if not snap_path.is_file():
+            return self.send_data(200, {"updatedAt": "", "total": 0, "page": 1, "limit": limit, "totalPages": 1, "categories": [], "items": []})
+        snap = json.loads(snap_path.read_text(encoding="utf-8"))
+        all_items = snap.get("items", [])
+        counts = {}
+        for row in all_items:
+            c = row.get("category", "기타")
+            counts[c] = counts.get(c, 0) + 1
+        filtered = []
+        ql = q.lower()
+        for row in all_items:
+            if category and category != "전체" and row.get("category") != category:
+                continue
+            if ql:
+                hay = " ".join([row.get("title", ""), row.get("category", ""), row.get("source", ""), *(row.get("summary_lines") or [])]).lower()
+                if ql not in hay:
+                    continue
+            filtered.append(row)
+        total = len(filtered)
+        total_pages = max(1, (total + limit - 1) // limit)
+        start = (page - 1) * limit
+        return self.send_data(200, {
+            "updatedAt": snap.get("updatedAt", ""),
+            "total": total,
+            "page": page,
+            "limit": limit,
+            "totalPages": total_pages,
+            "categories": [{"name": k, "count": v} for k, v in sorted(counts.items(), key=lambda x: -x[1])],
+            "items": filtered[start:start + limit],
+        })
+
     def do_GET(self):
         if not self.valid_host():
             return self.send_data(403, {})
-        name = urlsplit(self.path).path.removeprefix("/") or "index.html"
+        parsed = urlsplit(self.path)
+        if parsed.path == "/api/notices":
+            return self.query_notices_api(parsed.query)
+        name = parsed.path.removeprefix("/") or "index.html"
         if name not in PUBLIC or not (ROOT / name).is_file():
             return self.send_data(404, {})
         mime = {".js": "text/javascript", ".html": "text/html", ".json": "application/json",

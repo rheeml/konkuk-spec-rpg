@@ -132,7 +132,26 @@
           <p>전공과 설계 중 큰 부족분에 교양과 MSC 중 큰 부족분을 더하고, 총학점 부족분과 비교해 더 큰 값으로 최소 학기를 계산합니다. 남은 학점이 모두 평점 산정 과목이라고 가정합니다. 과목 개설, 선수 과목, 인정 구분과 전공필수·졸업시험·논문·졸업인증 등은 학교에서 별도 확인하세요. 졸업 판정용이 아닙니다.</p>
           <p>수강 계획은 학과와 입학 연도별로 보관합니다. 예상 성적은 실제 상태창과 취업 점수에 합산하지 않습니다.</p>
         </details>
+        <div id="homeNoticeWidget"></div>
         ${open("viewQuests","나의 퀘스트 보기 ›","secondary")}`;
+      if(window.KUNotices && $("homeNoticeWidget")){
+        const snap=window.KU_DATA?.notices;
+        if(snap?.items?.length && !$("homeNoticeWidget").children.length){
+          const items=snap.items.slice(0,3);
+          const catCls={"학사":"cat-haksa","장학":"cat-janghak","취창업":"cat-career","국제":"cat-global","학생":"cat-student","일반":"cat-general","도서관":"cat-library","현장실습":"cat-field","eCampus":"cat-ecampus"};
+          $("homeNoticeWidget").innerHTML=`<section class="lifeCard notice-widget">
+            <div class="list-header">
+              <div class="list-header-title"><h3>건국대 최근 공지</h3><span class="count-pill">${snap.items.length}건</span></div>
+              ${open("viewNotices","전체 보기 ›","plain")}
+            </div>
+            <div class="notice-widget-list">${items.map(it=>`<a class="notice-widget-row" href="${e(C.safeLink(it.url))}" target="_blank" rel="noopener noreferrer">
+              <div class="nc-head"><span class="uni-cat-badge ${catCls[it.category]||"cat-general"}">${e(it.category)}</span><span class="uni-date">${e(date(it.published_at)||"날짜 확인")}</span></div>
+              <strong class="notice-widget-title">${e(it.title)}</strong>
+              ${it.summary_lines?.[0]?`<span class="notice-widget-sub">${e(it.summary_lines[0])}</span>`:""}
+            </a>`).join("")}</div>
+          </section>`;
+        }
+      }
     }
     function updatePlan(change,msg){
       const s=S(); s.semesters||={};

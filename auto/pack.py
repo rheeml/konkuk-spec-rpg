@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 PHONE_RE = re.compile(r"(?:02|010|043|031|070|15\d\d|16\d\d)[-\s.)]*\d{3,4}[-\s.]*\d{4}|(?:450|2049|840)[-\s.]\d{4}")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-STUDENT_ID_RE = re.compile(r"\b20[12]\d{5}\b")
+STUDENT_ID_RE = re.compile(r"\b20[12]\d{5,7}\b")
 
 
 def mask_pii(value):
@@ -38,6 +38,8 @@ def collect():
     source["majors"] = data("majors")
     source["boards"] = data("dept_urls")
     source["feed"] = data("feed")
+    notices_path = ROOT / "data" / "notices.json"
+    source["notices"] = data("notices") if notices_path.is_file() else {"updatedAt": "", "total": 0, "items": []}
     for name in ("bulletins", "wein", "careers"):
         source[name] = data(name)
     if set(source["boards"]) != set(source["majors"]):

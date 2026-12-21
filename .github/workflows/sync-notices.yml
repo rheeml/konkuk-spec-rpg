@@ -1,0 +1,49 @@
+name: Sync Konkuk Notices
+
+on:
+  schedule:
+    # 2시간마다 건국대 주요 게시판(K2Web, 상허기념도서관, 현장실습, eCampus) 신규 공지 동기화
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect-notices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lxml
+        run: pip install --no-cache-dir lxml
+
+      - name: Run modular Konkuk notice collector
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            python -m auto.notices.collector --limit 10 --sync-supabase
+          else
+            python -m auto.notices.collector --limit 10
+          fi
+          python auto/pack.py
+
+      - name: Commit updated notice snapshot if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/notices.json data/offline.js
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(notices): sync Konkuk multi-board notices snapshot"
+            git push
+          else
+            echo "No notice changes detected."
+          fi
