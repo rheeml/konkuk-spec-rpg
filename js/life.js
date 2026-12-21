@@ -109,7 +109,10 @@
           <div class="flexLine"><h3>수강 계획</h3>${btn("base",base.total?"기이수 성적 수정":"기이수 성적 입력")}</div>
           <p class="miniCopy">${plan.courses.length?`수강 ${report.attempted}학점 · 취득 예상 ${gained}학점`:"예상 등급을 넣어 학기와 누적 평점을 계산해 보세요."}</p>
           ${entries}
-          ${btn("course","＋ 과목 추가","primary")}
+          <div class="planBtnRow">
+            ${btn("course","＋ 과목 추가","primary")}
+            ${btn("ocrTranscript","📷 성적표 사진","secondary")}
+          </div>
           <div class="flexLine forecastFoot"><span>${p.graded==null?"평점 계산에 취득학점 사용":"기존 평점 반영 "+p.graded+"학점"}</span>${btn("plan","목표 "+Number(report.target).toFixed(2)+" 수정")}</div>
           ${verified?`<p class="softNote">${hint} ${goalCopy}</p>`:""}
         </section>
@@ -161,6 +164,7 @@
     function baseline(){
       const s=S(),p=s.profile,r=metrics().rule;
       form("기이수 성적",`<p class="miniCopy">성적증명서에 있는 누적 값만 입력하세요. 상태창과 함께 저장돼요.</p>
+        ${btn("ocrTranscript","📷 성적조회 사진으로 자동 입력","secondary")}
         <div class="pair">
           ${num("총 취득학점","totalCred",p.totalCred,300,0,0.5)}
           ${num("현재 평점 / 4.5","gpa",p.gpa,4.5,0,0.01)}
@@ -616,6 +620,44 @@
         case "goals":profileStats(true);break;
         case "annualMajor":annualMajor();break;
         case "base":baseline();break;
+        case "ocrTranscript":{
+          const p=s.profile, r=metrics().rule;
+          window.KUOcr?.openDialog({
+            mode:"transcript",
+            isAbeek:!!r.isAbeek,
+            escape:e,
+            toast,
+            onApplyTranscript:(sum)=>{
+              p.totalCred=sum.totalCred;
+              p.majorCred=sum.majorCred;
+              p.liberalCred=sum.liberalCred;
+              p.gpa=sum.gpa;
+              p.graded=sum.graded;
+              if(r.isAbeek){p.designCred=sum.designCred;p.mscCred=sum.mscCred;}
+              if(sum.engCourses>0)p.engCourses=sum.engCourses;
+              clearJob();
+              if(sheet.open)sheet.close();
+              save();sync();render();
+            }
+          });
+          break;
+        }
+        case "ocrPlan":{
+          const r=metrics().rule;
+          window.KUOcr?.openDialog({
+            mode:"plan",
+            isAbeek:!!r.isAbeek,
+            escape:e,
+            toast,
+            onApplyPlan:(added)=>{
+              const courses=[...loadPlan(s).courses,...added];
+              s.semesters||={};
+              s.semesters[regKey(s.profile)]={...loadPlan(s),courses};
+              save();sync();render();
+            }
+          });
+          break;
+        }
         case "plan":goal();break;
         case "course":course(id);break;
         case "dropCourse":updatePlan({courses:loadPlan(s).courses.filter((_,i)=>i!==Number(id))},"과목을 제외했어요.");break;
