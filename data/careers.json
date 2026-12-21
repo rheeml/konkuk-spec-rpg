@@ -2120,6 +2120,138 @@
         "생태"
       ],
       "summary": "준비 예시 · 공개 생물다양성 자료에서 동물 분포도 작성하기"
+    },
+    {
+      "id": "cert-drv-1b",
+      "type": "certificate",
+      "title": "자동차운전면허 1종 보통",
+      "source": "한국도로교통공단",
+      "organization": "한국도로교통공단",
+      "url": "https://www.safedriving.or.kr/",
+      "deadline": null,
+      "tags": ["운전면허", "면허", "현장실무", "토목", "시공"],
+      "summary": "필수·기본 면허 · 현장 이동·영업·시공 직무에서 자주 확인하는 기본 운전면허"
+    },
+    {
+      "id": "cert-drv-2b",
+      "type": "certificate",
+      "title": "자동차운전면허 2종 보통",
+      "source": "한국도로교통공단",
+      "organization": "한국도로교통공단",
+      "url": "https://www.safedriving.or.kr/",
+      "deadline": null,
+      "tags": ["운전면허", "면허", "생활자격"],
+      "summary": "필수·기본 면허 · 승용차·일반 출퇴근 및 외부 업무 이동에 활용"
+    },
+    {
+      "id": "cert-drv-1l",
+      "type": "certificate",
+      "title": "자동차운전면허 1종 대형",
+      "source": "한국도로교통공단",
+      "organization": "한국도로교통공단",
+      "url": "https://www.safedriving.or.kr/",
+      "deadline": null,
+      "tags": ["운전면허", "대형면허", "물류", "현장실무"],
+      "summary": "특수·대형 면허 · 대형 승합·특수차량 운전 및 물류·건설·공공 현장 우대"
+    },
+    {
+      "id": "cert-7862",
+      "type": "certificate",
+      "title": "굴착기운전기능사",
+      "source": "Q-Net",
+      "organization": "한국산업인력공단",
+      "url": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=7862",
+      "deadline": null,
+      "tags": ["굴착기", "중장비", "건설기계", "토목", "시공", "현장"],
+      "summary": "건설기계 국가기술자격 · 토목·건설·조경·현장 운영 직무 실무 자격"
+    },
+    {
+      "id": "cert-7875",
+      "type": "certificate",
+      "title": "지게차운전기능사",
+      "source": "Q-Net",
+      "organization": "한국산업인력공단",
+      "url": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=7875",
+      "deadline": null,
+      "tags": ["지게차", "중장비", "건설기계", "물류", "제조", "현장"],
+      "summary": "건설기계 국가기술자격 · 물류센터·제조·건설 현장 자재 운반 실무 자격"
+    },
+    {
+      "id": "cert-7866",
+      "type": "certificate",
+      "title": "로더운전기능사",
+      "source": "Q-Net",
+      "organization": "한국산업인력공단",
+      "url": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=7866",
+      "deadline": null,
+      "tags": ["로더", "중장비", "건설기계", "토목", "건설"],
+      "summary": "건설기계 국가기술자격 · 토목·광업·건설 현장 토사·자재 적재 자격"
+    },
+    {
+      "id": "cert-6697",
+      "type": "certificate",
+      "title": "위험물기능사",
+      "source": "Q-Net",
+      "organization": "한국산업인력공단",
+      "url": "https://www.q-net.or.kr/crf005.do?id=crf00503&jmCd=6697",
+      "deadline": null,
+      "tags": ["위험물", "안전", "화학", "플랜트", "공기업"],
+      "summary": "국가기술자격 · 화학·플랜트·제조·공기업 안전관리 직무 기본 자격"
+    },
+    {
+      "id": "cert-drone",
+      "type": "certificate",
+      "title": "초경량비행장치 조종자 (드론)",
+      "source": "한국교통안전공단",
+      "organization": "한국교통안전공단",
+      "url": "https://www.kotsa.or.kr/",
+      "deadline": null,
+      "tags": ["드론", "측량", "스마트팜", "영상", "시설점검"],
+      "summary": "국가자격 · 항공측량·시설 점검·스마트농업·영상 촬영 분야 활용"
+    },
+    {
+      "id": "cert-freight",
+      "type": "certificate",
+      "title": "화물운송종사자격",
+      "source": "한국교통안전공단",
+      "organization": "한국교통안전공단",
+      "url": "https://www.kotsa.or.kr/",
+      "deadline": null,
+      "tags": ["물류", "운송", "유통", "운전면허"],
+      "summary": "국가자격 · 화물·물류·유통 현장 운영 및 운송 관리 직무 자격"
+    },
+    {
+      "id": "cert-fire2",
+      "type": "certificate",
+      "title": "소방안전관리자 2급",
+      "source": "한국소방안전원",
+      "organization": "한국소방안전원",
+      "url": "https://www.kfsi.or.kr/",
+      "deadline": null,
+      "tags": ["소방", "안전", "시설관리", "공기업"],
+      "summary": "국가전문자격 · 건물·시설안전 관리 및 공기업·총무 직무 우대"
+    },
+    {
+      "id": "cert-retail2",
+      "type": "certificate",
+      "title": "유통관리사 2급",
+      "source": "대한상공회의소",
+      "organization": "대한상공회의소",
+      "url": "https://license.korcham.net/",
+      "deadline": null,
+      "tags": ["유통", "영업", "MD", "마케팅", "물류"],
+      "summary": "국가기술자격 · 유통·영업·MD·이커머스 직무 기초 이론 검증"
+    },
+    {
+      "id": "cert-cook-kr",
+      "type": "certificate",
+      "title": "한식조리기능사",
+      "source": "Q-Net",
+      "organization": "한국산업인력공단",
+      "url": "https://www.q-net.or.kr/",
+      "deadline": null,
+      "tags": ["조리", "식품", "외식", "생활자격"],
+      "summary": "국가기술자격 · 식품·외식·호텔·단체급식 및 생활 실무 자격"
     }
   ]
 }
