@@ -1837,3 +1837,8 @@ select.select,
   background: rgba(59, 130, 246, 0.28);
   color: #ffffff !important;
 }
+.token.major-fit-badge {
+  background: rgba(16, 185, 129, 0.2) !important;
+  border: 1px solid rgba(52, 211, 153, 0.45) !important;
+  color: #6ee7b7 !important;
+}

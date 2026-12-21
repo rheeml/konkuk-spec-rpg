@@ -254,10 +254,50 @@
       const delta=Math.round((Date.parse(row.deadline)-Date.parse(L.today()))/86400000);
       return (delta?"D-"+delta:"오늘 마감")+" · "+short(row.deadline);
     }
+    const MAJOR_DOMAIN_CLUSTERS=[
+      ["토목","건설","수자원","상하수도","지반","하천","토질","측량","배수","교량","도로","구조","시공","인프라","플랜트","수처리","GIS","BIM","CAD","설계","조경","건축","환경","안전","토목기사","수질"],
+      ["컴퓨터","소프트웨어","백엔드","프론트엔드","서버","개발","API","DB","SQL","Java","Spring","Python","AI","ML","데이터","알고리즘","클라우드","보안","네트워크","인프라","임베디드"],
+      ["전기","전자","반도체","회로","전력","제어","설비","통신","배터리","자동화","PLC","하드웨어","펌웨어"],
+      ["기계","항공","자동차","조선","열유체","공정","제조","생산","품질","CAD","설계","로봇","메카트로닉스"],
+      ["화학","화공","소재","바이오","제약","고분자","배터리","에너지","촉매","공정","품질","분석","실험","연구"],
+      ["경영","마케팅","영업","기획","브랜드","광고","홍보","재무","회계","금융","인사","HR","전략","물류","유통","MD","무역","이커머스","사무","CRM","SNS"],
+      ["디자인","시각","그래픽","영상","편집","콘텐츠","UX","UI","Figma","브랜딩","일러스트","공간","패션","미디어"],
+      ["동물","수의","축산","바이오","생명","식품","농업","스마트팜","작물","생태","환경","미생물"],
+      ["교육","교사","강사","학습","멘토링","상담","심리","아동","복지"]
+    ];
+    function majorMatchMeta(){
+      const p=S().profile, dept=p.department||"", info=D.majors[dept]||{};
+      const coreTerms=[...new Set([
+        ...(info.keywords||[]),
+        ...String(info.track||"").split(/[\s·,/|&]+/).filter(w=>w.length>1),
+        ...dept.replace(/(학부|학과|전공|대학)$/,"").split(/[\s·,/|&]+/).filter(w=>w.length>1)
+      ])];
+      const relatedTerms=[...new Set(
+        MAJOR_DOMAIN_CLUSTERS
+          .filter(cluster=>coreTerms.some(k=>cluster.some(c=>L.has(k,c)||L.has(c,k))))
+          .flat()
+      )].filter(w=>!coreTerms.some(k=>L.has(k,w)));
+      return {coreTerms,relatedTerms};
+    }
     function affinity(item){
-      const terms=D.majors[S().profile.department]?.keywords||[];
-      const label=[item.title,...(item.tags||[])].join(" ");
-      return terms.reduce((n,k)=>n+(L.has(label,k)?(L.has(item.title,k)?4:1):0),0);
+      const {coreTerms,relatedTerms}=majorMatchMeta();
+      const title=String(item.title||"");
+      const tags=(item.tags||[]).join(" ");
+      const body=[item.summary||"",item.description||""].join(" ");
+      let score=0;
+      for(const k of coreTerms){
+        if(L.has(title,k))score+=8;
+        else if(L.has(tags,k))score+=4;
+        else if(L.has(body,k))score+=2;
+      }
+      for(const r of relatedTerms){
+        if(L.has(title,r))score+=3;
+        else if(L.has(tags,r))score+=1;
+      }
+      if(/석사\s*이상|박사\s*이상|석·?박사/.test(title+" "+body) && !/석사|박사|대학원/.test(S().profile.grade||"")){
+        score-=3;
+      }
+      return score;
     }
     function resultBadge(obj){
       const exp=S().experiences.find(r=>r.sourceRecord===obj.id);
@@ -309,10 +349,13 @@
               ${kind==="job"?btn("pickJob","준비도 분석","plain",o.id):""}
             </div>
           </div>`;
+      const aff=careerItem?affinity(o):0;
+      const majorFitBadge=careerItem&&aff>=6?`<span class="token major-fit-badge">전공 연관</span>`:"";
       return `<article class="lifeCard listing notice-card ${isClosed?"is-closed":""}" data-entry="${e(o.id)}">
         <div class="nc-head">
           <div class="nc-badges">
             <span class="token cat-${e(kind)}">${e(tag)}</span>
+            ${majorFitBadge}
             ${rec?`<b class="savedState">${e(rec.status)}</b>${resultBadge(o)}`:""}
           </div>
           <span class="dday-pill tone-${badge.tone}">${e(badge.text)}</span>
@@ -531,16 +574,9 @@
       const proof=hitText.map(t=>`<li><b>${e(t.word)}</b> · ${e(t.ids.join(", "))} <span>${r.exact.includes(t)?"공고 일치":"연관어"}</span></li>`).join("");
       const next=r.missing.length?"‘"+r.missing[0]+"’ 관련 활동 중 직접 맡은 일과 결과가 있다면 경험로그에 추가해 보세요.":!exps.length?"수료한 프로그램이나 프로젝트를 경험로그에 남겨 보세요.":r.quantified<2?"성과에 실제 기간·건수·개선율을 더해 보세요.":"직무와 연결된 경험을 AI 공략집에서 자기소개서 초안으로 바꿔 보세요.";
       $("viewCareer").innerHTML=`<div class="lifeHeading"><h2>취업 준비도</h2>${btn("directJob","공고 직접 입력","miniBtn")}</div>
-        <div class="jobHero">
-          <small>${job.own?"직접 입력":job.practice||expired(job)?"실습용 공고":s.jobTarget?"선택한 공고":"전공 기반 추천 공고"}</small>
-          <div class="jobRole"><h3>${e(job.title)}</h3>
-          <div class="scoreRing" style="--score:${r.total*3.6}deg"><div><strong id="readinessScore">${r.total}</strong><small>/ 100점</small></div></div></div>
-          <p>${e(job.description?job.description.slice(0,105):job.summary)}${job.deadline?" · "+e(timing(job)):""}</p>
-          ${r.penalties?.length?`<p class="heroWarn">⚠️ ${e(r.penalties.map(x=>x.label).join(" · "))}${r.capApplied!=null?` (상한 ${r.capApplied}점 적용)`:""}</p>`:""}
-          <div class="flexLine">${btn("chooseJob","공고 바꾸기  ↓","heroBtn")}${link(job.url,"공고 원문","heroBtn")}</div>
-        </div>
         <section class="lifeCard">
           <div class="flexLine"><h3>내 기록으로 계산한 점수</h3>${open("viewExp","경험 "+exps.length+"건 ›")}</div>
+          <p class="miniCopy">기준 공고: ${e(job.title)} · <b>${r.total}점</b> / 100</p>
           <p class="miniCopy">쿠준히 자체 기준이에요. 실제 채용 합격률이나 외부 공식 점수와는 달라요.</p>
           ${r.penalties?.length?`<div class="alertBox"><b>필수 요건 감점·상한 적용 (${r.rawTotal}점 → ${r.total}점)</b><br>${r.penalties.map(x=>`• ${e(x.reason)}`).join("<br>")}</div>`:""}
           ${r.parts.map(([title,n,max])=>`<div class="scoreLine"><span>${title}</span><div class="lifeTrack"><i style="width:${ratio(n,max)}%"></i></div><span><b>${n}</b> / ${max}</span></div>`).join("")}
