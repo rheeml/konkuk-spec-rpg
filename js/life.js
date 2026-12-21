@@ -411,27 +411,34 @@
       if(id&&!old)return toast("공고를 다시 선택해 주세요.");
       const s=S(),existing=s.tracked?.[id];
       const kind=old?.kind||initialKind||"contest",userAdded=!old||old.own;
-      const choose=!!(!old && kind!=="wein");
+      const choose=!old;
       const statusOpts=k=>Object.fromEntries(L.statusList[k].map(v=>[v,v]));
+      const defaultStatusByKind={
+        wein:"관심",certificate:"보유",activity:"활동 완료",council:"활동 완료",
+        contest:"수상",intern:"근무 완료",job:"관심",club:"활동 완료",experience:"완료"
+      };
       const phByKind={
         wein:["예시 · KU 커리어 로드맵 특강","예시 · 건국대 진로취업센터"],
-        certificate:["예시 · 컴퓨터활용능력 1급 / 토목기사","예시 · 대한상공회의소 / 한국산업인력공단"],
-        contest:["예시 · 건국대 생성형 AI 활용 공모전","예시 · 주최 기관명"],
+        certificate:["예시 · 정보처리기사 / 토목기사 / SQLD","예시 · 한국산업인력공단 / 대한상공회의소"],
+        activity:["예시 · 대학생 서포터즈·봉사·학회","예시 · 운영 단체·기관명"],
+        council:["예시 · 공과대학 학생회 기획국장","예시 · 건국대학교 학생회"],
+        contest:["예시 · K-water 빅데이터 공모전 우승","예시 · 주최 기관명"],
         intern:["예시 · 하계 IPP 현장실습 / 직무 인턴","예시 · 기업·기관명"],
-        activity:["예시 · 대학생 서포터즈·학회 활동","예시 · 운영 단체명"],
-        job:["예시 · 2027 신입 백엔드 개발자","예시 · 채용 기업명"]
+        job:["예시 · 2027 신입 백엔드 개발자","예시 · 채용 기업명"],
+        club:["예시 · 중앙 코딩 동아리 운영진","예시 · 동아리·학회명"],
+        experience:["예시 · 캡스톤 프로젝트 / 교환학생 / 연구실","예시 · 소속·기관명 (선택)"]
       };
       const [titlePh,orgPh]=phByKind[kind]||["예시 · 활동 또는 자격증명","운영 기관"];
-      const f=form(existing?"지원 결과 수정":old?"관심·지원 기록":"직접 등록",`
-        ${choose?select("종류","kind",Object.fromEntries(Object.entries(L.labels).filter(([k])=>k!=="wein")),kind):`<div><span class="token">${L.labels[kind]}</span> ${old?resultBadge(old):""}</div>`}
-        ${userAdded?field("활동·공고명","title",old?.title,titlePh,true)+field("기관·기업","organization",old?.organization,orgPh)+field("원문 주소 (선택)","url",old?.url,"https://",false,1300)+`<label class="field">접수 마감일 (선택)<input type="date" name="deadline" value="${e(old?.deadline)}"></label>`:`<div><b>${e(old.title)}</b><p class="miniCopy">${link(old.url,"원문 보기")}</p></div>`}
-        <div class="pair">${select("진행 상태","status",statusOpts(kind),existing?.status||"관심")}
-          <label class="field">신청·지원일 (선택)<input type="date" name="appliedOn" max="${L.today()}" value="${e(existing?.appliedOn)}"></label></div>
-        ${field("역할 · 기간 (선택)","role",existing?.role,"팀에서 한 일이나 활동 기간")}
-        ${memo("결과 · 배운 점","result",existing?.result,"본인이 맡은 일과 성과를 적어 두세요.")}
+      const f=form(existing?"지원·활동 결과 수정":old?"관심·지원 기록":"스펙 · 경험 직접 등록",`
+        ${choose?select("종류","kind",L.labels,kind):`<div><span class="token">${L.labels[kind]}</span> ${old?resultBadge(old):""}</div>`}
+        ${userAdded?field("제목 (자격증·활동·대회명)","title",old?.title,titlePh,true)+field("직접 분류 (선택)","customLabel",old?.customLabel,"예: 해커톤, 봉사, 교환학생, 수상, 연구실")+field("기관 · 주최 · 소속 (선택)","organization",old?.organization,orgPh)+field("원문 주소 (선택)","url",old?.url,"https://",false,1300)+`<label class="field">접수·취득·마감일 (선택)<input type="date" name="deadline" value="${e(old?.deadline)}"></label>`:`<div><b>${e(old.title)}</b><p class="miniCopy">${link(old.url,"원문 보기")}</p></div>`}
+        <div class="pair">${select("진행 상태","status",statusOpts(kind),existing?.status||(userAdded&&!old?defaultStatusByKind[kind]:"관심"))}
+          <label class="field">취득·활동·지원일 (선택)<input type="date" name="appliedOn" max="${L.today()}" value="${e(existing?.appliedOn)}"></label></div>
+        ${field("역할 · 기간 (선택)","role",existing?.role,"예: 팀장 · 2025.03~12 / 부회장")}
+        ${memo("수상·성과·배운 점","result",existing?.result,"예: 대상 수상, 정확도 18% 개선, 행사 300명 운영 등 자유롭게 적어 두세요.")}
         <p class="softNote" id="statusHint"></p>
         ${existing?`<details class="fine"><summary>변경 이력 ${existing.history?.length||0}건</summary>${(existing.history||[]).map(h=>`<p>${date(h.date)} · ${e(h.status)}</p>`).join("")}</details>${btn("dropRecord","기록 삭제","danger",id)}`:""}`,v=>{
-          if(userAdded&&!v.title)return warn("활동 이름을 입력하세요.");
+          if(userAdded&&!v.title)return warn("제목을 입력하세요.");
           if(v.url&&!C.safeLink(v.url))return warn("http 또는 https 원문 주소를 입력하세요.");
           const rec={...old,...v,id:id||"own-"+Date.now(),kind:v.kind||kind,own:userAdded,updated:Date.now()};
           if(rec.kind==="wein")rec.format||="notice";
@@ -448,16 +455,16 @@
             if(f.saved&&f.status!=="all")f.status="all";
             if(userAdded&&!old)Object.assign(f,fresh(specSection),{saved:true,kind:"all"});
           }
-          finish(L.earned.has(rec.status)?"저장하고 경험로그에 연결했어요.":"기록을 저장했어요. 실제 지원은 원문에서 진행하세요.",prev);
+          finish(L.earned.has(rec.status)?"저장하고 상태창·경험로그에 반영했어요.":"기록을 저장했어요.",prev);
         },"내 기록 저장");
       const status=f.elements.status;
       function hint(){
-        $("statusHint").textContent=L.earned.has(status.value)?"성과를 경험로그에 연결해 취업 점수에 반영해요. 역할·결과는 AI 공략집 요청에도 포함됩니다.":
-          existing&&L.earned.has(existing.status)?"완료 전 상태로 바꾸면 연결된 경험과 점수를 회수해요.":"이 기기에만 기록돼요. 지원서 제출과 접수 확인은 원문 사이트에서 진행하세요.";
+        $("statusHint").textContent=L.earned.has(status.value)?"완료·보유·수상 상태는 경험로그와 5대 스탯·레벨·AI 공략집에 바로 반영돼요.":
+          existing&&L.earned.has(existing.status)?"완료 전 상태로 바꾸면 연결된 경험과 점수를 회수해요.":"이 기기에만 기록돼요. 자유롭게 메모하고 나중에 완료·수상 상태로 바꿀 수 있어요.";
       }
       if(choose)f.elements.kind.onchange=()=>{
         const k=f.elements.kind.value;
-        status.innerHTML=opt(statusOpts(k),"관심");
+        status.innerHTML=opt(statusOpts(k),defaultStatusByKind[k]||"관심");
         const pair=phByKind[k]||["예시 · 활동 또는 자격증명","운영 기관"];
         if(f.elements.title)f.elements.title.placeholder=pair[0];
         if(f.elements.organization)f.elements.organization.placeholder=pair[1];

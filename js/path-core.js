@@ -6,15 +6,18 @@
   const limit = (x,low,high)=>Math.min(high,Math.max(low,Number(x)||0));
   const kinds = {major:"전공",liberal:"교양",other:"일반선택",design:"전공 · 설계",msc:"교양 · MSC",mscOther:"기타 · MSC"};
   const today = ()=>new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
-  const earned = new Set(["수료","수상","취득","참여 완료","근무 완료"]);
-  const labels={wein:"비교과",contest:"공모전",certificate:"자격증",intern:"인턴",activity:"대외활동",job:"채용"};
+  const earned = new Set(["수료","수상","우승·입상","취득","보유","참여 완료","활동 완료","근무 완료","완료"]);
+  const labels={wein:"비교과",certificate:"자격증",activity:"대외활동",council:"학생회",contest:"공모전",intern:"인턴",job:"채용",club:"동아리",experience:"경험"};
   const statusList={
     wein:["관심","신청 완료","선발","참여 중","수료","미선발","취소"],
-    contest:["관심","준비 중","지원 완료","본선 진출","참여 완료","수상","탈락","취소"],
-    certificate:["관심","준비 중","접수 완료","필기 합격","취득","불합격","취소"],
+    certificate:["관심","준비 중","접수 완료","필기 합격","취득","보유","불합격","취소"],
+    activity:["관심","준비 중","지원 완료","선발","참여 중","수료","활동 완료","미선발","취소"],
+    council:["활동 중","활동 완료","수료","관심","취소"],
+    contest:["관심","준비 중","지원 완료","본선 진출","참여 완료","수상","우승·입상","탈락","취소"],
     intern:["관심","준비 중","지원 완료","서류 합격","면접","최종 합격","근무 중","근무 완료","불합격","취소"],
-    activity:["관심","준비 중","지원 완료","선발","참여 중","수료","미선발","취소"],
-    job:["관심","준비 중","지원 완료","서류 합격","면접","최종 합격","불합격","취소"]
+    job:["관심","준비 중","지원 완료","서류 합격","면접","최종 합격","불합격","취소"],
+    club:["활동 중","활동 완료","수료","관심","취소"],
+    experience:["완료","활동 완료","수상","참여 중","준비 중","관심"]
   };
   function semester(p,rule,plan={}) {
     const base={total:+p.totalCred||0,major:+p.majorCred||0,liberal:+p.liberalCred||0,
@@ -177,7 +180,14 @@
       if(exp)s.experiences=s.experiences.filter(e=>e!==exp);
       return;
     }
-    const category=record.kind==="certificate"?"자격증":record.kind==="intern"?"연구/인턴":record.kind==="contest"?(record.status==="수상"?"수상":"공모전"):"대외활동";
+    const customCat=(record.customLabel||"").trim();
+    const category=record.kind==="certificate"?"자격증"
+      :record.kind==="intern"?"연구/인턴"
+      :record.kind==="contest"?(record.status==="수상"||record.status==="우승·입상"?"수상":"공모전")
+      :record.kind==="council"?"학생회"
+      :record.kind==="club"?"동아리"
+      :record.kind==="experience"?(customCat||"프로젝트")
+      :(customCat||"대외활동");
     const content={title:record.title,sourceRecord:record.id,category,role:record.role||"",result:[record.status,record.result].filter(Boolean).join(" · ")};
     if(exp)Object.assign(exp,content);
     else{

@@ -1485,7 +1485,8 @@ select.select,
     grid-row: 1 / span 2;
   }
   #viewStatus.active > .board-card:nth-child(4),
-  #viewStatus.active > .status-credit-stack {
+  #viewStatus.active > .status-credit-stack,
+  #viewStatus.active > .status-spec-card {
     grid-column: 1 / -1;
   }
   #listingBody,
@@ -1706,4 +1707,89 @@ select.select,
 .ce-btn-primary:hover { background: #025230; }
 @media (max-width: 480px) {
   .ce-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Status Tab: Quick Spec & Experience Registration Card */
+.status-spec-add-btn {
+  border: 1px solid rgba(96, 165, 250, 0.55);
+  background: var(--sp-blue);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.34);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.status-spec-add-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.status-spec-sub {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-ink-2);
+  line-height: 1.45;
+}
+.status-spec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.status-spec-chips button {
+  border: 1px solid var(--sp-rim);
+  background: rgba(19, 31, 50, 0.78);
+  color: var(--sp-ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.status-spec-chips button:hover {
+  border-color: rgba(96, 165, 250, 0.55);
+  background: rgba(59, 130, 246, 0.22);
+  color: #ffffff;
+}
+.status-spec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.status-spec-empty {
+  border: 1px dashed var(--sp-rim);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-ink-muted);
+}
+.status-spec-item {
+  border: 1px solid var(--sp-rim);
+  border-radius: 14px;
+  padding: 11px 13px;
+  background: rgba(15, 24, 40, 0.62);
+}
+.status-spec-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.status-spec-item-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.status-spec-item-res {
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sp-ink-2);
+  line-height: 1.4;
 }

@@ -1832,6 +1832,27 @@
             </div>
           </div>
         </div>
+        <!-- Status Quick Spec / Experience Registration Card -->
+        <div class="board-card status-spec-card" aria-label="내 스펙 및 경험 등록">
+          <div class="board-head">
+            <div>
+              <h2 class="board-title">내 스펙 · 경험 등록</h2>
+            </div>
+            <button type="button" id="btnStatusAddSpec" class="status-spec-add-btn">+ 직접 등록</button>
+          </div>
+          <p class="status-spec-sub">자격증·학생회·공모전 우승·동아리·인턴 등 내 기록을 추가하면 5대 스탯·경험치·AI 공략집에 바로 반영돼요.</p>
+          <div id="statusSpecChips" class="status-spec-chips" role="group" aria-label="유형별 빠른 등록">
+            <button type="button" data-spec-kind="certificate">자격증</button>
+            <button type="button" data-spec-kind="contest">공모전·우승</button>
+            <button type="button" data-spec-kind="council">학생회</button>
+            <button type="button" data-spec-kind="club">동아리</button>
+            <button type="button" data-spec-kind="intern">인턴</button>
+            <button type="button" data-spec-kind="activity">대외활동</button>
+            <button type="button" data-spec-kind="wein">비교과</button>
+            <button type="button" data-spec-kind="experience">자유 경험</button>
+          </div>
+          <div id="statusSpecList" class="status-spec-list"></div>
+        </div>
       </section>
 
       <!-- =====================================================
@@ -2378,8 +2399,8 @@
 
         let extraPoints = 0;
         exps.forEach(e => {
-          if (e.category === "대외활동") extraPoints += 28;
-          else if (e.category === "수상") extraPoints += 24;
+          if (e.category === "대외활동" || e.category === "학생회") extraPoints += 28;
+          else if (e.category === "수상" || e.category === "동아리") extraPoints += 24;
           else if (e.category === "공모전") extraPoints += 18;
           else if (e.category === "연구/인턴") extraPoints += 16;
           else if (e.category === "프로젝트") extraPoints += 6;
@@ -2995,6 +3016,7 @@
         life.draw(m);
         renderQuestList(m);
         renderExperienceLog();
+        renderStatusSpecList();
 
         // Bottom Nav Badges
         const activeQuestsCount = m.allQuests.filter(q => !state.completedQuests[q.id]).length;
@@ -3200,6 +3222,29 @@
             </article>
           `;
         }).join("");
+      }
+
+      function renderStatusSpecList() {
+        const listEl = document.getElementById("statusSpecList");
+        if (!listEl) return;
+        const exps = state.experiences || [];
+        if (!exps.length) {
+          listEl.innerHTML = `<div class="status-spec-empty">아직 등록된 스펙·경험이 없어요. 위 유형 버튼을 눌러 바로 추가해 보세요!</div>`;
+          return;
+        }
+        listEl.innerHTML = exps.slice().reverse().map(exp => `
+          <div class="status-spec-item">
+            <div class="status-spec-item-top">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+                <span class="ku-tag font-mono-num">${escapeHtml(exp.id)}</span>
+                <span class="soft-tag">${escapeHtml(exp.category)}</span>
+                <strong class="status-spec-item-title">${escapeHtml(exp.title)}</strong>
+              </div>
+              <button type="button" class="btn btn-xs btn-ghost" data-status-spec-edit="${escapeHtml(exp.id)}">${exp.sourceRecord ? "수정" : "삭제"}</button>
+            </div>
+            ${exp.result ? `<p class="status-spec-item-res">${escapeHtml(exp.result)}</p>` : ""}
+          </div>
+        `).join("");
       }
 
       /* Clean Experience Log Cards */
@@ -4255,6 +4300,39 @@ ${jobText}
         renderAll();
         showToast(`⚔️ [${cat}] 퀘스트 등록 (+${exp} EXP)`);
       });
+
+      const btnStatusAddSpec = document.getElementById("btnStatusAddSpec");
+      if (btnStatusAddSpec) {
+        btnStatusAddSpec.addEventListener("click", () => life.editRecord("", "experience"));
+      }
+      const statusSpecChips = document.getElementById("statusSpecChips");
+      if (statusSpecChips) {
+        statusSpecChips.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-spec-kind]");
+          if (!btn) return;
+          life.editRecord("", btn.dataset.specKind);
+        });
+      }
+      const statusSpecList = document.getElementById("statusSpecList");
+      if (statusSpecList) {
+        statusSpecList.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-status-spec-edit]");
+          if (!btn) return;
+          const id = btn.dataset.statusSpecEdit;
+          const row = state.experiences.find(item => item.id === id);
+          if (!row) return;
+          if (row.sourceRecord && state.tracked?.[row.sourceRecord]) {
+            life.editRecord(row.sourceRecord);
+            return;
+          }
+          if (!confirm(`${id} (${row.title}) 항목을 삭제할까요?`)) return;
+          state.lastPlaybook = null;
+          state.experiences = state.experiences.filter(item => item.id !== id);
+          saveState();
+          renderAll();
+          showToast(`${id} 경험이 삭제되었습니다.`);
+        });
+      }
 
       // Add & Delete Experience (EXP-ID)
       el.btnAddExp.addEventListener("click", () => {
