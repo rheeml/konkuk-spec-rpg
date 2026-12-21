@@ -88,7 +88,9 @@
         return `<div class="lifeTrack"><i style="width:${a}%"></i><b style="width:${Math.max(0,b-a)}%"></b></div>`;
       };
       const compare=verified?`<strong>${displayTotal}</strong> / ${rule.total} 학점`:`<strong>${displayTotal}</strong> 학점`;
-      $("studyMain").innerHTML=`${btn("profile",(p.department||"소속 선택")+"  ›","myMajor")}
+      const bulletinUrl=C.safeLink(rule.source)||"https://www.konkuk.ac.kr/konkuk/index.do";
+      const bulletinLabel=rule.source?`${code} 요람`:"요람";
+      $("studyMain").innerHTML=`<div class="studyMainTop">${btn("profile",(p.department||"소속 선택")+"  ›","myMajor")}<a class="study-bulletin-link" href="${e(bulletinUrl)}" target="_blank" rel="noopener noreferrer">${e(bulletinLabel)} ↗</a></div>
         <h3>${gained?"계획 반영 후":"현재까지 이수"}</h3>
         <div class="heroValue">${compare}</div>
         <p>${!verified?"이수 목표를 확인해 주세요":remain?"최소 "+remain+"학점 더 필요":"학점 외 요건도 확인하세요"}</p>`;

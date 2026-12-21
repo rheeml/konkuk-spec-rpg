@@ -1686,7 +1686,6 @@
           <div id="growthBook" aria-label="성장 단계 미리보기"></div>
           <button id="backToKu" type="button" class="btn btn-xs btn-ghost hidden">내 쿠로 돌아가기</button>
         </div>
-        <div class="board-card" id="careerCard"></div>
         <div class="board-card">
           <div class="board-head">
             <div>
@@ -1780,30 +1779,6 @@
               <div id="statRadarSvgFallback" class="hidden" style="width:100%;height:100%;"></div>
             </div>
             <div id="statList" class="stat-list"></div>
-            <div class="strategy-box" aria-label="학기 행동력 전략 배분">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <span style="font-size:11.5px;font-weight:800;color:var(--ink-primary);">이번 학기 육성 전략 (10 AP 배분)</span>
-                <span id="strategySummary" style="font-size:10.5px;font-weight:700;color:var(--ku-green);">균형 3·3·2·2</span>
-              </div>
-              <div id="strategyGrid" class="strategy-grid" role="group" aria-label="육성 전략 선택">
-                <button type="button" class="strategy-btn" data-strategy="balanced" aria-pressed="true">
-                  <strong>균형 성장형</strong>
-                  <small>전 스탯 기본 100% · 균형 시너지 유리</small>
-                </button>
-                <button type="button" class="strategy-btn" data-strategy="academic" aria-pressed="false">
-                  <strong>학점 집중형</strong>
-                  <small>전공·교양 +10% / 대외·비교과 -5%</small>
-                </button>
-                <button type="button" class="strategy-btn" data-strategy="career" aria-pressed="false">
-                  <strong>실전·취업 집중형</strong>
-                  <small>프로젝트·자격 +10% / 균형교양 -5%</small>
-                </button>
-                <button type="button" class="strategy-btn" data-strategy="activity" aria-pressed="false">
-                  <strong>스펙·대외 확장형</strong>
-                  <small>대외·자격 +8% / 전공심화 -5%</small>
-                </button>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -2414,7 +2389,7 @@
           career:   { label: "취업 2·2·3·3", mult: { major: 1, liberal: 0.95, project: 1.1, cert: 1.1, extra: 1 } },
           activity: { label: "대외 2·4·3·1", mult: { major: 0.95, liberal: 1, project: 1, cert: 1.08, extra: 1.08 } }
         };
-        const focusKey = Object.hasOwn(focusModes, currentState.semesterFocus) ? currentState.semesterFocus : "balanced";
+        const focusKey = "balanced";
         const mult = focusModes[focusKey].mult;
 
         const stats = [

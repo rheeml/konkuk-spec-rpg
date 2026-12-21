@@ -282,11 +282,13 @@
         if($("targetForm"))$("targetForm").innerHTML=Object.keys(text).map(k=>`<label class="field">${text[k]}<input type="number" min="${["total","major","liberal"].includes(k)?1:0}" max="${limits[k]}" required name="${k}" value="${Number(r[k])}"></label>`).join("")+
           `<button class="btn btn-ku" type="submit">목표 저장</button><button class="btn btn-ghost" id="clearTargets" type="button">기본값 복원</button>`;
       }
-      $("careerCard").innerHTML=`<div class="line"><strong>${esc(info.track)}</strong><span class="ku-tag">${esc(ageText(p))}</span></div>
-        <p>${esc(info.keywords.join(" · "))}</p>
-        <p>${esc(note(r))}</p>
-        <div class="line careerLinks"><a href="${esc(safeLink(r.source)||"https://www.konkuk.ac.kr/konkuk/index.do")}" target="_blank" rel="noopener noreferrer">${r.source?entry(p)+" 요람":"학교"} ↗</a><button type="button" id="setGoals">학점·과목 수정</button></div>`;
-      $("setGoals").onclick=()=>{if(typeof window.openKuCourseEditor==="function")window.openKuCourseEditor();else if($("targetPanel")){$("targetPanel").open=true;$("targetPanel").scrollIntoView({block:"center"})}};
+      if($("careerCard")){
+        $("careerCard").innerHTML=`<div class="line"><strong>${esc(info.track)}</strong><span class="ku-tag">${esc(ageText(p))}</span></div>
+          <p>${esc(info.keywords.join(" · "))}</p>
+          <p>${esc(note(r))}</p>
+          <div class="line careerLinks"><a href="${esc(safeLink(r.source)||"https://www.konkuk.ac.kr/konkuk/index.do")}" target="_blank" rel="noopener noreferrer">${r.source?entry(p)+" 요람":"학교"} ↗</a><button type="button" id="setGoals">학점·과목 수정</button></div>`;
+        $("setGoals").onclick=()=>{if(typeof window.openKuCourseEditor==="function")window.openKuCourseEditor();else if($("targetPanel")){$("targetPanel").open=true;$("targetPanel").scrollIntoView({block:"center"})}};
+      }
       if(status)showKu(m);
       drawFeed();
     }
