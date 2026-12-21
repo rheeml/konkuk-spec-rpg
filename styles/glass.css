@@ -1,0 +1,544 @@
+/* ==========================================================================
+   Liquid Glass & Soft Aurora Mesh UI Theme (Konkuk Deep Green Edition)
+   Inspired by modern frosted-glass mobile dashboards:
+   - Luminous pastel mesh-gradient backdrop (mint / sky / soft lavender-blush)
+   - Frosted translucent glass cards with crisp white specular rim highlights
+   - Pill search bars, circular frosted action buttons, concentric hero halos
+   - Floating Liquid Glass capsule bottom dock with glowing active pill
+   - Strict KU mascot compliance: zero filter distortion, object-fit: contain
+   ========================================================================== */
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.56);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-bg-soft: rgba(255, 255, 255, 0.40);
+  --glass-border: rgba(255, 255, 255, 0.76);
+  --glass-border-subtle: rgba(255, 255, 255, 0.52);
+  --glass-shadow: 0 10px 30px rgba(24, 38, 52, 0.07), inset 0 1px 1px rgba(255, 255, 255, 0.88);
+  --glass-shadow-hover: 0 14px 36px rgba(18, 42, 36, 0.11), inset 0 1px 1px rgba(255, 255, 255, 0.94);
+  --glass-blur: blur(22px) saturate(165%);
+  --glass-fg: #122126;
+  --glass-sub: #4b5d63;
+}
+
+/* 1. Soft Pastel Aurora Mesh Background */
+body {
+  background-color: #e6ecf1;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 12% 8%, rgba(114, 186, 224, 0.42) 0%, transparent 62%),
+    radial-gradient(ellipse 62% 52% at 88% 18%, rgba(214, 166, 212, 0.40) 0%, transparent 64%),
+    radial-gradient(ellipse 70% 55% at 78% 68%, rgba(162, 134, 214, 0.30) 0%, transparent 65%),
+    radial-gradient(ellipse 66% 52% at 16% 78%, rgba(102, 204, 162, 0.30) 0%, transparent 64%),
+    linear-gradient(165deg, #edf2f7 0%, #e9edf3 46%, #e7eef0 100%);
+  background-attachment: fixed;
+  color: var(--glass-fg);
+}
+
+.app-shell {
+  background: transparent;
+  box-shadow: 0 0 60px rgba(20, 35, 50, 0.08);
+  position: relative;
+}
+
+.app-main {
+  background: transparent;
+  padding: 14px 16px calc(114px + env(safe-area-inset-bottom));
+}
+
+/* 2. Frosted Floating Top Header */
+.app-header {
+  background: rgba(246, 249, 252, 0.54);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow: 0 4px 20px rgba(20, 36, 48, 0.04);
+  padding: 12px 16px;
+}
+
+.ku-emblem {
+  border-radius: 50%;
+  background: linear-gradient(135deg, #047948 0%, #035935 100%);
+  box-shadow: 0 6px 16px rgba(3, 107, 63, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.brand-title {
+  color: #102024;
+  letter-spacing: -0.03em;
+}
+
+.brand-sub {
+  color: #51656c;
+}
+
+.status-pill-btn {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow: 0 4px 14px rgba(16, 36, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.status-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(3, 107, 63, 0.35);
+}
+
+.header-right {
+  gap: 5px;
+}
+
+.icon-circle-btn {
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 4px 14px rgba(18, 36, 44, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.92);
+  color: #162a2e;
+}
+
+.icon-circle-btn:hover {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(255, 255, 255, 0.96);
+  transform: translateY(-1px);
+}
+
+/* Guest Banner — Soft Glass Pill Banner */
+.auth-guest-banner {
+  background: rgba(255, 248, 232, 0.64) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+}
+
+.api-drawer {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+/* 3. Frosted Glass Cards & Panels */
+.lifeCard,
+.board-card,
+.metricsRow,
+.list-toolbar,
+#feedTools,
+.mini-status-card,
+.quest-card,
+.exp-card,
+.notice-card,
+.uniNoticeItem,
+.feedItem {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow);
+}
+
+.lifeCard:hover,
+.notice-card:hover,
+.uniNoticeItem:hover,
+.feedItem:hover {
+  background: rgba(255, 255, 255, 0.68);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.notice-card.is-closed,
+.feedItem.is-closed {
+  background: rgba(246, 249, 250, 0.44);
+  border-color: rgba(255, 255, 255, 0.56);
+}
+
+.metricsRow {
+  padding: 16px 4px;
+}
+
+.metricsRow div + div {
+  border-left: 1px solid rgba(18, 42, 36, 0.08);
+}
+
+.planRow {
+  background: transparent;
+  border-top: 1px solid rgba(18, 42, 36, 0.08);
+}
+
+.softNote,
+.nc-guide,
+.notice-summary-list {
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-left: 3px solid #036b3f;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.notice-widget-row {
+  background: rgba(255, 255, 255, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 16px;
+}
+
+.notice-widget-row:hover {
+  background: rgba(255, 255, 255, 0.74);
+  border-color: rgba(255, 255, 255, 0.94);
+}
+
+/* 4. Luminous Frosted Aurora Hero Cards */
+.studyHero,
+.jobHero,
+.hubBanner,
+.feedTop {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 18px 38px rgba(10, 48, 36, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.38);
+}
+
+.studyHero {
+  background:
+    radial-gradient(ellipse at 86% 24%, rgba(164, 132, 224, 0.46) 0%, transparent 56%),
+    radial-gradient(ellipse at 18% 92%, rgba(44, 186, 134, 0.42) 0%, transparent 58%),
+    linear-gradient(132deg, rgba(8, 72, 54, 0.90) 0%, rgba(18, 108, 76, 0.86) 54%, rgba(64, 78, 128, 0.84) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.jobHero {
+  background:
+    radial-gradient(ellipse at 85% 32%, rgba(206, 124, 184, 0.44) 0%, transparent 55%),
+    radial-gradient(ellipse at 14% 88%, rgba(36, 168, 122, 0.38) 0%, transparent 58%),
+    linear-gradient(130deg, rgba(16, 66, 62, 0.90) 0%, rgba(48, 86, 108, 0.86) 55%, rgba(104, 68, 118, 0.85) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.hubBanner.campusBlue {
+  background:
+    radial-gradient(ellipse at 88% 25%, rgba(182, 146, 224, 0.42) 0%, transparent 58%),
+    linear-gradient(130deg, rgba(24, 72, 108, 0.90) 0%, rgba(38, 102, 132, 0.86) 100%);
+}
+
+.hubBanner.specMint,
+.feedTop {
+  background:
+    radial-gradient(ellipse at 90% 24%, rgba(154, 138, 220, 0.38) 0%, transparent 56%),
+    radial-gradient(ellipse at 12% 90%, rgba(46, 176, 124, 0.38) 0%, transparent 58%),
+    linear-gradient(128deg, rgba(6, 74, 52, 0.90) 0%, rgba(12, 114, 74, 0.86) 100%);
+}
+
+.heroBtn,
+.feedTop .lightPill {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.heroBtn:hover,
+.feedTop .lightPill:hover {
+  background: rgba(255, 255, 255, 0.30);
+}
+
+/* Concentric dashed ring halo on readiness score dial (matching reference clock dial) */
+.scoreRing {
+  position: relative;
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.08);
+  outline: 1.5px dashed rgba(255, 255, 255, 0.42);
+  outline-offset: 6px;
+}
+
+.scoreRing div {
+  background: rgba(16, 48, 46, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* 3D KU Stage — Airy Glass Pedestal */
+.kuStage {
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(255, 255, 255, 0.85) 0%, transparent 62%),
+    linear-gradient(155deg, rgba(226, 246, 238, 0.68), rgba(212, 232, 244, 0.62));
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 26px;
+  box-shadow: var(--glass-shadow);
+}
+
+#growthBook button {
+  background: rgba(255, 255, 255, 0.56);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  border-radius: 14px;
+}
+
+#growthBook button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.90);
+  border-color: #036b3f;
+  box-shadow: 0 4px 12px rgba(3, 107, 63, 0.14);
+}
+
+/* 5. Pill Glass Search Bars, Filter Chips, Segments & Buttons */
+.search-box .lifeSearch,
+.lifeSearch {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.60);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 1px 2px rgba(16, 36, 42, 0.04);
+}
+
+.search-box .lifeSearch:focus,
+.lifeSearch:focus {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(3, 107, 63, 0.45);
+  outline: 2px solid rgba(3, 107, 63, 0.18);
+}
+
+.segments {
+  background: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  padding: 4px;
+  box-shadow: inset 0 1px 2px rgba(18, 36, 44, 0.04);
+}
+
+.segments button {
+  border-radius: 999px;
+  color: #465d63;
+}
+
+.segments button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.88);
+  color: #036b3f;
+  box-shadow: 0 4px 14px rgba(16, 42, 36, 0.09);
+}
+
+.specSubTabs {
+  background: rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  border-radius: 999px;
+  padding: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.74);
+}
+
+.specSubTabs button {
+  border-radius: 999px;
+  min-height: 38px;
+  padding: 7px 6px;
+  font-size: 13.5px;
+  color: #4b6166;
+}
+
+.specSubTabs button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #036b3f 0%, #098552 100%);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(3, 107, 63, 0.28);
+}
+
+.specSubTabs button[aria-pressed="true"]::after {
+  display: none;
+}
+
+.chipStrip button,
+#feedFilters button,
+#uniNoticeCats button,
+.filter-pill,
+.icon-pill-btn,
+.sort-select,
+.miniBtn {
+  background: rgba(255, 255, 255, 0.56) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.80) !important;
+  border-radius: 999px !important;
+  color: #243b3e !important;
+  box-shadow: 0 2px 8px rgba(18, 36, 44, 0.04);
+}
+
+.chipStrip button[aria-pressed="true"],
+#feedFilters button[aria-pressed="true"],
+#uniNoticeCats button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #102a24 0%, #1d473a 100%) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgba(16, 42, 36, 0.22);
+}
+
+.filter-pill:has(input:checked) {
+  background: rgba(226, 247, 236, 0.78) !important;
+  border-color: rgba(3, 107, 63, 0.35) !important;
+  color: #036b3f !important;
+}
+
+.primary,
+.btn-ku {
+  background: linear-gradient(135deg, #036b3f 0%, #08824e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(3, 107, 63, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.primary:hover,
+.btn-ku:hover {
+  background: linear-gradient(135deg, #025934 0%, #066e41 100%);
+}
+
+.secondary,
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.60);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 14px;
+  color: #154032;
+}
+
+.secondary:hover,
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.listing .primary.wide {
+  background: linear-gradient(135deg, #132c25 0%, #1d4438 100%);
+  border-radius: 14px;
+}
+
+.listing .primary.wide.is-picked {
+  background: linear-gradient(135deg, #036b3f 0%, #098552 100%);
+}
+
+/* 6. Floating Liquid Glass Bottom Capsule Dock (Signature Element!) */
+.bottom-nav {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), calc(var(--shell-width, 480px) - 24px));
+  max-width: calc(var(--shell-width, 480px) - 24px);
+  border-radius: 999px;
+  padding: 6px;
+  gap: 4px;
+  background: rgba(246, 250, 252, 0.62);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 14px 36px rgba(14, 34, 42, 0.14),
+    0 2px 8px rgba(14, 34, 42, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 0.94);
+}
+
+.nav-tab {
+  min-height: 52px;
+  border-radius: 999px;
+  color: #465b61;
+  background: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.nav-tab:hover {
+  background: rgba(255, 255, 255, 0.44);
+  color: #122a24;
+}
+
+.nav-tab.active,
+.nav-tab.nav-center.active {
+  background: linear-gradient(135deg, rgba(3, 107, 63, 0.92) 0%, rgba(16, 148, 98, 0.92) 100%);
+  color: #ffffff;
+  box-shadow:
+    0 6px 18px rgba(3, 107, 63, 0.34),
+    inset 0 1px 1px rgba(255, 255, 255, 0.42);
+}
+
+.nav-tab.nav-center:not(.active) {
+  background: rgba(255, 255, 255, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  color: #036b3f;
+}
+
+.toast-wrap {
+  bottom: calc(82px + env(safe-area-inset-bottom));
+}
+
+.toast {
+  background: rgba(18, 34, 32, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 10px 18px;
+}
+
+/* 7. Frosted Glass Modals & Dialogs */
+dialog {
+  background: rgba(247, 251, 252, 0.86);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 28px;
+  box-shadow: 0 24px 64px rgba(12, 32, 40, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.92);
+}
+
+dialog::backdrop {
+  background: rgba(14, 30, 36, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.toolGrid button {
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(18, 36, 44, 0.05);
+}
+
+.toolGrid button:hover {
+  background: rgba(255, 255, 255, 0.90);
+}
+
+.app-disclaimer {
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+
+/* Preserve strict KU mascot ratio & original colors (zero filter distortion) */
+.hubBanner img,
+.welcome img,
+#growthBook img {
+  filter: none !important;
+  object-fit: contain;
+  aspect-ratio: auto;
+}
+
+@media (max-width: 372px) {
+  .bottom-nav {
+    width: calc(100% - 14px);
+    padding: 5px;
+    gap: 2px;
+  }
+  .nav-tab {
+    min-height: 48px;
+    font-size: 10px;
+  }
+  .nav-tab svg {
+    width: 19px;
+    height: 19px;
+  }
+}

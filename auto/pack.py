@@ -63,7 +63,7 @@ def build(export=None):
         return "<script>\n" + src.replace("</script", r"<\/script") + "\n</script>"
 
     html = re.sub(r'<script src="([^":]+\.js)"></script>', inline, html)
-    for style in ("campus", "life", "auth"):
+    for style in ("campus", "life", "auth", "glass"):
         css = (ROOT / f"styles/{style}.css").read_text(encoding="utf-8")
         html = html.replace(f'<link rel="stylesheet" href="styles/{style}.css">', '<style>' + css + '</style>')
     html = re.sub(r'<link[^>]*href="https://[^>]+>', "", html)
