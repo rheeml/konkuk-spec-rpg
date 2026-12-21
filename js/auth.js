@@ -41,6 +41,7 @@
     let currentProfile = null; // { username, nickname }
     let saveTimer = null;
     let syncStatus = "idle"; // idle | saving | saved | error
+    let lastSyncError = "";
     let pendingGuestState = null;
     let tab = "login"; // login | signup
     let checkedUsername = null;
@@ -82,6 +83,25 @@
         .replace(/'/g, "&#39;");
     }
 
+    function diagnoseSyncError(err) {
+      const msg = String(err?.message || err?.error_description || err || "").trim();
+      const code = String(err?.code || err?.status || "").trim();
+      const low = (msg + " " + code).toLowerCase();
+      if (low.includes("42p01") || low.includes("pgrst205") || low.includes("does not exist") || low.includes("schema cache")) {
+        return "DB 테이블(user_app_states)이 없습니다. supabase/schema.sql을 실행해 주세요.";
+      }
+      if (low.includes("42501") || low.includes("row-level security") || low.includes("permission denied")) {
+        return "DB 저장 권한(RLS) 오류입니다. schema.sql 정책을 확인하거나 다시 로그인해 주세요.";
+      }
+      if (low.includes("jwt") || low.includes("pgrst301") || low.includes("401") || low.includes("refresh") || low.includes("session")) {
+        return "로그인 세션이 만료되었습니다. 로그아웃 후 다시 로그인해 주세요.";
+      }
+      if (low.includes("failed to fetch") || low.includes("networkerror") || low.includes("load failed") || low.includes("aborterror") || low.includes("network")) {
+        return "네트워크 또는 Supabase 연결 실패입니다. 연결 확인 후 '다시 저장'을 눌러 주세요.";
+      }
+      return msg ? `DB 저장 실패 (${msg})` : "알 수 없는 DB 저장 오류가 발생했습니다.";
+    }
+
     function renderBanner() {
       if (!banner) return;
 
@@ -102,17 +122,28 @@
       if (currentUser) {
         const nick = currentProfile?.nickname || currentUser.user_metadata?.nickname || "회원";
         const uname = currentProfile?.username || currentUser.user_metadata?.username || "";
-        const statusText =
-          syncStatus === "saving" ? "저장 중..." :
-          syncStatus === "error" ? "저장 오류" : "DB 저장됨";
+        const statusPill =
+          syncStatus === "saving"
+            ? `<span class="auth-sync-pill">저장 중...</span>`
+            : syncStatus === "error"
+              ? `<button type="button" class="auth-sync-pill is-error" data-auth-act="show-sync-error" title="${escapeHtml(lastSyncError || "저장 오류 상세 보기")}">⚠ 저장 오류</button>`
+              : `<span class="auth-sync-pill">✓ DB 저장됨</span>`;
+        const errLine = syncStatus === "error" && lastSyncError
+          ? `<div class="auth-banner-err">이 기기에는 저장됨 · ${escapeHtml(lastSyncError)}</div>`
+          : "";
+        const retryBtn = syncStatus === "error"
+          ? `<button type="button" class="auth-banner-btn" data-auth-act="retry-save">다시 저장</button>`
+          : "";
 
-        banner.className = "auth-banner logged-in";
+        banner.className = `auth-banner logged-in${syncStatus === "error" ? " has-error" : ""}`;
         banner.innerHTML = `
           <div class="auth-banner-text">
             <strong>${escapeHtml(nick)}</strong>${uname ? ` <span class="font-mono-num" style="opacity:0.75;">@${escapeHtml(uname)}</span>` : ""}
-            <span class="auth-sync-pill">${escapeHtml(statusText)}</span>
+            ${statusPill}
+            ${errLine}
           </div>
           <div class="auth-banner-actions">
+            ${retryBtn}
             <button type="button" class="auth-banner-btn ghost" data-auth-act="logout">로그아웃</button>
           </div>
         `;
@@ -407,21 +438,56 @@
     }
 
     async function upsertStateToDb(userId, nextState) {
-      if (!sb || !userId) return;
+      if (!sb || !userId) return false;
       syncStatus = "saving";
+      lastSyncError = "";
       renderBanner();
-      const { error } = await sb.from("user_app_states").upsert(
-        { user_id: userId, state_json: nextState },
-        { onConflict: "user_id" }
-      );
-      syncStatus = error ? "error" : "saved";
-      renderBanner();
-      if (error) console.error("[KuAuth upsert]", error.message);
+      try {
+        const { data: sessData } = await sb.auth.getSession();
+        if (!sessData?.session) {
+          await sb.auth.refreshSession();
+        }
+        let { error } = await sb.from("user_app_states").upsert(
+          { user_id: userId, state_json: nextState },
+          { onConflict: "user_id" }
+        );
+        if (error) {
+          const low = `${error.message || ""} ${error.code || ""}`.toLowerCase();
+          if (low.includes("jwt") || low.includes("pgrst301") || low.includes("401") || low.includes("expired")) {
+            const { data: refreshed } = await sb.auth.refreshSession();
+            if (refreshed?.session) {
+              const retryRes = await sb.from("user_app_states").upsert(
+                { user_id: userId, state_json: nextState },
+                { onConflict: "user_id" }
+              );
+              error = retryRes.error;
+            }
+          }
+        }
+        if (error) {
+          syncStatus = "error";
+          lastSyncError = diagnoseSyncError(error);
+          console.error("[KuAuth upsert]", error.code || "", error.message);
+          renderBanner();
+          return false;
+        }
+        syncStatus = "saved";
+        lastSyncError = "";
+        renderBanner();
+        return true;
+      } catch (err) {
+        syncStatus = "error";
+        lastSyncError = diagnoseSyncError(err);
+        console.error("[KuAuth upsert exception]", err?.message || err);
+        renderBanner();
+        return false;
+      }
     }
 
     async function handleAuthenticated(user, guestSnapshot = null, fromGuestAction = false) {
       currentUser = user;
       pendingGuestState = null;
+      lastSyncError = "";
 
       // 프로필 조회
       try {
@@ -442,11 +508,27 @@
       }
 
       // DB 저장 상태 조회
-      const { data: row } = await sb
-        .from("user_app_states")
-        .select("state_json")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      let row = null;
+      let loadError = null;
+      try {
+        const res = await sb
+          .from("user_app_states")
+          .select("state_json")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        row = res.data;
+        loadError = res.error;
+      } catch (err) {
+        loadError = err;
+      }
+
+      if (loadError) {
+        syncStatus = "error";
+        lastSyncError = diagnoseSyncError(loadError);
+        console.error("[KuAuth load]", loadError.code || "", loadError.message || loadError);
+        renderBanner();
+        return;
+      }
 
       if (fromGuestAction && guestSnapshot) {
         const hasGuestWork = Boolean(
@@ -458,9 +540,9 @@
         if (!row || !row.state_json || Object.keys(row.state_json).length === 0) {
           // 신규 계정 -> 체험 중 데이터를 즉시 DB에 영구 저장
           applyState(guestSnapshot);
-          await upsertStateToDb(user.id, guestSnapshot);
+          const ok = await upsertStateToDb(user.id, guestSnapshot);
           sessionStorage.removeItem(GUEST_SESSION_KEY);
-          toast("게스트 모드 데이터가 계정에 영구 저장되었습니다!");
+          if (ok) toast("게스트 모드 데이터가 계정에 영구 저장되었습니다!");
         } else if (hasGuestWork) {
           // 기존 DB 데이터가 이미 있으면 덮어쓰기 전 확인 배너 표시
           applyState(row.state_json);
@@ -490,21 +572,28 @@
         const act = btn.dataset.authAct;
         if (act === "open-signup") {
           openModal("signup");
+        } else if (act === "show-sync-error") {
+          toast(lastSyncError || "DB 저장 중 오류가 발생했습니다.");
+        } else if (act === "retry-save" && currentUser) {
+          const latest = typeof getState === "function" ? getState() : {};
+          const ok = await upsertStateToDb(currentUser.id, latest);
+          toast(ok ? "DB에 다시 저장했습니다!" : (lastSyncError || "DB 저장에 실패했습니다."));
         } else if (act === "logout") {
           if (sb) await sb.auth.signOut();
           currentUser = null;
           currentProfile = null;
           pendingGuestState = null;
           syncStatus = "idle";
+          lastSyncError = "";
           renderBanner();
           toast("로그아웃되어 게스트 모드로 전환되었습니다.");
         } else if (act === "overwrite" && currentUser && pendingGuestState) {
           const snap = pendingGuestState;
           pendingGuestState = null;
           applyState(snap);
-          await upsertStateToDb(currentUser.id, snap);
+          const ok = await upsertStateToDb(currentUser.id, snap);
           sessionStorage.removeItem(GUEST_SESSION_KEY);
-          toast("게스트 데이터로 계정을 업데이트했습니다.");
+          if (ok) toast("게스트 데이터로 계정을 업데이트했습니다.");
         } else if (act === "keepdb") {
           pendingGuestState = null;
           sessionStorage.removeItem(GUEST_SESSION_KEY);
@@ -541,7 +630,8 @@
       if (currentUser && sb) {
         if (saveTimer) clearTimeout(saveTimer);
         saveTimer = setTimeout(() => {
-          upsertStateToDb(currentUser.id, nextState);
+          const latest = typeof getState === "function" ? getState() : nextState;
+          upsertStateToDb(currentUser.id, latest);
         }, 450);
       } else {
         try {

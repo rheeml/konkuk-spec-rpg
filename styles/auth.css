@@ -80,6 +80,23 @@
   color: var(--ku-green-dark, #025230);
 }
 
+button.auth-sync-pill.is-error {
+  cursor: pointer;
+  font-family: inherit;
+  background: #FFF0F1;
+  border-color: #F43F5E;
+  color: #9F1239;
+}
+
+.auth-banner-err {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #9F1239;
+  word-break: keep-all;
+}
+
 /* Auth Modal Dialog (Pick-it style clean card) */
 #authDialog {
   width: min(412px, calc(100vw - 24px));

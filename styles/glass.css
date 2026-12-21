@@ -282,6 +282,25 @@ button,
   color: var(--nm-ink-2);
 }
 
+button.auth-sync-pill.is-error {
+  background: var(--nm-bg);
+  border: 1.5px solid var(--nm-ink);
+  box-shadow: var(--nm-in-sm);
+  color: var(--nm-ink);
+}
+
+.auth-banner.has-error {
+  flex-wrap: wrap;
+}
+
+.auth-banner-err {
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--nm-ink);
+}
+
 .auth-banner-btn {
   background: var(--nm-ink-2);
   color: var(--nm-hi);
