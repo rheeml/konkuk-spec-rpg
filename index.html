@@ -1682,10 +1682,27 @@
       <section id="viewStatus" class="tab-view active" aria-label="내 상태창">
         <div class="kuStage">
           <div class="line"><div><span class="kicker" id="avatarCampus"></span><h2 id="avatarTitle">나의 쿠</h2></div><button type="button" data-profile class="lightPill">프로필 수정</button></div>
-          <div id="kuViewport" aria-label="드래그로 돌리고 누르면 반응하는 쿠"></div>
-          <div class="line stageLegend"><strong id="stageHeading">성장 도감</strong></div>
-          <div id="growthBook" aria-label="성장 단계 미리보기"></div>
-          <button id="backToKu" type="button" class="btn btn-xs btn-ghost hidden">내 쿠로 돌아가기</button>
+          <div class="kuStageCanvasWrap">
+            <div id="kuViewport" aria-label="드래그로 돌리고 누르면 반응하는 쿠"></div>
+            <button type="button" id="btnToggleGrowthBook" class="growth-book-fab" aria-expanded="false" aria-controls="growthBookPanel" aria-label="성장 도감 열기" title="성장 도감">
+              <svg class="growth-book-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H4.5A2.5 2.5 0 0 1 2 15V5.5z"/>
+                <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 0 22 15V5.5z"/>
+              </svg>
+              <span class="growth-book-fab-label">도감</span>
+              <span id="growthBookBadge" class="growth-book-fab-badge font-mono-num">1/5</span>
+            </button>
+          </div>
+          <div id="growthBookPanel" class="growth-book-panel hidden">
+            <div class="line stageLegend">
+              <strong id="stageHeading">성장 도감</strong>
+              <div class="growth-book-panel-actions">
+                <button id="backToKu" type="button" class="btn btn-xs btn-ghost hidden">내 쿠로 돌아가기</button>
+                <button id="btnCloseGrowthBook" type="button" class="growth-book-close" aria-label="성장 도감 닫기">×</button>
+              </div>
+            </div>
+            <div id="growthBook" aria-label="성장 단계 미리보기"></div>
+          </div>
         </div>
         <button type="button" id="btnQuickProofCta" class="status-proof-cta">
           <div class="status-proof-cta-text">
@@ -4665,6 +4682,26 @@ ${jobText}
         renderPlaybookResult(demoData, "demo");
         showToast("⚡ 샘플 AI 공략집을 불러왔습니다!");
       });
+
+      // Growth Book Book-Icon Toggle
+      const btnToggleGrowthBook = document.getElementById("btnToggleGrowthBook");
+      const btnCloseGrowthBook = document.getElementById("btnCloseGrowthBook");
+      const growthBookPanel = document.getElementById("growthBookPanel");
+      function setGrowthBookOpen(open) {
+        if (!growthBookPanel || !btnToggleGrowthBook) return;
+        growthBookPanel.classList.toggle("hidden", !open);
+        btnToggleGrowthBook.setAttribute("aria-expanded", String(open));
+        btnToggleGrowthBook.classList.toggle("is-open", open);
+      }
+      if (btnToggleGrowthBook) {
+        btnToggleGrowthBook.addEventListener("click", () => {
+          const isOpen = !growthBookPanel.classList.contains("hidden");
+          setGrowthBookOpen(!isOpen);
+        });
+      }
+      if (btnCloseGrowthBook) {
+        btnCloseGrowthBook.addEventListener("click", () => setGrowthBookOpen(false));
+      }
 
       // Quick Proof CTA from Status Home
       const btnQuickProofCta = document.getElementById("btnQuickProofCta");

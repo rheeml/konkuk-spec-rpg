@@ -265,8 +265,16 @@
       $("avatarTitle").textContent=stages[idx-1].replace(/ 쿠$/,"")+" "+role;
       $("avatarTitle").title=gear;
       $("stageHeading").textContent=preview?`미리보기 · ${idx}단계`:`성장 도감 · ${now}/5`;
+      if($("growthBookBadge"))$("growthBookBadge").textContent=`${now}/5`;
       $("backToKu").classList.toggle("hidden",!preview);
-      $("growthBook").innerHTML=[1,3,6,10,15].map((v,j)=>`<button type="button" data-stage="${j+1}" aria-label="${stages[j]} 레벨 ${v}부터" aria-pressed="${idx===j+1}"><img src="${KUAvatar.stageThumb?KUAvatar.stageThumb(college,j+1):KUAvatar.growth(j+1)}" alt=""><span>${j+1===now?"현재":"Lv."+v}</span></button>`).join("");
+      $("growthBook").innerHTML=[1,3,6,10,15].map((v,j)=>{
+        const st=j+1, locked=st>now;
+        const visual=locked
+          ? `<span class="gb-lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/></svg></span>`
+          : `<img src="${KUAvatar.stageThumb?KUAvatar.stageThumb(college,st):KUAvatar.growth(st)}" alt="">`;
+        const label=st===now?"현재":locked?`Lv.${v} 잠김`:"Lv."+v;
+        return `<button type="button" data-stage="${st}" class="${locked?"is-locked":""}" aria-label="${stages[j]} 레벨 ${v}부터${locked?" (잠김)":""}" aria-pressed="${idx===st}">${visual}<span>${label}</span></button>`;
+      }).join("");
       KUAvatar.render($("kuViewport"),college,m.level,preview);
     }
     let targetKey="";

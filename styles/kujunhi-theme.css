@@ -341,12 +341,121 @@ img[data-ku-mascot],
 
 /* 3D KU Stage — Sky Blue Gradient matching Kujunhi-Final */
 .kuStage {
+  position: relative;
   background: linear-gradient(130deg, #f4faff 0%, #dfeeff 100%) !important;
   border: 1px solid #d5e7ff !important;
   border-radius: 26px !important;
   padding: 22px;
   color: #191f28 !important;
   box-shadow: none !important;
+}
+
+.kuStageCanvasWrap {
+  position: relative;
+  min-height: 220px;
+}
+
+.growth-book-fab {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 1.5px solid #bfd8ff;
+  background: rgba(255, 255, 255, 0.95);
+  color: #155fc8;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(33, 119, 239, 0.16);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.growth-book-fab:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  border-color: #2177ef;
+}
+
+.growth-book-fab.is-open {
+  background: #2177ef;
+  border-color: #2177ef;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(33, 119, 239, 0.28);
+}
+
+.growth-book-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.growth-book-fab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e8f3ff;
+  color: #155fc8;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.growth-book-fab.is-open .growth-book-fab-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.growth-book-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(191, 216, 255, 0.7);
+  animation: gbSlideIn 0.18s ease;
+}
+
+@keyframes gbSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.growth-book-panel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.growth-book-close {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #4e5968;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.growth-book-close:hover {
+  background: #ffffff;
+  color: #191f28;
 }
 
 .kuStage .kicker,
@@ -373,6 +482,42 @@ img[data-ku-mascot],
   border-color: #2177ef !important;
   color: #155fc8 !important;
   box-shadow: 0 4px 12px rgba(33, 119, 239, 0.14);
+}
+
+#growthBook button.is-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #191f28 !important;
+  border-color: #2d3748 !important;
+  color: #cbd5e1 !important;
+}
+
+#growthBook button.is-locked:hover {
+  background: #232b37 !important;
+  border-color: #475569 !important;
+}
+
+#growthBook button.is-locked[aria-pressed="true"] {
+  background: #111827 !important;
+  border-color: #2177ef !important;
+  color: #93c5fd !important;
+  box-shadow: 0 4px 12px rgba(33, 119, 239, 0.28);
+}
+
+.gb-lock-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px dashed rgba(203, 213, 225, 0.35);
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px auto;
 }
 
 /* Quick Proof CTA Banner — Lavender/Indigo Accent matching Kujunhi-Final #essayEntry */

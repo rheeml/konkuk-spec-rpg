@@ -63,6 +63,7 @@ with sync_playwright() as playwright:
     assert "132" in page.inner_text("#kpiTotalCred")
     assert "컴퓨터공학부" in page.inner_text("#dispDeptGrade")
     assert "132" in page.inner_text("#studyMain")
+    click('#btnToggleGrowthBook')
     click('[data-stage="5"]')
     page.wait_for_selector('#kuViewport [data-stage="5"]')
     click("#backToKu")
