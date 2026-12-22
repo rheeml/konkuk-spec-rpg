@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#ffffff" />
   <title>쿠준히 — 건국대 스펙 육성 RPG</title>
   <!-- Pretendard Variable & JetBrains Mono -->
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <script src="vendor/chart.umd.js"></script>
   <style>
     :root {
@@ -67,7 +67,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Centered Mobile-First App Shell (matching love-fuo8.vercel.app) */
+    /* Centered Mobile-First App Shell */
     .app-shell {
       width: 100%;
       max-width: var(--shell-width);
@@ -1460,7 +1460,7 @@
                 <th>과목명</th>
                 <th class="center" style="width:66px;">학점</th>
                 <th class="center" style="width:82px;">성적</th>
-                <th class="center" style="width:52px;">전공</th>
+                <th class="center" style="width:104px;">이수 구분</th>
                 <th class="center" style="width:36px;" aria-label="삭제"></th>
               </tr>
             </thead>
@@ -1537,6 +1537,7 @@
       </div>
 
       <div class="header-right">
+        <button id="startPersonal" type="button">내 정보로 시작</button>
         <!-- Clicking header Lv/EXP pill directly opens 상태창 -->
         <button id="btnHeaderStatus" class="status-pill-btn" type="button" title="상태창 열기">
           <span class="status-pill-dot"></span>
@@ -1552,6 +1553,7 @@
         </button>
         <!-- Account Login / Signup Modal Trigger -->
         <button id="btnOpenAuth" class="icon-circle-btn" type="button" title="로그인 / 회원가입" aria-label="계정 로그인">
+          <span data-auth-label>로그인</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
             <circle cx="12" cy="7" r="4"/>
@@ -1560,7 +1562,7 @@
         <button type="button" id="openTools" aria-label="메뉴 열기" class="icon-circle-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
       </div>
     </header>
-    <div id="authBanner" class="auth-banner"></div>
+    <div id="authBanner" class="auth-banner" hidden></div>
     <dialog id="authDialog" aria-label="로그인 및 회원가입"></dialog>
     <dialog id="lifeSheet" aria-labelledby="sheetLabel"></dialog>
 
@@ -1588,7 +1590,7 @@
     <dialog id="appMenu" aria-label="내 쿠와 활동">
       <div class="lifeHeading"><h2>내 쿠와 활동</h2><button class="x-btn" data-close aria-label="닫기">×</button></div>
       <div class="toolGrid">
-        <button data-open="viewStatus">쿠 상태창</button>
+        <button data-pane="ku">쿠 성장 도감</button>
         <button data-open="viewExp">경험로그 <span id="navExpBadge"></span></button>
         <button data-open="viewNotices">통합 공지 <span id="uniNoticeBadge"></span></button>
         <button data-open="viewFeed">맞춤 알림 <span id="newsBadge"></span></button>
@@ -1599,22 +1601,23 @@
       <!-- Top Quick Bar: Sample Preset + Reset -->
       <div class="quick-bar">
         <select id="sampleChoice" class="select" aria-label="체험할 샘플">
-          <option value="engineering">공학부 · 수자원</option><option value="0">경영 · 마케팅</option><option value="1">컴공 · 백엔드</option>
+          <option value="engineering">공학부 · 수자원</option><option value="contest">다온 · 공모전 체험</option><option value="0">경영 · 마케팅</option><option value="1">컴공 · 백엔드</option>
         </select>
         <button type="button" id="btnLoadSample" class="btn btn-ku btn-sm">샘플 불러오기</button>
         <button type="button" id="btnReset" class="btn btn-ghost btn-sm">초기화</button>
       </div>
       <div class="backup-box">
-        <p class="miniCopy">게스트 모드 데이터 백업 · 복원 (JSON 파일)</p>
+        <p class="miniCopy" id="backupHint">기록 백업 · 복원 (JSON 파일)</p>
         <div class="backup-actions">
           <button type="button" id="btnExportBackup" class="btn btn-ghost btn-sm">JSON 내보내기</button>
           <button type="button" id="btnImportBackup" class="btn btn-ghost btn-sm">JSON 가져오기</button>
         </div>
+        <button type="button" id="previousGuest" class="btn btn-ghost btn-sm" hidden>이 기기의 이전 기록 가져오기</button>
         <input type="file" id="inputImportBackup" accept="application/json,.json" class="hidden" />
       </div>
     </dialog>
     <main class="app-main">
-      <button type="button" id="restoreProfile" class="hidden">샘플 체험 중 · 복귀 ↩</button>
+      <button type="button" id="restoreProfile" class="hidden" hidden>샘플 체험 중 · 복귀 ↩</button>
 
       <!-- =====================================================
            TAB 1: 퀘스트 (기존 졸업 탭 대체)
@@ -1680,6 +1683,32 @@
            TAB 2: 상태창 (기본 홈 · 내 캐릭터 시트 · 스펙 수정)
            ===================================================== -->
       <section id="viewStatus" class="tab-view active" aria-label="내 상태창">
+<div id="dashboard">
+<button class="hero" id="showCharacter" data-pane="ku" type="button">
+ <span class="landscape" aria-hidden="true"><img alt="" class="campusLake" src="styles/home/lake.svg"><i></i><img alt="" class="myKu" src="styles/home/ku.webp"></span>
+ <span id="heroText" class="heroText">
+  <span class="heroTags"><b id="heroLevel"></b><span id="trialHint">체험 중</span></span>
+  <strong><span id="greeting">나의 대학생활</span><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></strong>
+  <span id="affiliation"></span>
+  <span class="xpZone"><span class="xpRail"><i id="xpNow"></i></span><span class="xpInfo"><span id="xpLeft"></span><b id="xpPct"></b></span></span>
+ </span></button>
+<div class="numbers">
+<button data-pane="study"><span>평균 평점</span><b id="dbGpa"></b></button>
+<button data-pane="study"><span>이수 학점</span><b id="dbCredits"></b></button>
+<button data-open="viewExp"><span>내 경험</span><b id="dbCount"></b></button>
+<button data-open="viewCareer"><span>취업 준비도</span><b id="dbJob"></b></button>
+</div>
+<div class="today">
+<div class="sectHead"><h2>오늘의 퀘스트 <span id="openCount"></span></h2><button data-open="viewQuests">전체 보기<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
+<div id="todayList"></div></div>
+<div class="dock">
+<button id="btnQuickProofCta" type="button"><img class="pen" alt="" src="styles/home/essay.svg"><span class="appTitle">AI 자소서</span><span class="essayLink"><span id="tryLabel">근거 확인하기</span><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></button>
+<div class="hops">
+<button type="button" id="showStudy" data-pane="study"><img class="" alt="" src="styles/home/study.svg"><b>졸업 시뮬레이션</b><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+<button type="button" data-pane="add"><img class="" alt="" src="styles/home/activity.svg"><b>활동 기록하기</b><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+</div></div></div>
+        <div id="subHead" hidden><button type="button" data-pane="home">‹ 홈</button><h2 id="subTitle"></h2></div>
+        <div id="kuPage" class="homeSub" hidden>
         <div class="kuStage">
           <div class="line"><div><span class="kicker" id="avatarCampus"></span><h2 id="avatarTitle">나의 쿠</h2></div><button type="button" data-profile class="lightPill">프로필 수정</button></div>
           <div class="kuStageCanvasWrap">
@@ -1704,14 +1733,6 @@
             <div id="growthBook" aria-label="성장 단계 미리보기"></div>
           </div>
         </div>
-        <button type="button" id="btnQuickProofCta" class="status-proof-cta">
-          <div class="status-proof-cta-text">
-            <span class="status-proof-badge">AI 자소서 검증</span>
-            <strong>내 경험과 대조 · 환각 탐지 체험하기</strong>
-            <small>원기록 비교 · 42% 과장 변조 · EXP-99 차단 · 내 문장으로 고치기</small>
-          </div>
-          <span class="status-proof-arrow" aria-hidden="true">→</span>
-        </button>
         <div class="board-card">
           <div class="board-head">
             <div>
@@ -1808,6 +1829,8 @@
           </div>
         </div>
 
+        </div>
+        <div id="studyPage" class="homeSub" hidden>
         <!-- Credit Progress Hero & 4-Column GPA Strip (replaces 스펙 수정 card) -->
         <div class="status-credit-stack" aria-label="학점 진행 및 예상 평점">
           <div class="studyHero">
@@ -1833,6 +1856,8 @@
             </div>
           </div>
         </div>
+        </div>
+        <div id="addPage" class="homeSub" hidden>
         <!-- Status Quick Spec / Experience Registration Card -->
         <div class="board-card status-spec-card" aria-label="내 스펙 및 경험 등록">
           <div class="board-head">
@@ -1856,6 +1881,7 @@
             <button type="button" data-spec-kind="experience">자유 경험</button>
           </div>
           <div id="statusSpecList" class="status-spec-list"></div>
+        </div>
         </div>
       </section>
 
@@ -1914,13 +1940,16 @@
         <div class="board-card">
           <div class="board-head">
             <div>
-              <h2 class="board-title">AI 공략집</h2>
+              <h2 class="board-title">AI 자소서</h2>
+              <button type="button" class="btn btn-xs btn-ghost" id="showComposer" hidden>공고 · 요청문 보기</button>
             </div>
             <a id="linkareerDynamicBtn" class="ref-link" href="https://linkareer.com/cover-letter/search" target="_blank" rel="noopener noreferrer">
               모집공고 ↗
             </a>
           </div>
 
+          <div id="composer">
+            <button class="btn btn-sm btn-ghost" id="trialAgain" type="button">다온의 24% 사례로 연습하기</button>
           <div class="preset-chips">
             <button class="preset-chip" type="button" data-job="kwater">💧 K-water 수자원</button>
             <button class="preset-chip" type="button" data-job="samsung">🏗️ 삼성E&amp;A 인턴</button>
@@ -1973,6 +2002,7 @@
             </button>
           </div>
 
+          </div>
           <div id="playbookError" class="error-box hidden" style="margin-top:10px;" role="alert"></div>
 
           <!-- Rendered Playbook Result Cards -->
@@ -2043,9 +2073,9 @@
     </main>
 
     <nav class="bottom-nav" aria-label="하단 메인 메뉴">
+      <button type="button" data-tab="viewStatus" class="nav-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>홈</span></button>
       <button type="button" data-tab="viewQuests" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>퀘스트</span><span id="navQuestBadge" class="nav-badge font-mono-num hidden"></span></button>
-      <button type="button" data-tab="viewNotices" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>공지사항</span></button>
-      <button type="button" data-tab="viewStatus" class="nav-tab nav-center active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>상태창</span></button>
+      <button type="button" data-tab="viewNotices" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>공지</span></button>
       <button type="button" data-tab="viewSpec" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14v17H5zM9 2h6v4H9zM8 12l2 2 5-5M9 18h6"/></svg><span>스펙</span></button>
       <button type="button" data-tab="viewCareer" class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12q9 4 18 0M12 13v3"/></svg><span>취업</span></button>
     </nav>
@@ -2063,8 +2093,10 @@
   <script src="js/ocr-import.js"></script>
   <script src="js/life.js"></script>
   <script src="js/notices.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script id="kuSupabaseSdk" async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/auth.js"></script>
+  <script src="js/contest.js"></script>
+  <script src="js/home.js"></script>
   <script>
     (() => {
       "use strict";
@@ -2195,8 +2227,13 @@
 - 우대 사항: 데이터 경진대회·공모전 입상, 정량적 지표 개선 경험, 주도적 문제 정의 및 문서화 역량`
       };
 
-      const STORAGE_KEY_STATE = "ku_spec_rpg_state_v2";
-      const BACKUP = "ku_personal_state_v1";
+      // Previous versions cached signed-in and guest data under the same key.
+      // Never attach it to another session without a deliberate restore.
+      const STORAGE_KEY_STATE = "ku_guest_state_v3";
+      const LEGACY_KEYS = ["ku_spec_rpg_state_v2", "ku_personal_state_v1"];
+      let personal = null;
+      let proofMode = "restore";
+      let presentedBook = null;
       const $ = id => document.getElementById(id);
       const C = window.Campus;
       C.install(DEPT_RULES, JOB_PRESETS);
@@ -2306,8 +2343,17 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY_STATE);
-          if (!raw) return createInitialState();
-          const parsed = JSON.parse(raw);
+          if (!raw) return KUContest.create();
+          const saved = KUSafe.validateBackup(JSON.parse(raw));
+          if (saved.sample != null) return KUContest.create();
+          return readProfile(saved);
+        } catch (error) {
+          return KUContest.create();
+        }
+      }
+
+      function readProfile(value) {
+          const parsed = value || createInitialState();
           if (parsed.lastPlaybook) {
             try { extractAndParseJson(JSON.stringify(parsed.lastPlaybook)); }
             catch { parsed.lastPlaybook = null; }
@@ -2327,18 +2373,19 @@
             proofEdits: parsed.proofEdits && typeof parsed.proofEdits === "object" ? parsed.proofEdits : {},
             reviews: Array.isArray(parsed.reviews) ? parsed.reviews : []
           };
-        } catch (e) {
-          return createInitialState();
-        }
       }
 
       let authCtrl = null;
-
       function saveState() {
-        const ok = C.storage.put(STORAGE_KEY_STATE,JSON.stringify(state));
-        if (authCtrl) authCtrl.onStateSaved(state);
-        if (ok) return true;
-        showToast("이 기기에 변경 사항을 저장하지 못했어요. 저장 공간을 확인하세요.");
+        // A trial never writes to either a guest profile or an account.
+        if (state.sample != null) return true;
+        if (authCtrl?.isLoggedIn()) {
+          if (authCtrl.onStateSaved(state) !== false) return true;
+          showToast("계정 기록을 확인한 후 다시 저장해 주세요.");
+          return false;
+        }
+        if (C.storage.put(STORAGE_KEY_STATE, JSON.stringify(state))) return true;
+        showToast("기기 여유 공간을 확인한 뒤 기록을 백업해 주세요.");
         return false;
       }
 
@@ -2759,10 +2806,10 @@
         b.textContent=job.buttonLabel+" · 연습";
         document.querySelector(".preset-chips").append(b);
       }
-      C.setupAI(updateApiModeUI);
+      const clearSessionKeys = C.setupAI(updateApiModeUI);
       const campus=C.connect({
         getState:()=>state, save:saveState, render:renderAll, metrics:()=>computeMetrics(state),
-        go:switchTab, toast:showToast, escape:escapeHtml, loadSample:()=>el.btnLoadSample.click(),
+        go:switchTab, toast:showToast, escape:escapeHtml, loadSample:()=>startTrial(KUContest.create()),
         sync:syncInputsFromState, base:DEPT_RULES
       });
 
@@ -2775,32 +2822,44 @@
         getState:()=>state, save:saveState, render:renderAll, go:switchTab, toast:showToast, escape:escapeHtml
       }):null;
 
-      authCtrl = window.KuAuth ? window.KuAuth.mount({
-        getState: () => state,
-        applyState: (next) => {
-          const base = createInitialState();
-          state = {
-            ...base,
-            ...next,
-            profile: { ...base.profile, ...(next.profile || {}) },
-            experiences: Array.isArray(next.experiences) ? next.experiences : base.experiences,
-            completedQuests: next.completedQuests || {},
-            customQuests: Array.isArray(next.customQuests) ? next.customQuests : [],
-            aiQuests: Array.isArray(next.aiQuests) ? next.aiQuests : []
-          };
-          C.storage.put(STORAGE_KEY_STATE, JSON.stringify(state));
-          syncInputsFromState();
-          renderAll();
-          campus.refresh();
-        },
-        toast: showToast,
-        onReadyAfterAuth: () => {
-          if (!state.profile.department || !state.profile.age) campus.openProfile();
-        }
-      }) : null;
+      const home = KUHome.mount({
+        getState: () => state, getPersonal: () => personal, metrics: () => computeMetrics(state),
+        getJob: life.targetJob, classify: classifyQuestTag, escape: escapeHtml,
+        showQuest: openQuestDetail, complete: toggleQuestComplete, campus,
+        open: switchTab, chart: m => {renderRadarChart(m.stats); radarChartInstance?.resize()}
+      });
+
+      function attachAccount() {
+        if (!window.KuAuth) return;
+        authCtrl = window.KuAuth.mount({
+          getState: () => state,
+          applyState: next => {
+            personal=null;
+            setSession(readProfile(next?.sample == null ? next : null));
+            campus.refresh();
+            if (!state.profile.department) campus.openProfile();
+          },
+          onLogout: () => {
+            personal=null;
+            clearSessionKeys();
+            setSession(KUContest.create());
+          },
+          toast: showToast,
+          onReadyAfterAuth: () => {
+            if (state.sample == null && !state.profile.department && !$("profileDialog").open) campus.openProfile();
+          }
+        });
+      }
 
       function switchTab(tabId) {
-        if (tabId === "viewGrad") tabId = "viewQuests";
+        const study = tabId === "viewGrad";
+        if (study) tabId = "viewStatus";
+        home.show(study ? "study" : "home", tabId);
+        if (tabId==="viewPlaybook") setProofFocus(false);
+        if (activeTabId==="viewPlaybook" && tabId!=="viewPlaybook" && proofMode!=="restore" && state.lastPlaybook) {
+          proofMode="restore";
+          renderPlaybookResult(state.lastPlaybook,state.lastPlaybookSource);
+        }
         if(tabId==="viewWein"){life.setSpecTab("wein");tabId="viewSpec";}
         activeTabId = tabId;
         if(tabId==="viewFeed")campus.markSeen();
@@ -2815,15 +2874,7 @@
         life.show(tabId);
         window.scrollTo({ top: 0, behavior: "instant" });
 
-        // Ensure Chart.js radar resizes cleanly when opening 상태창
-        if (tabId === "viewStatus") {
-          requestAnimationFrame(() => {
-            const m=computeMetrics(state);
-            campus.draw(m,true);
-            renderRadarChart(m.stats);
-            if (radarChartInstance) radarChartInstance.resize();
-          });
-        }
+        if (tabId === "viewStatus") home.draw(computeMetrics(state));
       }
 
       /* =========================================================================
@@ -2870,65 +2921,21 @@
         el.jobPostingInput.value = state.jobPosting || "";
       }
 
-      const GRADE_POINTS = {
-        "A+": 4.5, "A0": 4.0, "B+": 3.5, "B0": 3.0,
-        "C+": 2.5, "C0": 2.0, "D+": 1.5, "D0": 1.0, "F": 0.0
-      };
       const SEMESTER_LIST = [
         "1학년 1학기", "1학년 2학기", "2학년 1학기", "2학년 2학기",
         "3학년 1학기", "3학년 2학기", "4학년 1학기", "4학년 2학기",
         "5학년 1학기", "5학년 2학기", "6학년 1학기", "6학년 2학기"
       ];
 
-      function computeCourseStats(rows) {
-        let acquiredCred = 0, majorCred = 0, majorCount = 0;
-        let gradedCred = 0, weightedSum = 0, majorGradedCred = 0, majorWeightedSum = 0, plannedCred = 0;
-        (rows || []).forEach(row => {
-          const title = String(row.name || "").trim();
-          const cr = Math.max(0, Number(row.credits) || 0);
-          if (!title && cr === 0) return;
-          const gr = String(row.grade || "A+").trim();
-          const isMajor = !!row.isMajor;
-          if (gr === "예정") { plannedCred += cr; return; }
-          if (gr === "F" || gr === "NP") {
-            if (gr === "F" && cr > 0) {
-              gradedCred += cr;
-              if (isMajor) majorGradedCred += cr;
-            }
-            return;
-          }
-          acquiredCred += cr;
-          if (isMajor && cr > 0) { majorCred += cr; majorCount += 1; }
-          if (Object.hasOwn(GRADE_POINTS, gr) && cr > 0) {
-            gradedCred += cr;
-            weightedSum += GRADE_POINTS[gr] * cr;
-            if (isMajor) {
-              majorGradedCred += cr;
-              majorWeightedSum += GRADE_POINTS[gr] * cr;
-            }
-          }
-        });
-        return {
-          acquiredCred, majorCred, majorCount, gradedCred, weightedSum,
-          majorGradedCred, majorWeightedSum, plannedCred,
-          gpa: gradedCred > 0 ? weightedSum / gradedCred : 0,
-          majorGpa: majorGradedCred > 0 ? majorWeightedSum / majorGradedCred : null
-        };
-      }
+      const computeCourseStats = window.KULife.courseStats;
 
       function computeMajorGpa(currentState) {
         const p = currentState.profile || {};
         if (p.majorGpa != null && p.majorGpa !== "" && !Number.isNaN(Number(p.majorGpa))) {
           return Number(p.majorGpa);
         }
-        const sc = currentState.semesterCourses || {};
-        let mg = 0, mw = 0;
-        Object.values(sc).forEach(list => {
-          const st = computeCourseStats(list);
-          mg += st.majorGradedCred;
-          mw += st.majorWeightedSum;
-        });
-        return mg > 0 ? mw / mg : null;
+        if (p.studySource === "totals") return null;
+        return computeCourseStats(Object.values(currentState.semesterCourses || {}).flat()).majorGpa;
       }
 
       function renderAll(prevLevel = null) {
@@ -3021,11 +3028,12 @@
           `;
         }).join("");
 
-        if (activeTabId === "viewStatus") {
+        if (activeTabId === "viewStatus" && home.inCharacter()) {
           renderRadarChart(m.stats);
         }
 
-        campus.draw(m,activeTabId==="viewStatus");
+        campus.draw(m,activeTabId==="viewStatus" && home.inCharacter());
+        home.draw(m);
         life.draw(m);
         renderQuestList(m);
         renderExperienceLog();
@@ -3048,7 +3056,13 @@
           ? `https://linkareer.com/cover-letter/search?keyword=${encodeURIComponent(keyword)}`
           : "https://linkareer.com/cover-letter/search";
 
+        if (state.sample === "contest" && state.lastPlaybookSource === "demo" &&
+            state.lastPlaybook?.requestId && !KUContest.matches(state)) {
+          clearJobResult();
+          setProofFocus(false);
+        }
         if (state.lastPlaybook) {
+          proofMode="restore";
           renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource);
         } else {
           el.playbookResultWrap.classList.add("hidden");
@@ -3352,11 +3366,12 @@ ${expLines}
 [목표 기업/직무 또는 현장실습 공고]
 ${jobText}
 
+수치, 수상, 역할은 기록에서 확인되는 정보만 사용하세요. 측정 대상과 비교 조건을 보존하세요.
+직무 연관성 점수는 앱이 계산합니다. requestId는 아래 값을 그대로 반환하세요.
 [필수 출력 JSON 스키마]
 {
+  "requestId": "${KUProof.request(state)}",
   "fitAnalysis": {
-    "fitScore": 84,
-    "fitGrade": "A",
     "targetRole": "공고 핵심 직무명",
     "summary": "내 스탯과 목표 공고의 적합도 핵심 요약 (2~3문장)",
     "strengths": ["강점 1", "강점 2"],
@@ -3386,6 +3401,7 @@ ${jobText}
       }
 
       function buildDemoPlaybookData() {
+        if (KUContest.matches(state)) return KUContest.answer();
         // Only use the prewritten demos with the matching fictional records and posting.
         const same=(records)=>JSON.stringify(state.experiences)===JSON.stringify(records);
         const sample=KU_DATA.extraSampleStudents.find(student=>student.deptKey===state.profile.deptKey
@@ -3661,7 +3677,18 @@ ${jobText}
           ).join("");
       }
 
+      function setProofFocus(focus) {
+        $("viewPlaybook").classList.toggle("proof-focus", focus);
+        $("showComposer").hidden = !focus;
+      }
+      $("showComposer").onclick = () => setProofFocus(false);
       function renderPlaybookResult(data, sourceType) {
+        presentedBook=data;
+        const contest = sourceType === "demo" && KUContest.matches(state);
+        const job = life.targetJob();
+        const score = KULife.readiness(job,state).total;
+        const demoLabels = {restore:contest?"원본 24%":"원본 복원",tamper:"42%로 변조",missing:"EXP-99 삽입",empty:"인용 누락",mismatch:"다른 경험"};
+        const experiment = proofMode !== "restore";
         const expMap = new Map(state.experiences.map(e => [e.id, e]));
         const fit = data.fitAnalysis || {};
         const storylines = Array.isArray(data.storylines) ? data.storylines : [];
@@ -3681,7 +3708,7 @@ ${jobText}
         const sourceBadge = {
           modeA: `<span class="ku-tag">모드 A · ${escapeHtml(state.lastModel||"Gemini")}</span>`,
           modeB: `<span class="dark-tag">🔄 모드 B · JSON 적용됨</span>`,
-          demo: `<span class="soft-tag">🧪 샘플 미리보기</span>`
+          demo: `<span class="soft-tag">${contest?"저장된 ChatGPT 응답 · 가상 사례":"샘플 미리보기"}</span>`
         }[sourceType] || `<span class="dark-tag">🔄 JSON 적용됨</span>`;
 
         const auditBadge = invalidCiteCount===0 && (!storylines.length||storylines.some(st=>!st.citedIds?.length))
@@ -3720,7 +3747,8 @@ ${jobText}
           const draftDisplay = (typeof st.draft === "string" && st.draft.trim())
             ? st.draft.trim()
             : [star.S, star.A, star.R].filter(Boolean).join(" ");
-          const savedEdit = state.proofEdits?.[idx];
+          const saved = state.proofEdits?.[idx];
+          const savedEdit = saved?.before === draftDisplay ? saved : null;
           const savedEditHtml = savedEdit?.checked && savedEdit.draft
             ? `<div class="kOriginal kSavedEdit"><b>✓ 내가 대조해 보관한 문장</b><p>${escapeHtml(savedEdit.draft)}</p><small>수정 이유 · ${escapeHtml(savedEdit.reason || "")}</small></div>`
             : "";
@@ -3738,7 +3766,7 @@ ${jobText}
               ${flagHtml}
               ${savedEditHtml}
               <details class="kEdit">
-                <summary>✍️ 내 문장으로 고치기 · 원기록 대조 보관</summary>
+                <summary>내 문장으로 고치기</summary>
                 <label class="kFieldLabel">원문과 대조한 문장<textarea class="textarea" rows="3" maxlength="8000" data-rewrite>${escapeHtml(savedEdit?.draft || draftDisplay || "")}</textarea></label>
                 <label class="kFieldLabel">변경 또는 유지한 이유<input class="input" maxlength="500" data-why placeholder="예시 · 모의 첨두유량 저감 수치로 정확히 표기함" value="${escapeHtml(savedEdit?.reason || "")}"></label>
                 <label class="kCheckLabel"><input type="checkbox" data-agree> 내 역할과 수치를 원기록과 직접 대조했습니다.</label>
@@ -3777,28 +3805,26 @@ ${jobText}
 
         el.playbookResultWrap.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-            ${sourceBadge}${auditBadge}
+            ${experiment?'<span class="soft-tag">오류 주입 실험</span>':sourceBadge}${auditBadge}
           </div>
           <div class="proof-demo-bar" role="group" aria-label="환각·변조 탐지 시연">
-            <span class="proof-demo-title">🧪 환각·변조 탐지 시연</span>
+            ${contest?'<h2>24% 줄어든 건 무엇일까?</h2>':''}
+            <span class="proof-demo-title">${experiment ? "직접 변조한 예시 · 실제 생성 결과와 구분해 보세요" : "원문과 AI 초안의 근거 확인"}</span>
             <div class="proof-demo-btns">
-              <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="restore">원본 복원</button>
-              <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="tamper">42% 과장 변조</button>
-              <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="missing">EXP-99 삽입 차단</button>
-              <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="empty">인용 누락</button>
-              <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="mismatch">다른 경험 인용</button>
+              ${Object.entries(demoLabels).map(([mode,label])=>`<button type="button" aria-pressed="${mode===proofMode}" class="btn btn-xs btn-ghost" data-proof-demo="${mode}">${label}</button>`).join("")}
             </div>
           </div>
-
+          ${storylinesHtml || '<div class="soft-tag">인용할 경험이 없어요. 경험로그를 먼저 등록해 주세요.</div>'}
+          <details class="fit-more"><summary>직무 분석 · ${score}점</summary>
           <div class="fit-card">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
               <div>
-                <div style="font-size:10.5px;font-weight:800;color:var(--ku-green);">① 적합도 분석 · 자체 참고 지표</div>
+                <div style="font-size:10.5px;font-weight:800;color:var(--ku-green);">취업 탭 기준 · ${escapeHtml(job.title)}</div>
                 <div style="font-size:14px;font-weight:800;">${escapeHtml(fit.targetRole || "목표 직무 매칭")}</div>
               </div>
               <div class="fit-score-badge font-mono-num">
-                <span style="font-size:19px;">${escapeHtml(fit.fitScore ?? "-")}</span>
-                <span style="font-size:10px;opacity:0.9;">/ 100 · ${escapeHtml(fit.fitGrade || "A")}</span>
+                <span style="font-size:19px;">${score}</span>
+                <span style="font-size:10px;opacity:0.9;">/ 100</span>
               </div>
             </div>
             <p style="margin:0;font-size:11.5px;font-weight:600;color:var(--ink-secondary);line-height:1.5;">${escapeHtml(fit.summary || "")}</p>
@@ -3813,11 +3839,9 @@ ${jobText}
             ${keywordsHtml ? `<div class="ref-links">${keywordsHtml}</div>` : ""}
           </div>
 
-          <div style="font-size:12px;font-weight:800;margin-top:2px;">② 자소서 방향 · 원기록 좌우 대조</div>
-          ${storylinesHtml || '<div class="soft-tag">인용할 경험이 없어요. 경험로그를 먼저 등록해 주세요.</div>'}
-
+          </details>
           <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:16px;padding:12px;">
-            <div style="font-size:12px;font-weight:800;">③ 보완 전략</div>
+            <div style="font-size:12px;font-weight:800;">추천 활동과 퀘스트</div>
             ${gapsHtml}
           </div>
         `;
@@ -3840,6 +3864,8 @@ ${jobText}
           if (first !== -1 && last > first) cleaned = cleaned.slice(first, last + 1);
         }
         const parsed = JSON.parse(cleaned);
+        KUSafe.plain(parsed);
+        KUProof.validate(parsed);
         if (!parsed || typeof parsed !== "object" || !parsed.fitAnalysis || !Array.isArray(parsed.storylines)) {
           throw new Error("필수 키(fitAnalysis, storylines)가 누락된 JSON입니다.");
         }
@@ -3878,16 +3904,20 @@ ${jobText}
         el.btnRunGeminiBadge.textContent="분석 중…";
         try {
           const raw=await C.callAI(prompt,getApiKey(),config);
-          if (state!==requestState||snapshot!==signature()) throw Error("분석 중 입력이 바뀌었습니다. 현재 프로필로 다시 분석하세요.");
+          if (state!==requestState) return;
+          if (snapshot!==signature()) throw Error("분석 중 입력이 바뀌었습니다. 현재 프로필로 다시 분석하세요.");
           const parsed=extractAndParseJson(raw);
+          state.proof = KUProof.prepare(state,parsed,"modeA");
+          proofMode="restore";
+          state.proofEdits={};
           state.lastModel=config.label+" · "+config.model;
           state.lastPlaybook=parsed;
-          originalPlaybookSnapshot=JSON.parse(JSON.stringify(parsed));
           state.lastPlaybookSource="modeA";
           saveState();
           renderPlaybookResult(parsed,"modeA");
           showToast(config.label+" 공략집 생성 완료");
         } catch(err) {
+          if (state!==requestState) return;
           showPlaybookError(err.name==="TimeoutError"?"응답 시간이 초과됐어요. 모드 B도 사용할 수 있어요.":err.message);
         } finally {
           el.btnRunGemini.disabled=false;
@@ -3912,34 +3942,68 @@ ${jobText}
         if (!el.apiDrawer.classList.contains("hidden"))window.scrollTo({top:0,behavior:"instant"});
       });
 
-      function replaceProfile(next) {
-        state=next;
-        campus.resetPreview();
-        saveState();
-        syncInputsFromState();
+      function setSession(next) {
+        document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
+        state = next;
+        authCtrl?.refresh();
+        setGrowthBookOpen(false);
+        presentedBook = null;
+        proofMode = "restore";
+        activeQuestFilter = "all";
         clearPlaybookError();
-        el.jsonPasteInput.value="";
-        renderAll();
+        el.jsonPasteInput.value = "";
+        el.promptPreviewCode.textContent = "";
+        el.promptPreviewWrap.classList.add("hidden");
+        el.playbookResultWrap.replaceChildren();
+        el.customQuestInput.value = "";
+        syncInputsFromState();
         switchTab("viewStatus");
-        if(!state.profile.department)campus.openProfile();
+        renderAll();
+      }
+
+      function replaceProfile(next) {
+        const previous = state;
+        state = next;
+        if (!saveState()) {state = previous; return false;}
+        setSession(next);
+        if (!state.profile.department) campus.openProfile();
+        return true;
+      }
+      function startTrial(next) {
+        if (state.sample == null) personal = state;
+        setSession(next);
       }
       el.btnLoadSample.addEventListener("click",()=>{
-        if($("appMenu").open)$("appMenu").close();
-        if(state.sample==null&&!C.storage.put(BACKUP,JSON.stringify(state))){
-          showToast("내 기록을 보관할 저장 공간이 부족합니다.");return;
-        }
-        const which=$("sampleChoice").value;
-        replaceProfile(C.sample(which,JOB_PRESETS,createEngineeringSampleState));
+        const which = $("sampleChoice").value;
+        startTrial(which === "contest" ? KUContest.create() : C.sample(which, JOB_PRESETS, createEngineeringSampleState));
         showToast(state.profile.department+" 가상 학생을 불러왔어요.");
       });
       $("restoreProfile").onclick=()=>{
-        const raw=C.storage.get(BACKUP);
-        let restored;
-        try { restored=raw?JSON.parse(raw):createInitialState(); }
-        catch { showToast("백업을 읽을 수 없어 기존 기록을 보존했어요."); return; }
-        if(!restored?.profile || !Array.isArray(restored.experiences)){showToast("백업 형식을 확인해 주세요.");return;}
-        replaceProfile(restored);
-        if(C.storage.get(STORAGE_KEY_STATE)===JSON.stringify(state))C.storage.put(BACKUP,null);
+        if (state.sample == null) return;
+        const next = personal || createInitialState();
+        personal = null;
+        setSession(next);
+        if (!state.profile.department) campus.openProfile();
+      };
+      $("startPersonal").onclick = () => {
+        if (authCtrl?.isLoggedIn() && !authCtrl.isReady()) return showToast("계정 기록을 불러온 뒤 다시 시도해 주세요.");
+        if (state.sample != null) $("restoreProfile").click();
+        else campus.openProfile();
+      };
+      const previousGuest = $("previousGuest");
+      previousGuest.hidden = !LEGACY_KEYS.some(key=>C.storage.get(key));
+      previousGuest.onclick=()=>{
+        if (authCtrl?.isLoggedIn() || personal) return showToast("게스트 개인 화면에서만 이전 기록을 가져올 수 있어요.");
+        if (!confirm("이전 버전에서 이 기기에 남긴 본인 기록만 가져오세요. 현재 게스트 기록과 비교한 뒤 선택할 수 있어요.")) return;
+        for (const key of LEGACY_KEYS) {
+          try {
+            const old = KUSafe.validateBackup(JSON.parse(C.storage.get(key)));
+            if (old.sample != null) continue;
+            if (KUSafe.confirmRestore(old,state,msg=>confirm(msg))) replaceProfile(readProfile(old));
+            return;
+          } catch (_) { /* Another legacy backup may be valid. */ }
+        }
+        showToast("가져올 수 있는 개인 기록이 없어요.");
       };
       el.btnReset.addEventListener("click",()=>{
         if($("appMenu").open)$("appMenu").close();
@@ -3951,21 +4015,33 @@ ${jobText}
       // Manual Course & Credit Editor Modal (Screenshot 3 UI)
       let ceActiveSemester = SEMESTER_LIST.includes(state.profile.grade) ? state.profile.grade : "2학년 2학기";
       let ceDraftCourses = {};
+      let ceInitialRows = "";
+      const ceNewRow = () => ({ name: "", credits: 0, grade: "A+", kind: "liberal", isMajor: false, english: false, repeat: false });
+      function ceFilledRows() {
+        const out = {};
+        for (const [term,rows] of Object.entries(ceDraftCourses)) {
+          const filled = rows.filter(r => r.name.trim() || r.credits > 0);
+          if (filled.length) out[term] = filled;
+        }
+        return out;
+      }
 
       function cloneSemesterCourses() {
         const out = {};
         const src = state.semesterCourses || {};
         SEMESTER_LIST.forEach(sem => {
-          const list = Array.isArray(src[sem]) ? src[sem].map(r => ({
-            name: String(r.name || ""),
-            credits: Number(r.credits) || 0,
-            grade: String(r.grade || "A+"),
-            isMajor: !!r.isMajor
-          })) : [];
+          const list = Array.isArray(src[sem]) ? src[sem].map(r => {
+            const kind = window.KULife.courseKind(r);
+            const isMajor = window.KULife.isMajorKind(kind);
+            return {
+              name: String(r.name || ""), credits: Number(r.credits) || 0, grade: String(r.grade || "A+"),
+              kind, isMajor, english: isMajor && !!r.english, repeat: !!r.repeat
+            };
+          }) : [];
           out[sem] = list;
         });
         if (out[ceActiveSemester].length === 0) {
-          for (let i = 0; i < 4; i++) out[ceActiveSemester].push({ name: "", credits: 0, grade: "A+", isMajor: false });
+          for (let i = 0; i < 4; i++) out[ceActiveSemester].push(ceNewRow());
         }
         return out;
       }
@@ -3975,7 +4051,7 @@ ${jobText}
         const rows = ceDraftCourses[sem];
         const emptyCount = rows.filter(r => !String(r.name || "").trim() && !(Number(r.credits) > 0)).length;
         for (let i = emptyCount; i < 2; i++) {
-          rows.push({ name: "", credits: 0, grade: "A+", isMajor: false });
+          rows.push(ceNewRow());
         }
       }
 
@@ -4000,21 +4076,9 @@ ${jobText}
             <span>취득 <strong>${semStats.acquiredCred}</strong></span>
           `;
         }
-        let allAcq = 0, allMaj = 0, allGraded = 0, allWeighted = 0, allMajG = 0, allMajW = 0, allPlan = 0;
-        Object.values(ceDraftCourses).forEach(list => {
-          const st = computeCourseStats(list);
-          allAcq += st.acquiredCred;
-          allMaj += st.majorCred;
-          allGraded += st.gradedCred;
-          allWeighted += st.weightedSum;
-          allMajG += st.majorGradedCred;
-          allMajW += st.majorWeightedSum;
-          allPlan += st.plannedCred;
-        });
-        const allGpa = allGraded > 0 ? allWeighted / allGraded : 0;
-        const allMajGpa = allMajG > 0 ? (allMajW / allMajG).toFixed(2) : "-";
         if (el.ceTotalNote) {
-          el.ceTotalNote.textContent = `전체 합계: 취득 ${allAcq} · 전공 ${allMaj} · 평점 ${allGpa.toFixed(2)} · 전공평점 ${allMajGpa}${allPlan > 0 ? ` · 계획 +${allPlan}` : ""}`;
+          const all = computeCourseStats(Object.values(ceDraftCourses).flat());
+          el.ceTotalNote.textContent = `취득 ${all.acquiredCred} · 전공 ${all.majorCred} · 교양 ${all.liberalCred} · 기타 ${all.otherCred} · 평점 ${all.gpa.toFixed(2)} · 전공평점 ${all.majorGpa?.toFixed(2) ?? "-"}${all.plannedCred ? " · 계획 +" + all.plannedCred : ""}`;
         }
       }
 
@@ -4025,14 +4089,22 @@ ${jobText}
         const grades = ["A+", "A0", "B+", "B0", "C+", "C0", "D+", "D0", "F", "P", "NP", "예정"];
         el.ceTableBody.innerHTML = rows.map((row, idx) => `
           <tr data-ce-row="${idx}">
-            <td><input type="text" class="ce-input" data-ce-field="name" value="${escapeHtml(row.name)}" placeholder="과목명 입력" /></td>
+            <td>
+              <input type="text" class="ce-input" data-ce-field="name" value="${escapeHtml(row.name)}" placeholder="과목명 입력" aria-label="과목명 ${idx+1}" />
+              <small data-ce-extra ${row.name || row.credits ? "" : "hidden"}>
+                <label ${row.isMajor ? "" : "hidden"}><input type="checkbox" class="ce-major-check" data-ce-field="english" ${row.english ? "checked" : ""} /> 영어강의</label>
+                <label><input type="checkbox" class="ce-major-check" data-ce-field="repeat" ${row.repeat ? "checked" : ""} /> 기취득</label>
+              </small>
+            </td>
             <td class="center"><input type="number" class="ce-input ce-input-num font-mono-num" data-ce-field="credits" min="0" max="12" step="0.5" value="${row.credits || 0}" /></td>
             <td class="center">
               <select class="ce-select font-mono-num" data-ce-field="grade" aria-label="성적 선택">
                 ${grades.map(g => `<option value="${g}" ${row.grade === g ? "selected" : ""}>${g}</option>`).join("")}
               </select>
             </td>
-            <td class="center"><input type="checkbox" class="ce-major-check" data-ce-field="isMajor" aria-label="전공 여부" ${row.isMajor ? "checked" : ""} /></td>
+            <td class="center"><select class="ce-select" data-ce-field="kind" aria-label="이수 구분 ${idx+1}">
+              ${Object.entries(window.KULife.kinds).map(([k,label]) => `<option value="${k}" ${row.kind === k ? "selected" : ""}>${label}</option>`).join("")}
+            </select></td>
             <td class="center"><button type="button" class="ce-del-btn" data-ce-del="${idx}" title="행 삭제" aria-label="행 삭제">×</button></td>
           </tr>
         `).join("");
@@ -4043,6 +4115,7 @@ ${jobText}
         if (!el.courseEditDialog) return;
         ceActiveSemester = SEMESTER_LIST.includes(state.profile.grade) ? state.profile.grade : "2학년 2학기";
         ceDraftCourses = cloneSemesterCourses();
+        ceInitialRows = JSON.stringify(ceFilledRows());
         el.ceQuickTotal.value = state.profile.totalCred || 0;
         el.ceQuickMajor.value = state.profile.majorCred || 0;
         el.ceQuickLiberal.value = state.profile.liberalCred || 0;
@@ -4076,7 +4149,7 @@ ${jobText}
       if (el.ceAddRowBtn) {
         el.ceAddRowBtn.addEventListener("click", () => {
           ceDraftCourses[ceActiveSemester] ||= [];
-          ceDraftCourses[ceActiveSemester].push({ name: "", credits: 3, grade: "A+", isMajor: false });
+          ceDraftCourses[ceActiveSemester].push(ceNewRow());
           renderCeTable();
           const inputs = el.ceTableBody.querySelectorAll('input[data-ce-field="name"]');
           if (inputs.length) inputs[inputs.length - 1].focus();
@@ -4090,9 +4163,16 @@ ${jobText}
           const field = e.target.dataset.ceField;
           if (!field || !ceDraftCourses[ceActiveSemester]?.[idx]) return;
           const row = ceDraftCourses[ceActiveSemester][idx];
-          if (field === "isMajor") row.isMajor = !!e.target.checked;
+          if (field === "kind") {
+            row.kind = e.target.value;
+            row.isMajor = window.KULife.isMajorKind(row.kind);
+            const english = tr.querySelector('[data-ce-field="english"]');
+            english.parentElement.hidden = !row.isMajor;
+            if (!row.isMajor) english.checked = row.english = false;
+          } else if (field === "english" || field === "repeat") row[field] = !!e.target.checked;
           else if (field === "credits") row.credits = clamp(Number(e.target.value) || 0, 0, 12);
           else row[field] = e.target.value;
+          tr.querySelector("[data-ce-extra]").hidden = !row.name && !row.credits;
           renderCeMetricsAndFooter();
         };
         el.ceTableBody.addEventListener("input", handleCeChange);
@@ -4107,16 +4187,26 @@ ${jobText}
       if (el.ceApplyQuickBtn) {
         el.ceApplyQuickBtn.addEventListener("click", () => {
           const prevLv = computeMetrics(state).level;
-          state.profile.totalCred = clamp(Number(el.ceQuickTotal.value) || 0, 0, 300);
-          state.profile.majorCred = clamp(Number(el.ceQuickMajor.value) || 0, 0, 260);
-          state.profile.liberalCred = clamp(Number(el.ceQuickLiberal.value) || 0, 0, 150);
+          const previous = state.profile;
+          const totalCred = clamp(Number(el.ceQuickTotal.value) || 0, 0, 300);
+          const majorCred = clamp(Number(el.ceQuickMajor.value) || 0, 0, 260);
+          const liberalCred = clamp(Number(el.ceQuickLiberal.value) || 0, 0, 150);
+          if (majorCred + liberalCred > totalCred) {
+            showToast("전공과 교양의 합이 총 취득학점을 넘어요.");
+            return;
+          }
+          state.profile = {...previous, totalCred, majorCred, liberalCred, otherCred:totalCred-majorCred-liberalCred,
+            graded:previous.totalCred === totalCred ? previous.graded : null, studySource:"totals"};
           state.profile.gpa = clamp(Number(el.ceQuickGpa.value) || 0, 0, 4.5);
           if (el.ceQuickMajorGpa) {
             const mgVal = el.ceQuickMajorGpa.value.trim();
             state.profile.majorGpa = mgVal === "" ? null : clamp(Number(mgVal) || 0, 0, 4.5);
           }
           state.profile.planCred = clamp(Number(el.ceQuickPlanCred.value) || 0, 0, 30);
-          saveState();
+          if (saveState() === false) {
+            state.profile = previous;
+            return;
+          }
           renderAll(prevLv);
           el.courseEditDialog.close();
           showToast("학점 · 평점 수기 수정값을 반영했어요.");
@@ -4125,41 +4215,28 @@ ${jobText}
       if (el.ceApplyAllBtn) {
         el.ceApplyAllBtn.addEventListener("click", () => {
           const prevLv = computeMetrics(state).level;
-          const cleaned = {};
-          let allAcq = 0, allMaj = 0, allLib = 0, allGraded = 0, allWeighted = 0, allMajG = 0, allMajW = 0, allPlan = 0;
-          Object.entries(ceDraftCourses).forEach(([sem, list]) => {
-            const validRows = (list || []).filter(r => String(r.name || "").trim() || Number(r.credits) > 0);
-            if (validRows.length > 0) cleaned[sem] = validRows;
-            validRows.forEach(r => {
-              const cr = Math.max(0, Number(r.credits) || 0);
-              if (r.grade === "예정") { allPlan += cr; return; }
-              if (r.grade === "F" || r.grade === "NP") {
-                if (r.grade === "F" && cr > 0) {
-                  allGraded += cr;
-                  if (r.isMajor) allMajG += cr;
-                }
-                return;
-              }
-              allAcq += cr;
-              if (r.isMajor) allMaj += cr;
-              else allLib += cr;
-              if (Object.hasOwn(GRADE_POINTS, r.grade) && cr > 0) {
-                allGraded += cr;
-                allWeighted += GRADE_POINTS[r.grade] * cr;
-                if (r.isMajor) { allMajG += cr; allMajW += GRADE_POINTS[r.grade] * cr; }
-              }
-            });
-          });
-          state.semesterCourses = cleaned;
-          if (allAcq > 0 || allGraded > 0 || allPlan > 0) {
-            state.profile.totalCred = Math.round(allAcq * 10) / 10;
-            state.profile.majorCred = Math.round(allMaj * 10) / 10;
-            state.profile.liberalCred = Math.round(allLib * 10) / 10;
-            state.profile.gpa = allGraded > 0 ? Math.round((allWeighted / allGraded) * 100) / 100 : 0;
-            state.profile.majorGpa = allMajG > 0 ? Math.round((allMajW / allMajG) * 100) / 100 : null;
-            state.profile.planCred = Math.round(allPlan * 10) / 10;
+          const cleaned = ceFilledRows();
+          if (JSON.stringify(cleaned) === ceInitialRows) {
+            el.courseEditDialog.close();
+            return;
           }
-          saveState();
+          const rows = Object.values(cleaned).flat();
+          if (rows.some(r => !r.name.trim() || r.credits * 2 % 1)) {
+            showToast("과목명과 0.5 단위 학점을 확인해 주세요.");
+            return;
+          }
+          const all = computeCourseStats(rows);
+          const previous = {profile:state.profile, semesterCourses:state.semesterCourses};
+          state.semesterCourses = cleaned;
+          state.profile = {
+            ...state.profile, totalCred:all.acquiredCred, majorCred:all.majorCred, liberalCred:all.liberalCred,
+            otherCred:all.otherCred, designCred:all.designCred, mscCred:all.mscCred, engCourses:all.engCourses,
+            graded:all.gradedCred, gpa:all.gpa, majorGpa:all.majorGpa, planCred:all.plannedCred, studySource:"rows"
+          };
+          if (saveState() === false) {
+            Object.assign(state, previous);
+            return;
+          }
           renderAll(prevLv);
           el.courseEditDialog.close();
           showToast("수강 과목과 학점을 상태창에 반영했어요!");
@@ -4179,7 +4256,7 @@ ${jobText}
       const DAILY_CUSTOM_EXP_CAP = 600;
       const DAILY_CUSTOM_COUNT_CAP = 3;
       const isUserCustomQuest = (qId) =>
-        qId.startsWith("custom_") && !qId.startsWith("custom_notice_") && !qId.startsWith("custom_uni_");
+        (qId.startsWith("custom_") || qId.startsWith("ai_")) && !qId.startsWith("custom_notice_") && !qId.startsWith("custom_uni_");
       const questTitleHash = (title) => String(title || "").trim().toLowerCase().replace(/\s+/g, "");
       const getTodayLedger = () => {
         const day = window.KULife?.today ? window.KULife.today() : new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
@@ -4339,7 +4416,10 @@ ${jobText}
           const file = inputImport.files?.[0];
           if (!file) return;
           try {
+            const before = state;
             const parsed = JSON.parse(await file.text());
+            if (before !== state) return;
+            if (state.sample != null && personal) return showToast("내 기록으로 돌아간 뒤 복원해 주세요.");
             let restored;
             if (window.KUSafe?.confirmRestore) {
               restored = window.KUSafe.confirmRestore(parsed, state, msg => confirm(msg));
@@ -4351,8 +4431,13 @@ ${jobText}
                 return;
               }
             }
+            if (restored.sample != null) {
+              startTrial(restored);
+              showToast("샘플을 체험 모드로 열었어요.");
+              return;
+            }
             const base = createInitialState();
-            replaceProfile({
+            if (!replaceProfile({
               ...base,
               ...restored,
               profile: { ...base.profile, ...(restored.profile || {}) },
@@ -4364,7 +4449,7 @@ ${jobText}
               semesterFocus: restored.semesterFocus || "balanced",
               proofEdits: restored.proofEdits && typeof restored.proofEdits === "object" ? restored.proofEdits : {},
               reviews: Array.isArray(restored.reviews) ? restored.reviews : []
-            });
+            })) return;
             if ($("appMenu").open) $("appMenu").close();
             showToast("📥 백업 JSON 데이터를 안전하게 복원했어요!");
           } catch (err) {
@@ -4414,6 +4499,11 @@ ${jobText}
       const btnFillDemoAccount = document.getElementById("btnFillDemoAccount");
       if (btnFillDemoAccount) {
         btnFillDemoAccount.addEventListener("click", () => {
+          if (state.sample == null) {
+            startTrial(KUContest.create());
+            showToast("내 기록은 그대로 두고 예시를 열었어요.");
+            return;
+          }
           const hasExisting = (state.experiences || []).length > 0 || (state.profile.totalCred || 0) > 0;
           if (hasExisting && !confirm("현재 기록에 임의 예시 학점·과목·스펙·퀘스트를 채워 넣을까요?")) return;
           const prevLv = computeMetrics(state).level;
@@ -4600,6 +4690,9 @@ ${jobText}
         node.classList.toggle("hidden",!node.childElementCount);
       }
       function clearJobResult() {
+        presentedBook=null;
+        proofMode="restore";
+        state.proofEdits={};
         state.lastPlaybook=null;
         el.playbookResultWrap.classList.add("hidden");
         el.jsonPasteInput.value="";
@@ -4660,8 +4753,10 @@ ${jobText}
         }
         try {
           const parsed = extractAndParseJson(raw);
+          state.proof = KUProof.prepare(state,parsed,"modeB");
+          proofMode="restore";
+          state.proofEdits={};
           state.lastPlaybook = parsed;
-          originalPlaybookSnapshot = JSON.parse(JSON.stringify(parsed));
           state.lastPlaybookSource = "modeB";
           saveState();
           renderPlaybookResult(parsed, "modeB");
@@ -4672,10 +4767,11 @@ ${jobText}
       });
 
       el.btnLoadDemoPlaybook.addEventListener("click", () => {
+        proofMode="restore";
+        state.proofEdits={};
         clearPlaybookError();
         const demoData = buildDemoPlaybookData();
         state.lastPlaybook = demoData;
-        originalPlaybookSnapshot = JSON.parse(JSON.stringify(demoData));
         state.lastPlaybookSource = "demo";
         el.jsonPasteInput.value = JSON.stringify(demoData, null, 2);
         saveState();
@@ -4683,7 +4779,7 @@ ${jobText}
         showToast("⚡ 샘플 AI 공략집을 불러왔습니다!");
       });
 
-      // Growth Book Book-Icon Toggle
+      // Growth book preview never changes the actual unlocked stage.
       const btnToggleGrowthBook = document.getElementById("btnToggleGrowthBook");
       const btnCloseGrowthBook = document.getElementById("btnCloseGrowthBook");
       const growthBookPanel = document.getElementById("growthBookPanel");
@@ -4691,6 +4787,7 @@ ${jobText}
         if (!growthBookPanel || !btnToggleGrowthBook) return;
         growthBookPanel.classList.toggle("hidden", !open);
         btnToggleGrowthBook.setAttribute("aria-expanded", String(open));
+        btnToggleGrowthBook.setAttribute("aria-label", open ? "성장 도감 닫기" : "성장 도감 열기");
         btnToggleGrowthBook.classList.toggle("is-open", open);
       }
       if (btnToggleGrowthBook) {
@@ -4703,29 +4800,27 @@ ${jobText}
         btnCloseGrowthBook.addEventListener("click", () => setGrowthBookOpen(false));
       }
 
-      // Quick Proof CTA from Status Home
-      const btnQuickProofCta = document.getElementById("btnQuickProofCta");
-      if (btnQuickProofCta) {
-        btnQuickProofCta.addEventListener("click", () => {
-          if (!state.experiences?.length) {
-            replaceProfile(C.sample("engineering", JOB_PRESETS, createEngineeringSampleState));
-            showToast("체험용 공학 샘플을 불러왔어요.");
-          }
-          if (!state.lastPlaybook) {
-            const demoData = buildDemoPlaybookData();
-            state.lastPlaybook = demoData;
-            originalPlaybookSnapshot = JSON.parse(JSON.stringify(demoData));
-            state.lastPlaybookSource = "demo";
-            el.jsonPasteInput.value = JSON.stringify(demoData, null, 2);
-            saveState();
-          }
-          switchTab("viewPlaybook");
-          renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource || "demo");
-        });
+      // The compact lab replays one captured answer, isolated from personal accounts.
+      function openProof() {
+        const contest = KUContest.matches(state);
+        switchTab("viewPlaybook");
+        if (!contest || (state.lastPlaybook && state.lastPlaybookSource !== "demo")) {
+          if (state.lastPlaybook) setProofFocus(true);
+          return;
+        }
+        proofMode="restore";
+        state.lastPlaybook=KUContest.answer();
+        state.lastPlaybookSource="demo";
+        renderPlaybookResult(state.lastPlaybook,"demo");
+        setProofFocus(true);
       }
+      $("btnQuickProofCta").onclick=openProof;
+      $("trialAgain").onclick=()=>{
+        if (state.sample!=null && !KUContest.matches(state) && !confirm("현재 체험의 변경사항을 비우고 다온의 예시를 다시 볼까요?"))return;
+        if(!KUContest.matches(state) || state.lastPlaybookSource!=="demo")startTrial(KUContest.create());
+        openProof();
+      };
 
-      // Add AI Gap Strategy to Quest Board, Save Verified Revision & Handle 5-mode KUProof Demo
-      let originalPlaybookSnapshot = null;
       el.playbookResultWrap.addEventListener("click", (e) => {
         const checkBtn = e.target.closest("[data-check]");
         if (checkBtn && state.lastPlaybook && window.KUProof) {
@@ -4734,7 +4829,7 @@ ${jobText}
           const issueEl = box?.querySelector("[data-issue]");
           if (issueEl) issueEl.textContent = "";
           try {
-            const st = state.lastPlaybook.storylines?.[idx];
+            const st = presentedBook?.storylines?.[idx];
             if (!st) throw Error("대조할 초안을 찾지 못했어요.");
             const result = window.KUProof.edit(
               st,
@@ -4744,6 +4839,7 @@ ${jobText}
               Boolean(box.querySelector("[data-agree]")?.checked)
             );
             state.proofEdits = state.proofEdits && typeof state.proofEdits === "object" ? state.proofEdits : {};
+            const beforeEdits = {...state.proofEdits};
             state.proofEdits[idx] = result;
             const archive = {
               ...result,
@@ -4756,9 +4852,13 @@ ${jobText}
             };
             const prev = Array.isArray(state.reviews) ? state.reviews : [];
             state.reviews = [archive, ...prev.filter(o => o.job !== archive.job || o.draft !== archive.draft)].slice(0, 30);
-            saveState();
-            renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource || "demo");
-            showToast("✅ 원기록 대조 문장과 수정 이유를 보관함에 저장했어요!");
+            if (!saveState()) {
+              state.proofEdits=beforeEdits;
+              state.reviews=prev;
+              throw Error("저장할 수 없어요. 연결과 저장 공간을 확인해 주세요.");
+            }
+            renderPlaybookResult(presentedBook || state.lastPlaybook, state.lastPlaybookSource || "demo");
+            showToast(state.sample!=null ? "체험 보관함에 넣었어요. 체험을 마치면 사라져요." : "문장과 수정 이유를 보관함에 저장했어요.");
           } catch (err) {
             if (issueEl) issueEl.textContent = err.message;
           }
@@ -4767,16 +4867,17 @@ ${jobText}
         const demoBtn = e.target.closest("[data-proof-demo]");
         if (demoBtn && state.lastPlaybook) {
           const mode = demoBtn.dataset.proofDemo;
-          if (!originalPlaybookSnapshot) {
-            originalPlaybookSnapshot = JSON.parse(JSON.stringify(state.lastPlaybook));
-          }
-          if (mode === "restore") {
-            state.lastPlaybook = JSON.parse(JSON.stringify(originalPlaybookSnapshot));
-            renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource || "demo");
-            showToast("원본 공략집으로 복원했어요.");
+          if (state.lastPlaybookSource === "demo" && KUContest.matches(state)) {
+            proofMode=mode;
+            renderPlaybookResult(KUContest.answer(mode), "demo");
             return;
           }
-          const mutated = JSON.parse(JSON.stringify(originalPlaybookSnapshot));
+          if (mode === "restore") {
+            proofMode=mode;
+            renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource);
+            return;
+          }
+          const mutated = JSON.parse(JSON.stringify(state.lastPlaybook));
           if (mutated.storylines?.[0]) {
             const st = mutated.storylines[0];
             if (mode === "tamper") {
@@ -4798,8 +4899,8 @@ ${jobText}
               }
             }
           }
-          state.lastPlaybook = mutated;
-          renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource || "demo");
+          proofMode=mode;
+          renderPlaybookResult(mutated, state.lastPlaybookSource || "demo");
           return;
         }
         const btn = e.target.closest(".btn-add-ai-quest");
@@ -4833,7 +4934,7 @@ ${jobText}
       syncInputsFromState();
       life.show(activeTabId);
       renderAll();
-      if (!authCtrl && (!state.profile.department || !state.profile.age)) campus.openProfile();
+      attachAccount();
       campus.refresh();
     })();
   </script>

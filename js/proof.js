@@ -34,7 +34,9 @@
     return d;
   }
   function request(s){
-    const x=JSON.stringify([s.profile,s.experiences,s.jobPosting,s.sample??null,s.jobTarget||null,s.completedQuests||{},s.customQuests||[],s.aiQuests||[],s.semesterFocus||"balanced"]);
+    // The stored contest response was collected under the engineering sample name.
+    const sample = s.sample === "contest" ? "engineering" : s.sample ?? null;
+    const x=JSON.stringify([s.profile,s.experiences,s.jobPosting,sample,s.jobTarget||null,s.completedQuests||{},s.customQuests||[],s.aiQuests||[],s.semesterFocus||"balanced"]);
     let a=0,b=0;
     for(let i=0;i<x.length;i++){a=(a*31+x.charCodeAt(i))>>>0;b=(b*137+x.charCodeAt(i))>>>0}
     return "KU-"+a.toString(36)+"-"+b.toString(36);

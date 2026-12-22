@@ -194,7 +194,7 @@
         const a=Object.fromEntries(Object.entries(rest).map(([k,t])=>[k,+t]));
         if(a.majorCred+a.liberalCred>a.totalCred||a.designCred>a.majorCred||a.mscCred>a.totalCred)return warn("전공과 교양 합계, 설계와 MSC 학점을 확인하세요.");
         if((graded===""?!a.totalCred:!+graded)&&a.gpa)return warn("평점 계산에 반영된 학점을 입력해 주세요.");
-        Object.assign(p,a,{graded:graded===""?null:+graded}); clearJob();finish("현재 성적을 저장했어요.");
+        Object.assign(p,a,{graded:graded===""?null:+graded,otherCred:a.totalCred-a.majorCred-a.liberalCred,studySource:"totals"}); clearJob();finish("현재 성적을 저장했어요.");
       });
     }
     function goal(){
@@ -345,7 +345,7 @@
             </div>
             <div class="flexLine footLinks">
               ${canOpen&&o.url&&dest!==o.url?link(o.url,fmtText):""}
-              ${o.url&&!isClosed?btn("quest",S().customQuests.some(q=>q.id==="custom_notice_"+o.id)?"퀘스트 보기":"＋ 퀘스트","plain",o.id):""}
+              ${o.url&&!isClosed?btn("quest",window.KUNotices.hasQuest(S(),o)?"퀘스트 보기":"＋ 퀘스트","plain",o.id):""}
               ${kind==="job"?btn("pickJob","준비도 분석","plain",o.id):""}
             </div>
           </div>`;
@@ -520,9 +520,10 @@
     function addQuest(id){
       const item=resolve(id),s=S();if(!item)return;
       const key="custom_notice_"+id;
-      if(s.customQuests.some(q=>q.id===key))return go("viewQuests");
-      s.customQuests.push({id:key,title:item.title,exp:250,category:L.labels[item.kind],theme:"mint",url:C.safeLink(item.url),desc:[item.organization||item.source,item.deadline?date(item.deadline)+" 마감":"세부 일정 원문 확인"].filter(Boolean).join(" · ")});
-      save();render();toast("퀘스트로 추가했어요.");
+      if(window.KUNotices.hasQuest(s,item))return go("viewQuests");
+      const quest={id:key,title:item.title,exp:250,category:L.labels[item.kind],theme:"mint",url:C.safeLink(item.url),desc:[item.organization||item.source,item.deadline?date(item.deadline)+" 마감":"세부 일정 원문 확인"].filter(Boolean).join(" · ")};
+      if(!window.KUNotices.saveQuest(s,quest,save,toast))return;
+      render();toast("퀘스트로 추가했어요.");
     }
     function orderedJobs(){
       return jobs().sort((a,b)=>Number(!!expired(a))-Number(!!expired(b))||affinity(b)-affinity(a)||(a.deadline||"9999").localeCompare(b.deadline||"9999"));
@@ -690,6 +691,9 @@
               p.totalCred=sum.totalCred;
               p.majorCred=sum.majorCred;
               p.liberalCred=sum.liberalCred;
+              p.otherCred=sum.otherCred;
+              p.studySource="totals";
+              p.majorGpa=null;
               p.gpa=sum.gpa;
               p.graded=sum.graded;
               if(r.isAbeek){p.designCred=sum.designCred;p.mscCred=sum.mscCred;}
@@ -752,7 +756,7 @@
         }
       }
     });
-    return {show,draw,editRecord,jobContext,setSpecTab(sec){specSection=sec==="cert"?"cert":"wein"}};
+    return {show,draw,editRecord,jobContext,targetJob,setSpecTab(sec){specSection=sec==="cert"?"cert":"wein"}};
   }
   window.KUHub={connect};
 })();

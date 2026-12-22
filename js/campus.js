@@ -347,7 +347,7 @@
       $("newsBadge").textContent=pending>9?"9+":pending;
       $("newsBadge").classList.toggle("hidden",!pending);
       $("feedList").innerHTML=list.slice(0,count).map(i=>{
-        const added=s.customQuests.some(q=>q.id==="custom_notice_"+i.id);
+        const added=window.KUNotices.hasQuest(s,i);
         const bounds=i.ageMin!=null&&i.ageMax!=null?`${i.ageMin}~${i.ageMax}세`:
           i.ageMin!=null?`${i.ageMin}세 이상`:i.ageMax!=null?`${i.ageMax}세 이하`:"";
         const ageRange=bounds?`${i.ageType==="year"?"연나이":i.ageType==="full"?"만":"연령"} ${bounds} · `:"";
@@ -388,10 +388,11 @@
       const id=e.target.closest("[data-add]")?.dataset.add;
       if(!id)return;
       const s=getState(), i=matching(s.profile).find(a=>a.id===id);
-      if(!i||s.customQuests.some(q=>q.id==="custom_notice_"+id))return;
-      s.customQuests.push({id:"custom_notice_"+id,title:i.title,category:"맞춤 알림 · "+kinds[i.type],
-        exp:250,theme:"blue",desc:[i.source,i.deadline?i.deadline+" 마감":"원문에서 일정 확인"].join(" · "),url:safeLink(i.url)});
-      save();render();toast("퀘스트에 추가했어요. 완료하면 +250 EXP");
+      if(!i||i.closed||window.KUNotices.hasQuest(s,i))return;
+      const quest={id:"custom_notice_"+id,title:i.title,category:"맞춤 알림 · "+kinds[i.type],
+        exp:250,theme:"blue",desc:[i.source,i.deadline?i.deadline+" 마감":"원문에서 일정 확인"].join(" · "),url:safeLink(i.url)};
+      if(!window.KUNotices.saveQuest(s,quest,save,toast))return;
+      render();toast("퀘스트에 추가했어요. 완료하면 +250 EXP");
     };
     function markSeen(){
       const s=getState();
@@ -478,6 +479,15 @@
     };
     $("closeAi").onclick=()=>$("apiDrawer").classList.add("hidden");
     sync();
+    return () => {
+      for(const name of Object.keys(models))session[name]="";
+      key.value="";
+      keep.checked=false;
+      key.type="password";
+      $("btnToggleKeyVis").textContent="보기";
+      $("apiDrawer").classList.add("hidden");
+      update();
+    };
   }
   function aiConfig(){
     const provider=$("aiProvider").value,model=$("aiModel").value;

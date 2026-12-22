@@ -17,19 +17,23 @@ with sync_playwright() as pw:
     page.on("dialog",lambda dialog: dialog.accept())
     page.route("https://**/*",lambda r: r.abort())
     page.goto(TARGET,wait_until="domcontentloaded",timeout=30000)
+    page.wait_for_selector("#startPersonal")
+    assert not page.is_visible("#authDialog") and not page.is_visible("#profileDialog")
+    page.click("#btnOpenAuth")
     assert page.is_visible("#authDialog")
     assert "DB 연결 상태" not in page.inner_text("#authDialog")
     page.click(".auth-guest-btn")
+    assert not page.is_visible("#authDialog")
 
     def state():
-        return page.evaluate("JSON.parse(localStorage.getItem('ku_spec_rpg_state_v2'))")
+        return page.evaluate("JSON.parse(localStorage.getItem('ku_guest_state_v3'))")
     def act(name, key=None, prefix=""):
         selector = prefix+" [data-act='"+name+"']"
         if key is not None:
             selector += "[data-id='"+key+"']"
         page.locator(selector).first.click()
     def tab(name):
-        page.click('[data-tab="view'+name+'"]')
+        page.click('.nav-tab[data-tab="view'+name+'"]')
         assert page.is_visible("#view"+name)
         assert not page.evaluate("""()=>[...document.querySelectorAll('[id]')].map(n=>n.id).filter((v,i,a)=>v && a.indexOf(v)!==i)""")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -49,7 +53,9 @@ with sync_playwright() as pw:
         assert m, page.inner_text("#viewCareer .lifeCard")
         return int(m.group(1))
 
-    assert [t.strip() for t in page.locator(".nav-tab > span:first-of-type").all_text_contents()] == ["퀘스트","공지사항","상태창","스펙","취업"]
+    assert [t.strip() for t in page.locator(".nav-tab > span:first-of-type").all_text_contents()] == ["홈","퀘스트","공지","스펙","취업"]
+    page.click("#startPersonal")
+    assert page.is_visible("#profileDialog")
     page.fill("#majorSearch","사회환경")
     page.select_option("#profileYear","2023")
     page.fill("#ageInput","22")
@@ -57,6 +63,8 @@ with sync_playwright() as pw:
     page.click("#saveProfile")
     assert state()["profile"]["department"]=="사회환경공학부"
     assert state()["profile"]["grade"]=="2학년 2학기"
+    tab("Status")
+    page.click("#showStudy")
     assert "132" in page.inner_text("#studyMain")
     assert page.locator('#studyMain a[href*="bulletins23"]').count()
     page.click("#btnOpenCourseEditor")
@@ -67,7 +75,8 @@ with sync_playwright() as pw:
     page.fill("#ceQuickGpa","3.5")
     page.fill("#ceQuickPlanCred","3")
     page.click("#ceApplyQuickBtn")
-    assert state()["profile"]["totalCred"]==60 and state()["profile"]["gpa"]==3.5
+    assert state()["profile"]["totalCred"]==6
+    assert state()["profile"]["designCred"]==3 and state()["profile"]["liberalCred"]==30 and state()["profile"]["gpa"]==3.5
     assert page.inner_text("#statusCurrGpa")=="3.50"
     assert "63" in page.inner_text("#studyMain")
     page.click("#btnOpenCourseEditor")
@@ -75,14 +84,16 @@ with sync_playwright() as pw:
     row0.locator('[data-ce-field="name"]').fill("상하수도 설계")
     row0.locator('[data-ce-field="credits"]').fill("3")
     row0.locator('[data-ce-field="grade"]').select_option("A+")
-    row0.locator('[data-ce-field="isMajor"]').check()
+    row0.locator('[data-ce-field="kind"]').select_option("design")
     row1=page.locator('#ceTableBody tr[data-ce-row="1"]')
     row1.locator('[data-ce-field="name"]').fill("기초교양")
     row1.locator('[data-ce-field="credits"]').fill("3")
     row1.locator('[data-ce-field="grade"]').select_option("B+")
+    row1.locator('[data-ce-field="kind"]').select_option("liberal")
     page.click("#ceApplyAllBtn")
     assert page.inner_text("#statusCurrGpa")=="4.00" and page.inner_text("#statusMajorGpa")=="4.50"
     assert state()["profile"]["totalCred"]==6
+    assert state()["profile"]["designCred"]==3 and state()["profile"]["liberalCred"]==3
     tab("Notices")
     page.wait_for_selector("#uniNoticeList .uniNoticeItem")
     tab("Spec")

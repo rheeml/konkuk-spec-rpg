@@ -34,16 +34,17 @@ with sync_playwright() as playwright:
     page.route("https://api.openai.com/**",intercept)
     page.route("https://generativelanguage.googleapis.com/**",intercept)
     page.goto(TARGET,wait_until="domcontentloaded",timeout=30000)
-    if page.is_visible("#authDialog"):
-        page.click(".auth-guest-btn")
+    page.wait_for_selector("#startPersonal")
+    assert not page.is_visible("#authDialog") and not page.is_visible("#profileDialog")
+    assert "다온" in page.inner_text("#viewStatus")
     def tab(name):
         if name in ["Quests","Notices","Status","Spec","Career"]:
-            page.click('[data-tab="view'+name+'"]')
+            page.click('.nav-tab[data-tab="view'+name+'"]')
         else:
             page.click("#openTools")
             page.click('#appMenu [data-open="view'+name+'"]')
     def state():
-        return page.evaluate("JSON.parse(localStorage.getItem('ku_spec_rpg_state_v2'))")
+        return page.evaluate("JSON.parse(localStorage.getItem('ku_guest_state_v3'))")
     def click(selector):
         page.locator(selector).first.click()
     assert page.evaluate("""() => {
@@ -53,23 +54,50 @@ with sync_playwright() as playwright:
         age(35,'full',{ageException:true})==='check' &&
         age(36,'full',{ageMax:null})==='yes';
     }""")
+    # The public trial must not write the guest's profile, even after testing all proof cases.
+    assert state() is None
+    click("#btnQuickProofCta")
+    result=page.locator("#playbookResultWrap")
+    assert "EXP-05" in result.locator(".kOriginal").first.inner_text()
+    assert "24%" in result.locator(".compareDraft").first.inner_text()
+    for case, message in [("tamper","42%"), ("missing","EXP-99"), ("empty",None), ("mismatch","24%")]:
+        click('[data-proof-demo="'+case+'"]')
+        if case in ("missing","empty"):
+            assert result.locator(".kBlockCard").is_visible()
+            assert result.locator(".compareDraft").count()==0
+            if message:
+                assert message in result.locator(".cite-invalid").inner_text()
+        else:
+            assert message in result.locator(".alertBox").first.inner_text()
+    click('[data-proof-demo="restore"]')
+    assert "24%" in result.locator(".compareDraft").first.inner_text()
+    assert state() is None
+    tab("Status")
+    click("#startPersonal")
+    assert page.is_visible("#profileDialog")
     page.fill("#majorSearch","컴퓨터")
     assert page.input_value("#majorChoice")=="컴퓨터공학부"
     page.select_option("#ageType","year")
     page.fill("#ageInput","23")
     click("#saveProfile")
     tab("Status")
+    click("#showCharacter")
     page.wait_for_selector('#kuViewport [data-renderer="three"]')
     assert "132" in page.inner_text("#kpiTotalCred")
     assert "컴퓨터공학부" in page.inner_text("#dispDeptGrade")
-    assert "132" in page.inner_text("#studyMain")
     click('#btnToggleGrowthBook')
-    click('[data-stage="5"]')
+    assert page.is_visible('#growthBookPanel')
+    assert page.is_visible('#growthBook [data-stage="5"].is-locked')
+    click('#growthBook [data-stage="5"]')
     page.wait_for_selector('#kuViewport [data-stage="5"]')
     click("#backToKu")
+    tab("Status")
+    click("#showStudy")
+    assert "132" in page.inner_text("#studyMain")
     assert state()["profile"]["ageType"]=="year"
     page.reload(wait_until="domcontentloaded")
-    assert not page.is_visible("#profileDialog")
+    assert not page.is_visible("#profileDialog") and not page.is_visible("#authDialog")
+    assert "컴퓨터공학부" in page.inner_text("#affiliation")
     tab("Feed")
     click('[data-filter="department"]')
     page.wait_for_selector(".feedItem")
@@ -80,32 +108,40 @@ with sync_playwright() as playwright:
     tab("Quests")
     assert title in page.inner_text("#questList")
     assert page.inner_text("#hdrExp")=="0 EXP"
-    click(".quest-toggle-btn")
+    click('#questList .quest-toggle-btn[data-quest-id="'+state()["customQuests"][0]["id"]+'"]')
     assert page.inner_text("#hdrExp")=="250 EXP"
-    click(".quest-toggle-btn")
+    click('#questList .quest-toggle-btn[data-quest-id="'+state()["customQuests"][0]["id"]+'"]')
     tab("Playbook")
     click("#btnTogglePromptPreview")
     preview=page.inner_text("#promptPreviewCode")
     assert all(k in preview for k in [title,"컴퓨터공학부","연나이 23세","kuStage","notices"])
+    personal=state()
     click("#openTools")
     page.select_option("#sampleChoice","0")
     click("#btnLoadSample")
-    assert state()["profile"]["department"]=="경영학과" and "롯데" in state()["jobPosting"]
+    assert "경영학과" in page.inner_text("#affiliation")
+    assert state()==personal
     tab("Playbook")
+    assert "롯데" in page.input_value("#jobPostingInput")
     click("#btnLoadDemoPlaybook")
+    click("#playbookResultWrap .fit-more > summary")
     assert "수자원" not in page.inner_text("#playbookResultWrap")
     assert "롯데e커머스" in page.inner_text("#playbookResultWrap")
     assert page.locator("#jobRefLinks a").count()==3
     page.fill("#jobPostingInput","내가 입력한 마케팅 공고")
     assert not page.is_visible("#jobRefLinks") and not page.is_visible("#playbookResultWrap")
     click("#btnLoadDemoPlaybook")
+    click("#playbookResultWrap .fit-more > summary")
     assert "롯데e커머스" not in page.inner_text("#playbookResultWrap")
     click("#openTools")
     page.select_option("#sampleChoice","1")
     click("#btnLoadSample")
-    assert len(state()["experiences"])==5 and "카카오" in state()["jobPosting"]
+    assert page.inner_text("#dbCount")=="5개"
+    assert state()==personal
     tab("Playbook")
+    assert "카카오" in page.input_value("#jobPostingInput")
     click("#btnLoadDemoPlaybook")
+    click("#playbookResultWrap .fit-more > summary")
     assert "카카오뱅크" in page.inner_text("#playbookResultWrap")
     assert page.locator("#jobRefLinks a").count()==3
     click("#btnToggleApiDrawer")
@@ -113,7 +149,9 @@ with sync_playwright() as playwright:
     page.check("#rememberApi")
     click("#closeAi")
     click("#btnRunGemini")
-    page.wait_for_selector("#playbookResultWrap:has-text('백엔드 테스트'),#playbookError:not(.hidden)")
+    page.wait_for_selector("#playbookResultWrap .ku-tag:has-text('모드 A'),#playbookError:not(.hidden)")
+    assert not page.is_visible("#playbookError"), (page.inner_text("#playbookError"),errors,len(calls))
+    click("#playbookResultWrap .fit-more > summary")
     assert "백엔드 테스트" in page.inner_text("#playbookResultWrap"), (page.inner_text("#playbookError"),errors,len(calls))
     assert "쿠" in calls[0] and "local-placeholder" not in calls[0]
     click("#btnToggleApiDrawer")
@@ -130,7 +168,10 @@ with sync_playwright() as playwright:
     click("#btnApplyJson")
     assert "EXP-99" in page.inner_text(".cite-invalid")
     assert "기록을 바탕으로 쓴 문장" not in page.inner_text("#playbookResultWrap")
-    click("#restoreProfile")
+    assert state()==personal
+    tab("Status")
+    click("#startPersonal")
+    assert "컴퓨터공학부" in page.inner_text("#affiliation")
     assert state()["profile"]["age"]==23 and len(state()["customQuests"])==1
     for width in (320,390):
         page.set_viewport_size({"width":width,"height":820})

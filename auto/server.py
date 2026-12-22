@@ -14,11 +14,16 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = {"js/path-core.js", "js/proof.js", "js/ocr-import.js", "js/life.js", "js/auth.js", "js/notices.js", "styles/life.css", "styles/auth.css", "styles/glass.css",
+PUBLIC = {"js/contest.js", "js/home.js", "js/transfer.js", "js/safe.js", "styles/kujunhi-theme.css",
+          "js/path-core.js", "js/proof.js", "js/ocr-import.js", "js/life.js", "js/auth.js", "js/notices.js", "styles/life.css", "styles/auth.css", "styles/glass.css",
           "data/bulletins.json", "data/wein.json", "data/careers.json", "data/notices.json",
           "index.html", "data/majors.json", "data/feed.json", "data/friend_presets.json",
           "data/offline.js", "data/dept_urls.json", "styles/campus.css", "js/campus.js",
           "assets/ku.js", "assets/three.min.js", "js/avatar.js", "vendor/chart.umd.js"}
+PUBLIC.update("styles/home/" + name for name in (
+    "activity.svg", "books.svg", "cap.svg", "essay.svg", "folder.svg", "ku.webp",
+    "lake.svg", "map.svg", "medal.svg", "study.svg", "trophy.svg",
+))
 MODELS = {"openai": {"gpt-4.1-mini", "gpt-4o-mini", "gpt-4o"},
           "gemini": {"gemini-2.5-flash", "gemini-2.5-pro"}}
 MAX_BYTES = 96000
@@ -87,7 +92,7 @@ class LocalHandler(BaseHTTPRequestHandler):
         if not isinstance(content, bytes):
             content = json.dumps(content, ensure_ascii=False).encode()
         self.send_response(code)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if mime == "image/webp" else mime + "; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
@@ -157,7 +162,7 @@ class LocalHandler(BaseHTTPRequestHandler):
         if name not in PUBLIC or not (ROOT / name).is_file():
             return self.send_data(404, {})
         mime = {".js": "text/javascript", ".html": "text/html", ".json": "application/json",
-                ".css": "text/css"}[Path(name).suffix]
+                ".css": "text/css", ".webp": "image/webp", ".svg": "image/svg+xml"}[Path(name).suffix]
         self.send_data(200, (ROOT / name).read_bytes(), mime)
 
     def profile_feed(self, body):

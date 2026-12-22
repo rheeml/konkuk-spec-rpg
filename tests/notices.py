@@ -94,13 +94,11 @@ def test_api_and_ui():
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.route("**/*", lambda r: r.abort() if r.request.url.startswith("https://") else r.continue_())
             page.goto(f"{base_url}/index.html", wait_until="domcontentloaded")
-            if page.is_visible("#authDialog"):
-                page.click(".auth-guest-btn")
-            if page.is_visible("#profileDialog"):
-                page.click("#dismissProfile")
+            page.wait_for_selector("#startPersonal")
+            assert not page.is_visible("#authDialog") and not page.is_visible("#profileDialog")
 
             # Open Unified Notices page via bottom navigation tab
-            page.click('[data-tab="viewNotices"]')
+            page.click('.nav-tab[data-tab="viewNotices"]')
             page.wait_for_selector("#viewNotices.active .uniNoticeItem")
             assert page.locator("#uniNoticeList .uniNoticeItem").count() >= 5
             assert page.locator("#uniNoticeList .notice-summary-list li").count() >= 3
@@ -122,6 +120,8 @@ def test_api_and_ui():
             # Add notice to quest
             page.click("#uniNoticeList [data-uni-quest]")
             assert "✓ 퀘스트 추가됨" in page.inner_text("#uniNoticeList")
+            assert page.locator("#uniNoticeList [data-uni-quest]").first.is_disabled()
+            assert page.evaluate("localStorage.getItem('ku_guest_state_v3')") is None
 
             # Zero horizontal overflow at 320px and 390px
             for w in (320, 390):

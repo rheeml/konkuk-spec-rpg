@@ -37,6 +37,81 @@
     return d ? String(d).slice(0, 10).replaceAll("-", ".") : "날짜 확인";
   }
 
+  // Match article IDs, never shared portals (e.g. the placement board).
+  function articleKey(link) {
+    if (!link) return "";
+    try {
+      const u = new URL(link);
+      const activity = u.pathname.match(/^\/activity\/(\d+)\/?$/);
+      if (activity && /^(?:www\.)?linkareer\.com$/.test(u.hostname)) return "activity_" + activity[1];
+      if (!/(^|\.)konkuk\.ac\.kr$/.test(u.hostname)) return "";
+      const post = u.pathname.match(/\/(?:combBbs|bbs)\/.*?\/(\d+)\/(?:artclView|view)\.do$/i);
+      if (post) return "k2web_" + post[1];
+      const art = u.searchParams.get("ARTL_NUM");
+      if (u.hostname === "ecampus.konkuk.ac.kr" && art) return "ecampus_" + art;
+      const library = u.hash.match(/^#\/bbs\/notice\/([\w-]+)/);
+      if (u.hostname === "library.konkuk.ac.kr" && library) return "library_" + library[1];
+    } catch (_) {}
+    return "";
+  }
+
+  // Only alias an exact, unambiguous pair of K2Web and eCampus articles.
+  let indexedFeed, indexedNotices;
+  const mirrors = new Map();
+  function canonicalKey(link) {
+    const key = articleKey(link);
+    if (!key.startsWith("ecampus_")) return key;
+    const notices = window.KU_DATA?.notices;
+    const feed = window.Campus?.feed?.() || window.KU_DATA?.feed;
+    if (notices !== indexedNotices || feed !== indexedFeed) {
+      indexedNotices = notices;
+      indexedFeed = feed;
+      mirrors.clear();
+      const groups = new Map(), titles = new Map(), ambiguous = new Set();
+      for (const row of [...(notices?.items || []), ...(feed?.items || [])]) {
+        const title = String(row.title || "").normalize("NFKC").replace(/\s+/g, " ").trim();
+        if (title.length < 18) continue;
+        const id = articleKey(row.url);
+        if (!id) continue;
+        if (titles.has(id) && titles.get(id) !== title) ambiguous.add(id);
+        titles.set(id, title);
+        if (!groups.has(title)) groups.set(title, new Set());
+        groups.get(title).add(id);
+      }
+      for (const ids of groups.values()) {
+        if (ids.size !== 2 || [...ids].some(id => ambiguous.has(id))) continue;
+        const campus = [...ids].find(id => id.startsWith("ecampus_"));
+        const k2 = [...ids].find(id => id.startsWith("k2web_"));
+        if (campus && k2) mirrors.set(campus, k2);
+      }
+    }
+    return mirrors.get(key) || key;
+  }
+
+  function hasQuest(state, item) {
+    if (!state.customQuests.length) return false;
+    const id = item.source_id ? "custom_uni_" + item.source + ":" + item.source_id : "custom_notice_" + item.id;
+    // The handbook and certification guides contain many independent offerings.
+    if (item.format === "catalog" || item.kind === "catalog" || item.kind === "certificate") {
+      return state.customQuests.some(q => q.id === id);
+    }
+    const key = canonicalKey(item.url) ||
+      (item.source === "field:notice" ? "field_" + item.source_id : "");
+    return state.customQuests.some(q => q.id === id ||
+      (key && (q.id === "custom_notice_" + key || canonicalKey(q.url) === key)));
+  }
+
+  function saveQuest(state, quest, save, toast) {
+    state.customQuests.push(quest);
+    try {
+      if (save() !== false) return true;
+    } catch (_) {
+      toast("퀘스트를 저장하지 못했어요. 다시 시도해 주세요.");
+    }
+    state.customQuests.pop();
+    return false;
+  }
+
   function mount({ getState, save, render, go, toast, escape: esc }) {
     const safeLink = window.Campus?.safeLink || ((u) => (/^https?:\/\//.test(u || "") ? u : ""));
     let snapshot = window.KU_DATA?.notices || { updatedAt: "", total: 0, items: [] };
@@ -50,6 +125,33 @@
 
     const isLocalHttp =
       location.protocol === "http:" && ["127.0.0.1", "localhost"].includes(location.hostname);
+    const hosted = /^https?:$/.test(location.protocol);
+    const intervalMs = 2 * 60 * 60 * 1000;
+    let lastCheck = 0;
+    let stored = true;
+    let drawToken = 0;
+
+    function validRow(row) {
+      return [row?.title, row?.category, row?.source, row?.source_id, row?.url]
+        .every(value => typeof value === "string" && value.trim()) && safeLink(row.url) &&
+        (row.summary_lines == null || (Array.isArray(row.summary_lines) &&
+          row.summary_lines.every(line => typeof line === "string")));
+    }
+
+    function acceptSnapshot(data) {
+      if (!Array.isArray(data?.items) || !data.items.length ||
+          (data.total != null && data.total !== data.items.length) ||
+          typeof data.updatedAt !== "string" || !Number.isFinite(Date.parse(data.updatedAt)) ||
+          Date.parse(data.updatedAt) < Date.parse(snapshot.updatedAt) ||
+          !data.items.every(validRow)) return false;
+      snapshot = data;
+      if (window.KU_DATA) window.KU_DATA.notices = data;
+      if (category !== "전체" && !data.items.some(row => row.category === category)) {
+        category = "전체";
+        page = 1;
+      }
+      return true;
+    }
 
     function filterLocal(cat, q, p, lim) {
       const items = Array.isArray(snapshot.items) ? snapshot.items : [];
@@ -102,7 +204,9 @@
           });
           if (res.ok) {
             const payload = await res.json();
-            if (payload && Array.isArray(payload.items)) return payload;
+            if (Array.isArray(payload?.items) && payload.items.every(validRow) &&
+                Array.isArray(payload.categories) && Number.isInteger(payload.total) &&
+                Number.isInteger(payload.page) && Number.isInteger(payload.totalPages)) return payload;
           }
         } catch (_) {}
       }
@@ -111,34 +215,34 @@
 
     async function refreshSnapshot(notify = false) {
       if (loading) return;
-      if (!/^https?:$/.test(location.protocol)) {
+      if (!hosted) {
         if (notify) toast("오프라인 저장본 공지를 표시하고 있어요.");
         await drawPage();
         renderWidget();
         return;
       }
       loading = true;
+      lastCheck = Date.now();
       const btn = $("reloadUniNotices");
       if (btn) {
         btn.disabled = true;
         btn.textContent = "확인 중…";
       }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
       try {
         const res = await fetch("data/notices.json", {
-          cache: "no-store",
-          signal: AbortSignal.timeout(10000)
+          cache: "no-store", credentials: "omit", mode: "same-origin", redirect: "error",
+          referrerPolicy: "no-referrer", signal: controller.signal
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && Array.isArray(data.items)) {
-            snapshot = data;
-            if (window.KU_DATA) window.KU_DATA.notices = data;
-            if (notify) toast(`건국대 통합 공지 ${data.items.length}건을 불러왔어요.`);
-          }
-        }
+        if (!res.ok || !acceptSnapshot(await res.json())) throw Error("Invalid snapshot");
+        stored = false;
+        if (notify) toast(`건국대 통합 공지 ${snapshot.items.length}건을 불러왔어요.`);
       } catch (_) {
-        if (notify) toast("최신 스냅샷을 받지 못해 저장된 공지를 유지해요.");
+        stored = true;
+        if (notify) toast("새 공지를 확인하지 못해 기존 목록을 유지해요.");
       } finally {
+        clearTimeout(timeout);
         loading = false;
         if (btn) {
           btn.disabled = false;
@@ -161,15 +265,17 @@
     async function drawPage() {
       const listEl = $("uniNoticeList");
       if (!listEl) return;
+      const token = ++drawToken;
       const data = await fetchPageData();
+      if (token !== drawToken) return;
       page = data.page;
       lastItems = Array.isArray(data.items) ? data.items : [];
 
       const timeEl = $("uniNoticeTime");
       if (timeEl) {
         timeEl.textContent = data.updatedAt
-          ? formatDate(data.updatedAt) + " 스냅샷 · 2시간 주기 자동 동기화"
-          : "저장된 통합 공지 스냅샷";
+          ? formatDate(data.updatedAt) + (stored ? " 저장본" : " 기준 · 2시간마다 확인")
+          : "저장된 공지";
       }
 
       const catMap = Object.fromEntries((data.categories || []).map((c) => [c.name, c.count]));
@@ -203,8 +309,7 @@
         ? data.items
             .map((item) => {
               const uid = `${item.source}:${item.source_id}`;
-              const qKey = "custom_uni_" + uid;
-              const added = s.customQuests.some((q) => q.id === qKey);
+              const added = hasQuest(s, item);
               const origin = safeLink(item.url);
               const lines = Array.isArray(item.summary_lines) ? item.summary_lines.slice(0, 3) : [];
               return `<article class="board-card uniNoticeItem">
@@ -322,8 +427,8 @@
           if (!item) return;
           const s = getState();
           const qKey = "custom_uni_" + uid;
-          if (s.customQuests.some((q) => q.id === qKey)) return;
-          s.customQuests.push({
+          if (hasQuest(s, item)) return;
+          const quest = {
             id: qKey,
             title: item.title,
             category: "통합 공지 · " + item.category,
@@ -331,11 +436,12 @@
             theme: "blue",
             desc: (item.summary_lines || [])[0] || sourceLabel(item.source),
             url: safeLink(item.url)
-          });
+          };
+          if (!saveQuest(s, quest, save, toast)) return;
           btn.disabled = true;
           btn.textContent = "✓ 퀘스트 추가됨";
-          save();
           render();
+          drawPage();
           toast("공지를 퀘스트에 추가했어요. 완료하면 +250 EXP");
         });
       }
@@ -350,8 +456,16 @@
     updateBadge();
     renderWidget();
     drawPage();
-    if (/^https?:$/.test(location.protocol)) {
+    if (hosted) {
       refreshSnapshot(false);
+      const refreshWhenDue = () => {
+        if (!document.hidden && Date.now() - lastCheck >= intervalMs) refreshSnapshot();
+      };
+      setInterval(refreshWhenDue, intervalMs);
+      document.addEventListener("visibilitychange", refreshWhenDue);
+      window.addEventListener("online", () => {
+        if (!document.hidden) refreshSnapshot();
+      });
     }
 
     return {
@@ -361,5 +475,5 @@
     };
   }
 
-  window.KUNotices = { mount };
+  window.KUNotices = { mount, hasQuest, saveQuest };
 })();

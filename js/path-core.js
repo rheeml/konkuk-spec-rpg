@@ -5,6 +5,9 @@
   const names = {total:"총 취득",major:"전공",liberal:"교양",design:"설계",msc:"MSC",engCourses:"영어강의"};
   const limit = (x,low,high)=>Math.min(high,Math.max(low,Number(x)||0));
   const kinds = {major:"전공",liberal:"교양",other:"일반선택",design:"전공 · 설계",msc:"교양 · MSC",mscOther:"기타 · MSC"};
+  const isMajorKind = k => k === "major" || k === "design";
+  // Older manually entered records used a single major checkbox.
+  const courseKind = row => Object.hasOwn(kinds,row.kind) ? row.kind : row.isMajor ? "major" : "liberal";
   const today = ()=>new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
   const earned = new Set(["수료","수상","우승·입상","취득","보유","참여 완료","활동 완료","근무 완료","완료"]);
   const labels={wein:"비교과",certificate:"자격증",activity:"대외활동",council:"학생회",contest:"공모전",intern:"인턴",job:"채용",club:"동아리",experience:"경험"};
@@ -24,19 +27,23 @@
       design:+p.designCred||0,msc:+p.mscCred||0,engCourses:+p.engCourses||0};
     const graded=Object.hasOwn(p,"graded")?p.graded:plan.graded;
     const after={...base}, prior=graded==null?base.total:limit(graded,0,400);
-    let attempted=0, counted=0, points=0;
+    let attempted=0, counted=0, points=0, majorCount=0, majorHours=0, majorPoints=0;
     for (const row of (plan.courses||[])) {
       const h=limit(row.credits,0,30);
       if(!h || !Object.hasOwn(marks,row.mark) || !Object.hasOwn(kinds,row.kind))continue;
       attempted+=h;
-      if(marks[row.mark]!==null){points+=marks[row.mark]*h;counted+=h}
+      const major=isMajorKind(row.kind);
+      if(marks[row.mark]!==null){
+        points+=marks[row.mark]*h;counted+=h;
+        if(major){majorHours+=h;majorPoints+=marks[row.mark]*h}
+      }
       if(row.repeat||row.mark==="F"||row.mark==="N")continue;
       after.total+=h;
-      if(row.kind==="major"||row.kind==="design")after.major+=h;
+      if(major){after.major+=h;majorCount++}
       if(row.kind==="liberal"||row.kind==="msc")after.liberal+=h;
       if(row.kind==="design")after.design+=h;
       if(row.kind==="msc"||row.kind==="mscOther")after.msc+=h;
-      if(row.english && ["major","design"].includes(row.kind))after.engCourses++;
+      if(row.english && major)after.engCourses++;
     }
     const nextGpa=prior+counted?(prior*Number(p.gpa||0)+points)/(prior+counted):null;
     const currentGpa=prior?Number(p.gpa||0):null;
@@ -48,7 +55,25 @@
     const target=plan.goal??3.7;
     const required=remain ? (target*(prior+counted+remain)-prior*Number(p.gpa||0)-points)/remain:null;
     return {base,after,attempted,counted,currentGpa,nextGpa,termGpa:counted?points/counted:null,
-      gained:after.total-base.total,prior,deficits,remain,required,target,terms:remain?Math.ceil(remain/(plan.load||18)):0};
+      gained:after.total-base.total,prior,deficits,remain,required,target,terms:remain?Math.ceil(remain/(plan.load||18)):0,
+      points,majorCount,majorHours,majorPoints};
+  }
+  function courseStats(rows=[]) {
+    const courses=[];
+    let plannedCred=0;
+    for (const row of rows) {
+      const credits=limit(row.credits,0,30);
+      if(!credits)continue;
+      if(row.grade==="예정"){plannedCred+=credits;continue}
+      const mark=String(row.grade??"").trim().replace(/^([ABCD])0$/,"$1").replace(/^NP$/,"N");
+      courses.push({...row,credits,kind:courseKind(row),mark});
+    }
+    const x=semester({},null,{courses}), a=x.after;
+    return {
+      acquiredCred:a.total,majorCred:a.major,majorCount:x.majorCount,liberalCred:a.liberal,
+      otherCred:a.total-a.major-a.liberal,designCred:a.design,mscCred:a.msc,engCourses:a.engCourses,
+      gradedCred:x.counted,plannedCred,gpa:x.termGpa??0,majorGpa:x.majorHours?x.majorPoints/x.majorHours:null
+    };
   }
   function norm(s){return String(s||"").toLowerCase().replace(/\s+/g,"")}
   function has(text,word){
@@ -58,6 +83,8 @@
     return norm(text).includes(norm(w));
   }
   const groups=[
+    // Match hydrology tools before the ten-keyword cutoff.
+    ["SWMM","홍수","침수","수자원","하천","배수"],
     ["토목","공사","상하수도","지반","하천","토질","측량","배수","교량","수자원","도로","구조","건설","시공","환경","안전","토목기사","GIS","CAD","BIM"],
     ["건축","건설","구조","공간","CAD","BIM","현장","설계","시공","안전"],
     ["마케팅","기획","브랜드","광고","홍보","SNS","콘텐츠","전환","유입","분석","SQL","리서치","프로모션"],
@@ -196,5 +223,5 @@
       s.experiences.push({...content,id});
     }
   }
-  root.KULife={semester,readiness,names,marks,kinds,labels,statusList,earned,saveRecord,today,norm,has,keywords};
+  root.KULife={semester,courseStats,courseKind,isMajorKind,readiness,names,marks,kinds,labels,statusList,earned,saveRecord,today,norm,has,keywords};
 })(typeof window!=="undefined"?window:globalThis);

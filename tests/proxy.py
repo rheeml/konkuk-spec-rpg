@@ -32,6 +32,10 @@ try:
               "/js/path-core.js","/js/life.js","/styles/life.css","/data/bulletins.json",
               "/data/wein.json","/data/careers.json"):
         assert call(p,200)
+    import re
+    sources = call("/", 200).decode() + call("/js/home.js", 200).decode()
+    for asset in set(re.findall(r'(?:src|href)="((?:assets|js|data|styles|vendor)/[^"]+)"', sources)):
+        assert call("/" + asset, 200), asset
     for p in ("/.git/config","/config.json","/.env","/auto/server.py","/../.env"):
         call(p,404)
     spec={"provider":"openai","model":"gpt-4.1-mini","prompt":"JSON example"}
