@@ -1,0 +1,1380 @@
+/* ==========================================================================
+   Kujunhi-Final Light Theme (Toss-inspired clean white / soft gray / sky blue)
+   Unifies Kujunhi-Final.html visual identity with the full main app features.
+   ========================================================================== */
+
+:root {
+  --base: #f2f4f6;
+  --ink: #191f28;
+  --cool: #4e5968;
+  --hint: #6b7684;
+  --blue: #2177ef;
+  --tint: #e8f3ff;
+  --line: #edf0f3;
+  --stroke: #e5e8eb;
+  --muted: var(--hint);
+  --action: var(--blue);
+  --action-ink: #ffffff;
+  --action-dim: var(--tint);
+  --gold: #9b6300;
+  --coral: #d53448;
+
+  /* Map legacy & app variables cleanly to Kujunhi-Final palette */
+  --ku-green: #2177ef;
+  --ku-green-dark: #155fc8;
+  --ku-green-soft: #e8f3ff;
+  --ku-green-border: #c1dcff;
+  --bg-outer: #f2f4f6;
+  --bg-shell: #f2f4f6;
+  --bg-surface: #f9fafb;
+  --bg-chip: #f2f4f6;
+  --card: #ffffff;
+  --raised: #f9fafb;
+  --pool: #f2f4f6;
+  --fg: #191f28;
+  --ink-primary: #191f28;
+  --ink-secondary: #4e5968;
+  --ink-muted: #6b7684;
+  --sub: #6b7684;
+  --border-hairline: #e5e8eb;
+  --border-soft: #edf0f3;
+  --accent-red: #ed394b;
+  --accent-red-soft: #fff0f1;
+  --accent-blue: #2177ef;
+  --accent-blue-soft: #e8f3ff;
+  --mint: #e8f3ff;
+  --forest: #191f28;
+  --leaf: #2177ef;
+
+  --sp-ink: #191f28;
+  --sp-ink-2: #4e5968;
+  --sp-ink-muted: #6b7684;
+  --sp-ink-soft: #8b95a1;
+  --sp-rim: #e5e8eb;
+  --sp-rim-subtle: #edf0f3;
+  --sp-blue: #2177ef;
+
+  --radius: 24px;
+  --space: 16px;
+  --shadow-shell: none;
+  --shadow-card: 0 2px 12px rgba(25, 31, 40, 0.04);
+
+  color-scheme: light;
+}
+
+html, body {
+  width: 100%;
+  min-width: 0;
+  background: var(--base) !important;
+  color: var(--ink) !important;
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  letter-spacing: -0.025em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* Official KU Mascot guideline compliance: preserve exact aspect ratio & original colors */
+img[data-ku-mascot],
+.ku-mascot,
+.welcome img,
+#growthBook img,
+#homeKu img,
+#kuViewport img {
+  object-fit: contain !important;
+  aspect-ratio: auto !important;
+  filter: none !important;
+}
+
+/* ==========================================================================
+   App Shell & Responsive Layout (Mobile 100% / Desktop >=1024px Sidebar + Workspace)
+   ========================================================================== */
+.app-shell {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--base) !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 150;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(229, 232, 235, 0.85) !important;
+  padding: 10px 18px;
+  min-height: 62px;
+  color: var(--ink);
+}
+
+.ku-emblem {
+  background: linear-gradient(135deg, #3182f6, #1b64da) !important;
+  color: #ffffff !important;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(33, 119, 239, 0.24);
+}
+
+.brand-title {
+  color: #191f28 !important;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.brand-sub {
+  color: #6b7684 !important;
+}
+
+.status-pill-btn {
+  background: #e8f3ff !important;
+  border: 1px solid #cde2ff !important;
+  color: #155fc8 !important;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.status-pill-btn:hover {
+  background: #d9ebff !important;
+}
+
+.status-pill-dot {
+  background: #2177ef !important;
+}
+
+.status-pill-lv {
+  background: #2177ef !important;
+  color: #ffffff !important;
+}
+
+.icon-circle-btn {
+  background: #f2f4f6 !important;
+  border: none !important;
+  color: #333d4b !important;
+  border-radius: 13px !important;
+}
+
+.icon-circle-btn:hover {
+  background: #e5e8eb !important;
+  color: #191f28 !important;
+}
+
+.app-main {
+  width: min(1000px, 100%);
+  margin: 0 auto;
+  padding: 16px 14px calc(86px + env(safe-area-inset-bottom));
+  background: transparent !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Bottom Navigation (Mobile) */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none !important;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  z-index: 151;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: none !important;
+  border-top: 1px solid #e5e8eb !important;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -4px 20px rgba(25, 31, 40, 0.06);
+  padding: 6px max(8px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
+}
+
+.nav-tab {
+  color: #6b7684 !important;
+  border-radius: 14px;
+  font-weight: 650;
+}
+
+.nav-tab.active {
+  color: #2177ef !important;
+  background: #eff6ff !important;
+  font-weight: 800;
+}
+
+.nav-tab.active svg {
+  stroke: #2177ef;
+  stroke-width: 2.3;
+}
+
+.nav-tab.nav-center {
+  background: transparent;
+}
+
+.nav-tab.nav-center.active {
+  background: #e8f3ff !important;
+  color: #155fc8 !important;
+}
+
+.nav-badge {
+  background: #2177ef !important;
+  color: #ffffff !important;
+}
+
+/* Desktop Layout (>= 1024px): Clean Sidebar + Spacious Main Workspace */
+@media (min-width: 1024px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+  }
+
+  .app-header {
+    grid-column: 1 / -1;
+    padding: 12px 28px;
+  }
+
+  #authBanner,
+  .auth-banner {
+    grid-column: 1 / -1;
+    padding: 9px 28px;
+  }
+
+  .bottom-nav {
+    grid-column: 1;
+    grid-row: 3;
+    position: sticky;
+    top: 76px;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    transform: none !important;
+    width: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin: 20px 0 20px 20px;
+    padding: 14px 12px;
+    border: 1px solid #e5e8eb !important;
+    border-radius: 22px;
+    box-shadow: var(--shadow-card);
+    height: auto;
+  }
+
+  .nav-tab {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    gap: 11px !important;
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+    height: auto !important;
+  }
+
+  .nav-tab svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .app-main {
+    grid-column: 2;
+    grid-row: 3;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 28px 40px;
+  }
+
+  #viewCareer.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 16px;
+    align-items: start;
+  }
+  #viewCareer.active > .lifeHeading {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   Cards, Stage & Heroes (Pure White + Sky-Blue Gradients)
+   ========================================================================== */
+.board-card,
+.lifeCard,
+.status-gpa-strip,
+#apiDrawer,
+#listingBody,
+#careerItems,
+#uniNoticeList,
+#feedList,
+.list-toolbar,
+#feedTools,
+.feedTop {
+  background: #ffffff !important;
+  border: 1px solid #edf0f3 !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-card) !important;
+  color: var(--ink) !important;
+}
+
+.board-card {
+  padding: clamp(18px, 3vw, 26px);
+}
+
+.board-title,
+.board-head h2,
+.feedTop h2,
+.lifeHeading h2 {
+  color: #191f28 !important;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+/* 3D KU Stage — Sky Blue Gradient matching Kujunhi-Final */
+.kuStage {
+  background: linear-gradient(130deg, #f4faff 0%, #dfeeff 100%) !important;
+  border: 1px solid #d5e7ff !important;
+  border-radius: 26px !important;
+  padding: 22px;
+  color: #191f28 !important;
+  box-shadow: none !important;
+}
+
+.kuStage .kicker,
+.stageLegend,
+.stageLegend strong {
+  color: #405979 !important;
+}
+
+.kuStage h2 {
+  color: #172840 !important;
+  font-weight: 800;
+}
+
+#growthBook button {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1.5px solid #d5e4f7 !important;
+  border-radius: 15px;
+  color: #4f698e !important;
+  font-weight: 700;
+}
+
+#growthBook button[aria-pressed="true"] {
+  background: #ffffff !important;
+  border-color: #2177ef !important;
+  color: #155fc8 !important;
+  box-shadow: 0 4px 12px rgba(33, 119, 239, 0.14);
+}
+
+/* Quick Proof CTA Banner — Lavender/Indigo Accent matching Kujunhi-Final #essayEntry */
+.status-proof-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: 24px;
+  border: 1px solid #dce1ff;
+  background: linear-gradient(114deg, #f1f2ff 0%, #e2e8ff 100%);
+  color: #21294a;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: none;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.status-proof-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.98);
+}
+
+.status-proof-cta-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.status-proof-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #e0e5ff;
+  color: #424fc6;
+}
+
+.status-proof-cta-text strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #21294a;
+  letter-spacing: -0.03em;
+}
+
+.status-proof-cta-text small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4c587a;
+  line-height: 1.45;
+}
+
+.status-proof-arrow {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #5361eb;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* Character Sheet Hero, KPIs & Radar */
+.char-hero {
+  background: #f3f8ff !important;
+  border: 1px solid #e1eeff !important;
+  border-radius: 18px;
+  color: #191f28 !important;
+}
+
+.avatar-ring {
+  background: linear-gradient(145deg, #3182f6, #1b64da);
+}
+
+.avatar-inner {
+  background: #ffffff;
+  color: #2177ef;
+}
+
+.kpi-box,
+.radar-wrap,
+.strategy-box {
+  background: #f9fafb !important;
+  border: 1px solid #edf0f3 !important;
+  border-radius: 16px;
+}
+
+.kpi-label,
+.kpi-sub {
+  color: #6b7684 !important;
+}
+
+.kpi-val {
+  color: #191f28 !important;
+}
+
+.kpi-val.ku {
+  color: #2177ef !important;
+}
+
+.bar-track {
+  background: #e5e8eb !important;
+}
+
+.bar-fill-ku {
+  background: linear-gradient(90deg, #54adff, #2177ef) !important;
+}
+
+.bar-fill-dark {
+  background: #333d4b !important;
+}
+
+.stat-mini-bar {
+  background: #e8ecf1 !important;
+}
+
+.stat-mini-fill {
+  background: #2177ef !important;
+}
+
+.stat-mini-fill.low {
+  background: #ed394b !important;
+}
+
+.live-badge,
+.balance-pill.normal {
+  background: #f2f4f6 !important;
+  color: #4e5968 !important;
+  border: none !important;
+}
+
+/* Credit Progress Hero & 4-Column GPA Strip */
+.status-credit-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.studyHero {
+  background: linear-gradient(115deg, #e6f3ff 0%, #d6eaff 100%) !important;
+  color: #191f28 !important;
+  border: 1px solid #cde2ff !important;
+  border-radius: var(--radius) !important;
+  padding: clamp(18px, 4vw, 26px) !important;
+  box-shadow: none !important;
+}
+
+.studyHero h3 {
+  color: #405979 !important;
+}
+
+.studyHero .heroValue {
+  color: #536d90 !important;
+}
+
+.studyHero .heroValue strong {
+  color: #172840 !important;
+}
+
+.studyHero p {
+  color: #1e5cb3 !important;
+}
+
+.studyHero .myMajor,
+.study-bulletin-link {
+  color: #195fbf !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid #bfd8ff !important;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.studyHero .lifeTrack {
+  background: #ffffff !important;
+  border: none !important;
+}
+
+.studyHero .lifeTrack i {
+  background: #2177ef !important;
+}
+
+.studyHero .lifeTrack b {
+  background: #8cc0ff !important;
+}
+
+.status-gpa-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 18px 8px;
+}
+
+.status-gpa-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.status-gpa-cell + .status-gpa-cell {
+  border-left: 1px solid #edf0f3;
+}
+
+.status-gpa-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7684;
+}
+
+.status-gpa-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: #191f28;
+}
+
+.status-gpa-val.projected {
+  color: #2177ef;
+}
+
+/* Status Spec Quick Registration Card */
+.status-spec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0 12px;
+}
+
+.status-spec-chips button {
+  border: none;
+  background: #edf5ff;
+  color: #1963c6;
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.status-spec-chips button:hover {
+  background: #dbeaff;
+}
+
+.status-spec-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-spec-fill-btn,
+.status-spec-add-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.status-spec-fill-btn {
+  background: #f2f4f6;
+  color: #4e5968;
+}
+
+.status-spec-add-btn {
+  background: #2177ef;
+  color: #ffffff;
+}
+
+.status-spec-sub {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: #6b7684;
+}
+
+.status-spec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-spec-item {
+  border: 1px solid #edf0f3;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #f9fafb;
+}
+
+.status-spec-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-spec-item-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #191f28;
+}
+
+.status-spec-item-res {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: #4e5968;
+  line-height: 1.5;
+}
+
+.status-spec-empty {
+  border: 1px dashed #d5dce4;
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7684;
+}
+
+/* ==========================================================================
+   Buttons, Inputs, Chips & Tags
+   ========================================================================== */
+.input,
+.select,
+.textarea,
+.lifeSearch,
+.api-input,
+.field input,
+.field select,
+.field textarea {
+  background: #f2f4f6 !important;
+  color: #191f28 !important;
+  border: 1px solid transparent !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus,
+.lifeSearch:focus,
+.api-input:focus,
+.field input:focus,
+.field select:focus {
+  background: #ffffff !important;
+  border-color: #2177ef !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(33, 119, 239, 0.14) !important;
+}
+
+.btn-ku,
+.primary {
+  background: #2177ef !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 13px;
+}
+
+.btn-ku:hover,
+.primary:hover {
+  background: #155fc8 !important;
+}
+
+.btn-dark {
+  background: #333d4b !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 13px;
+}
+
+.btn-ghost,
+.secondary {
+  background: #f2f4f6 !important;
+  color: #4e5968 !important;
+  border: none !important;
+  border-radius: 13px;
+}
+
+.btn-ghost:hover,
+.secondary:hover {
+  background: #e5e8eb !important;
+}
+
+.lightPill,
+.miniBtn,
+.icon-pill-btn {
+  background: #e8f3ff !important;
+  color: #1963c6 !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-weight: 700;
+}
+
+.ku-tag,
+.uni-cat-badge,
+.token,
+.count-pill {
+  background: #e8f3ff !important;
+  color: #1963c6 !important;
+  border: none !important;
+}
+
+.token.major-fit-badge,
+.savedState,
+.match-pill {
+  background: #e7f8f2 !important;
+  color: #0c7559 !important;
+  border: none !important;
+}
+
+/* Segments & Filter Chips */
+.segments {
+  background: #f2f4f6 !important;
+  border: none !important;
+  padding: 4px !important;
+  border-radius: 15px !important;
+}
+
+.segments button {
+  background: transparent !important;
+  color: #6b7684 !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-weight: 650;
+}
+
+.segments button[aria-pressed="true"] {
+  background: #ffffff !important;
+  color: #191f28 !important;
+  box-shadow: 0 1px 4px rgba(25, 31, 40, 0.08) !important;
+  font-weight: 800;
+}
+
+.chipStrip button,
+#feedFilters button,
+#uniNoticeCats button,
+.quest-filter-chip {
+  background: #f2f4f6 !important;
+  color: #4e5968 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  font-weight: 650;
+}
+
+.chipStrip button[aria-pressed="true"],
+#feedFilters button[aria-pressed="true"],
+#uniNoticeCats button[aria-pressed="true"],
+.quest-filter-chip.active {
+  background: #333d4b !important;
+  color: #ffffff !important;
+  font-weight: 750;
+}
+
+/* Quests */
+.quest-card {
+  background: #ffffff !important;
+  border: 1px solid #edf0f3 !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+.quest-title {
+  color: #191f28 !important;
+}
+
+.quest-toggle-btn {
+  background: #e8f3ff !important;
+  color: #1963c6 !important;
+  border: none !important;
+  border-radius: 12px;
+}
+
+.quest-toggle-btn.done {
+  background: #f2f4f6 !important;
+  color: #6b7684 !important;
+}
+
+/* Notices, Specs & Career List Cards */
+.feedTop {
+  padding: 18px 20px !important;
+  color: #191f28 !important;
+}
+
+.list-toolbar,
+#feedTools {
+  padding: 16px 18px !important;
+}
+
+#uniNoticeList,
+#feedList,
+#listingBody,
+#careerItems {
+  padding: 6px 18px !important;
+}
+
+.notice-card,
+.uni-notice-card,
+.feedRow,
+.lifeRow {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #edf0f3 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #191f28 !important;
+}
+
+.notice-card:last-child,
+.uni-notice-card:last-child {
+  border-bottom: none !important;
+}
+
+.uni-title,
+.nc-title,
+.feedTitle {
+  color: #191f28 !important;
+}
+
+.notice-summary-list,
+.nc-guide,
+.nc-summary {
+  color: #4e5968 !important;
+}
+
+.dday-pill.tone-urgent { color: #df3848 !important; }
+.dday-pill.tone-soon { color: #b75e0d !important; }
+.dday-pill.tone-open { color: #2177ef !important; }
+
+/* Career Score Ring & Alerts */
+.scoreRing strong,
+.listScore strong {
+  color: #2177ef !important;
+}
+
+.alertBox,
+.heroWarn {
+  background: #fff4e6 !important;
+  border: 1px solid #ffd8a8 !important;
+  color: #9a4d15 !important;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.softNote {
+  background: #f5f7fa !important;
+  color: #4e5968 !important;
+  border: none !important;
+  border-radius: 14px;
+}
+
+/* ==========================================================================
+   AI Playbook, Side-by-Side Comparison, Revisions & Transfer Quiz (Light Theme)
+   ========================================================================== */
+.cta-banner {
+  background: #f2f4f6 !important;
+  color: #191f28 !important;
+  border: 1px solid #e5e8eb !important;
+  border-radius: 16px;
+}
+
+.cta-banner.ku {
+  background: linear-gradient(115deg, #3182f6, #1b64da) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+.mode-b-box {
+  background: #f9fafb !important;
+  border: 1px solid #edf0f3 !important;
+  border-radius: 16px;
+}
+
+.fit-card,
+.strategy-card {
+  background: #ffffff !important;
+  border: 1px solid #e5e8eb !important;
+  border-radius: 18px !important;
+  color: #191f28 !important;
+}
+
+.fit-subpanel {
+  background: #f9fafb !important;
+  border: 1px solid #edf0f3 !important;
+}
+
+.proof-demo-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f3f8ff;
+  border: 1px solid #d5e7ff;
+}
+
+.proof-demo-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #155fc8;
+}
+
+.proof-demo-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.proof-demo-btns .btn {
+  background: #ffffff !important;
+  border: 1px solid #d5e4f7 !important;
+  color: #333d4b !important;
+}
+
+.proof-demo-btns .btn:hover {
+  background: #e8f3ff !important;
+  color: #155fc8 !important;
+}
+
+.comparePair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+@media (min-width: 640px) {
+  .comparePair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.compareCol {
+  background: #f2f4f6;
+  border: none;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.compareCol:first-child {
+  background: #edf5ff;
+}
+
+.compareCol h5 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1766d9;
+}
+
+.compareCol:last-child h5 {
+  color: #4e5968;
+}
+
+.compareDraft {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #333d4b;
+  white-space: pre-wrap;
+}
+
+.kOriginal {
+  background: #ffffff;
+  border: 1px solid #e5e8eb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #333d4b;
+  margin-bottom: 8px;
+}
+
+.compareCol .kOriginal {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.kOriginal:last-child {
+  margin-bottom: 0;
+}
+
+.kOriginal b {
+  color: #191f28;
+}
+
+.kOriginal .kRole {
+  color: #1766d9;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.kSavedEdit {
+  border: 1px solid #bce8d8 !important;
+  background: #eefaf5 !important;
+  margin: 8px 0;
+  padding: 10px 12px !important;
+}
+
+.kSavedEdit b {
+  color: #0c7559;
+}
+
+.kSavedEdit p {
+  margin: 4px 0;
+  color: #191f28;
+}
+
+.kSavedEdit small {
+  color: #0c7559;
+}
+
+mark.goodNumber {
+  background: #cde2ff;
+  color: #1354ad;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-weight: 800;
+}
+
+mark.badNumber {
+  background: #ffdadb;
+  color: #b72e35;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-weight: 800;
+}
+
+.kBlockCard {
+  border-color: #ffc9cc !important;
+  background: #fff5f5 !important;
+}
+
+.kBlockDesc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #b72e35;
+  line-height: 1.55;
+}
+
+.kEdit,
+.writeTip,
+.kCard {
+  margin-top: 10px;
+  border: 1px solid #e5e8eb;
+  border-radius: 16px;
+  background: #ffffff;
+  padding: 12px 14px;
+  color: #191f28;
+}
+
+.kEdit > summary {
+  padding: 10px 14px;
+  margin: -12px -14px;
+  border-radius: 15px;
+  background: #edf5ff;
+  color: #1766d9;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kEdit[open] > summary {
+  border-radius: 15px 15px 0 0;
+  margin-bottom: 10px;
+}
+
+.writeTip > summary,
+.kCard > summary,
+.kRevItem > summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #333d4b;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kEdit > summary::-webkit-details-marker,
+.writeTip > summary::-webkit-details-marker,
+.kCard > summary::-webkit-details-marker,
+.kRevItem > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kEdit > summary::after,
+.writeTip > summary::after,
+.kCard > summary::after,
+.kRevItem > summary::after {
+  content: "▾";
+  font-size: 12px;
+  color: #6b7684;
+}
+
+.kEdit[open] > summary::after,
+.writeTip[open] > summary::after,
+.kCard[open] > summary::after,
+.kRevItem[open] > summary::after {
+  content: "▴";
+}
+
+.kFieldLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4e5968;
+}
+
+.kCheckLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #333d4b;
+  cursor: pointer;
+}
+
+.kCheckLabel input,
+.kRadio input {
+  accent-color: #2177ef;
+}
+
+.kWarn {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #b72e35;
+  background: #fff1f1;
+  border-radius: 10px;
+  padding: 8px 12px;
+  line-height: 1.5;
+}
+
+.kWarn:empty {
+  display: none;
+}
+
+.kNote {
+  margin: 8px 0;
+  font-size: 12.5px;
+  color: #6b7684;
+  line-height: 1.5;
+}
+
+.kIdx {
+  margin: 8px 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1766d9;
+}
+
+.kSampleLine {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff8e6;
+  border: 1px solid #ffe099;
+  font-size: 13px;
+  color: #7c4d00;
+  line-height: 1.5;
+}
+
+.kFieldset {
+  border: 1px solid #e5e8eb;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 10px 0;
+  background: #f9fafb;
+}
+
+.kFieldset legend {
+  font-size: 13px;
+  font-weight: 800;
+  color: #191f28;
+  padding: 0 4px;
+}
+
+.kRadio {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #333d4b;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.kExplain {
+  margin: 6px 0;
+  font-size: 13px;
+  color: #333d4b;
+  line-height: 1.55;
+}
+
+.kBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.kRevItem {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f9fafb;
+  border: 1px solid #edf0f3;
+}
+
+.kRevRow {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: #333d4b;
+  line-height: 1.5;
+}
+
+.kRevRow b {
+  color: #1766d9;
+  margin-right: 4px;
+}
+
+/* Dialogs & Modals */
+#appMenu,
+#questDetailDialog,
+#profileDialog,
+#lifeSheet,
+#courseEditDialog {
+  background: #ffffff !important;
+  color: #191f28 !important;
+  border: none !important;
+  border-radius: 26px !important;
+  box-shadow: 0 18px 48px rgba(25, 31, 40, 0.16) !important;
+}
+
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.42) !important;
+  backdrop-filter: blur(4px);
+}
+
+#appMenu .toolGrid button {
+  background: #f2f4f6 !important;
+  color: #333d4b !important;
+  border: none !important;
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+#appMenu .toolGrid button[data-open="viewPlaybook"] {
+  background: #e8f3ff !important;
+  color: #155fc8 !important;
+}
+
+#appMenu .toolGrid button:hover {
+  background: #e2efff !important;
+  color: #1464d8 !important;
+}
+
+/* Footer Disclaimer */
+.app-disclaimer {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: transparent;
+  color: #6b7684;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Toast */
+.toast {
+  background: #283447 !important;
+  color: #ffffff !important;
+  border-radius: 15px !important;
+}
+
+.toast.levelup {
+  background: #2177ef !important;
+}
