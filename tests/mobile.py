@@ -30,14 +30,14 @@ with sync_playwright() as playwright:
             route.fulfill(headers={"Access-Control-Allow-Origin":"*"},json={"candidates":[{"content":{"parts":[{"text":json.dumps(story)}]}}]})
         else:
             route.abort()
-    page.route("**/*",lambda r:r.abort() if r.request.url.startswith("https://") else r.continue_())
+    page.route("https://**/*",lambda r:r.abort())
     page.route("https://api.openai.com/**",intercept)
     page.route("https://generativelanguage.googleapis.com/**",intercept)
-    page.goto(TARGET,wait_until="domcontentloaded")
+    page.goto(TARGET,wait_until="domcontentloaded",timeout=30000)
     if page.is_visible("#authDialog"):
         page.click(".auth-guest-btn")
     def tab(name):
-        if name in ["Status","Spec","Notices","Grad","Career"]:
+        if name in ["Quests","Notices","Status","Spec","Career"]:
             page.click('[data-tab="view'+name+'"]')
         else:
             page.click("#openTools")
@@ -61,7 +61,8 @@ with sync_playwright() as playwright:
     tab("Status")
     page.wait_for_selector('#kuViewport [data-renderer="three"]')
     assert "132" in page.inner_text("#kpiTotalCred")
-    assert "전공선택 72" in page.inner_text("#deptBreakdownHint")
+    assert "컴퓨터공학부" in page.inner_text("#dispDeptGrade")
+    assert "132" in page.inner_text("#studyMain")
     click('[data-stage="5"]')
     page.wait_for_selector('#kuViewport [data-stage="5"]')
     click("#backToKu")
@@ -132,7 +133,7 @@ with sync_playwright() as playwright:
     assert state()["profile"]["age"]==23 and len(state()["customQuests"])==1
     for width in (320,390):
         page.set_viewport_size({"width":width,"height":820})
-        for name in ("Quests","Status","Feed","Exp","Playbook","Grad","Notices","Spec","Career"):
+        for name in ("Quests","Status","Feed","Exp","Playbook","Notices","Spec","Career"):
             tab(name)
             overflow=page.evaluate("document.documentElement.scrollWidth-window.innerWidth")
             assert overflow<=1,(width,name,overflow)

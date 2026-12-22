@@ -1,5 +1,6 @@
 """Check core mobile journeys on the standalone, file tree or local server."""
 import os
+import re
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -14,8 +15,8 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror",lambda exc: errors.append(str(exc)))
     page.on("dialog",lambda dialog: dialog.accept())
-    page.route("**/*",lambda r: r.abort() if r.request.url.startswith("https://") else r.continue_())
-    page.goto(TARGET,wait_until="domcontentloaded")
+    page.route("https://**/*",lambda r: r.abort())
+    page.goto(TARGET,wait_until="domcontentloaded",timeout=30000)
     assert page.is_visible("#authDialog")
     assert "DB 연결 상태" not in page.inner_text("#authDialog")
     page.click(".auth-guest-btn")
@@ -43,7 +44,12 @@ with sync_playwright() as pw:
         field("result").fill(result)
         submit()
 
-    assert [t.strip() for t in page.locator(".nav-tab").all_text_contents()] == ["졸업","공지사항","상태창","스펙","취업"]
+    def career_score():
+        m = re.search(r"(\d+)점\s*/\s*100", page.inner_text("#viewCareer .lifeCard"))
+        assert m, page.inner_text("#viewCareer .lifeCard")
+        return int(m.group(1))
+
+    assert [t.strip() for t in page.locator(".nav-tab > span:first-of-type").all_text_contents()] == ["퀘스트","공지사항","상태창","스펙","취업"]
     page.fill("#majorSearch","사회환경")
     page.select_option("#profileYear","2023")
     page.fill("#ageInput","22")
@@ -52,26 +58,31 @@ with sync_playwright() as pw:
     assert state()["profile"]["department"]=="사회환경공학부"
     assert state()["profile"]["grade"]=="2학년 2학기"
     assert "132" in page.inner_text("#studyMain")
-    act("base")
-    for key,value in dict(totalCred=60,majorCred=30,liberalCred=18,gpa=3.5,graded=60).items():
-        field(key).fill(str(value))
-    submit()
-    act("course","")
-    field("title").fill("상하수도 설계")
-    field("mark").select_option("A+")
-    field("kind").select_option("design")
-    field("english").check()
-    submit()
-    assert page.inner_text("#predictedTerm")=="4.50" and page.inner_text("#predictedGpa")=="3.55"
+    assert page.locator('#studyMain a[href*="bulletins23"]').count()
+    page.click("#btnOpenCourseEditor")
+    page.click(".ce-quick-details summary")
+    page.fill("#ceQuickTotal","60")
+    page.fill("#ceQuickMajor","30")
+    page.fill("#ceQuickLiberal","18")
+    page.fill("#ceQuickGpa","3.5")
+    page.fill("#ceQuickPlanCred","3")
+    page.click("#ceApplyQuickBtn")
     assert state()["profile"]["totalCred"]==60 and state()["profile"]["gpa"]==3.5
-    assert "12학점" in page.inner_text("#studyContent")
-    assert page.locator('#studyContent a[href*="bulletins23"]').count()
-    page.select_option("#studyYear","2025")
-    assert page.inner_text("#predictedGpa")=="3.50"
-    assert "기존 평점 반영 60학점" in page.inner_text("#studyContent")
-    assert "심화전공" in page.inner_text("#studyContent") and "/ 72" in page.inner_text("#studyContent")
-    page.select_option("#studyYear","2023")
-    assert page.inner_text("#predictedGpa")=="3.55"
+    assert page.inner_text("#statusCurrGpa")=="3.50"
+    assert "63" in page.inner_text("#studyMain")
+    page.click("#btnOpenCourseEditor")
+    row0=page.locator('#ceTableBody tr[data-ce-row="0"]')
+    row0.locator('[data-ce-field="name"]').fill("상하수도 설계")
+    row0.locator('[data-ce-field="credits"]').fill("3")
+    row0.locator('[data-ce-field="grade"]').select_option("A+")
+    row0.locator('[data-ce-field="isMajor"]').check()
+    row1=page.locator('#ceTableBody tr[data-ce-row="1"]')
+    row1.locator('[data-ce-field="name"]').fill("기초교양")
+    row1.locator('[data-ce-field="credits"]').fill("3")
+    row1.locator('[data-ce-field="grade"]').select_option("B+")
+    page.click("#ceApplyAllBtn")
+    assert page.inner_text("#statusCurrGpa")=="4.00" and page.inner_text("#statusMajorGpa")=="4.50"
+    assert state()["profile"]["totalCred"]==6
     tab("Notices")
     page.wait_for_selector("#uniNoticeList .uniNoticeItem")
     tab("Spec")
@@ -91,8 +102,8 @@ with sync_playwright() as pw:
         assert resp.value.status==200
     page.fill("#jobFilter","한국상하수도협회")
     act("pickJob","job-367971","#careerItems")
-    assert "실습용" in page.inner_text(".jobHero")
-    initial = int(page.inner_text("#readinessScore"))
+    assert "한국상하수도협회" in page.inner_text("#viewCareer") and "실습용" in page.inner_text("#viewCareer")
+    initial = career_score()
     tab("Spec")
     act("specTab","cert")
     act("category","intern")
@@ -108,7 +119,7 @@ with sync_playwright() as pw:
     record(key,"접수 완료")
     assert len(state()["experiences"])==1
     tab("Career")
-    assert int(page.inner_text("#readinessScore"))==initial
+    assert career_score()==initial
     tab("Spec")
     act("specTab","cert")
     act("mine","1")
@@ -120,7 +131,7 @@ with sync_playwright() as pw:
     assert page.locator("#listingBody i").count()==0
     page.reload(wait_until="domcontentloaded")
     tab("Career")
-    raised = int(page.inner_text("#readinessScore"))
+    raised = career_score()
     assert raised>initial
     act("playJob")
     assert "한국상하수도협회" in page.input_value("#jobPostingInput")
@@ -130,12 +141,12 @@ with sync_playwright() as pw:
     record(key,"취소")
     assert len(state()["experiences"])==1 and len(state()["tracked"][key]["history"])==3
     tab("Career")
-    assert int(page.inner_text("#readinessScore"))==initial
+    assert career_score()==initial
     act("directJob")
     field("title").fill("토목 설계직")
     field("tags").fill("GIS, 배수")
     submit()
-    assert "토목 설계직" in page.inner_text(".jobHero")
+    assert "토목 설계직" in page.inner_text("#viewCareer")
     act("record",state()["jobTarget"]["id"],"#viewCareer")
     field("status").select_option("지원 완료")
     submit()
@@ -161,8 +172,8 @@ with sync_playwright() as pw:
     assert "교량 설계 공모전" in page.inner_text("#listingBody")
     for w in [320,390,820]:
         page.set_viewport_size({"width":w,"height":844})
-        for name in ("Grad","Notices","Status","Spec","Career"):
+        for name in ("Quests","Notices","Status","Spec","Career"):
             tab(name)
     assert not errors,errors
-    print(f"4 tabs: PASS | GPA 3.50 -> 3.55 | completed credential {initial} -> {raised} -> {initial} | 320/390/820 px")
+    print(f"5 tabs: PASS | GPA 3.50 -> 4.00 | completed credential {initial} -> {raised} -> {initial} | 320/390/820 px")
     browser.close()
