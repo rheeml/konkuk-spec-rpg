@@ -18,4 +18,4 @@ git push origin main
 ```
 
 ## 모바일 실시간 확인 링크 (GitHub Pages)
-- https://rheeml.github.io/konkuk-spec-rpg/
+- https://konkuk-spec-rpg.vercel.app/

@@ -2,7 +2,7 @@
 
 2026 건국대학교 생성형 AI 활용 사례 공모전 | 학부생 2인 공동제작 | 2026.12.20 검증본
 
-[앱 체험](https://rheeml.github.io/konkuk-spec-rpg/) · [PDF 초안](KU_SPEC_RPG_15p.pdf) · [1분 대본과 30초 체험](DEMO_SCRIPT.md) · [데이터](../data/friend_presets.json) · [모바일 QA](QA_CHECKLIST.md)
+[앱 체험](https://konkuk-spec-rpg.vercel.app/) · [PDF 초안](KU_SPEC_RPG_15p.pdf) · [1분 대본과 30초 체험](DEMO_SCRIPT.md) · [데이터](../data/friend_presets.json) · [모바일 QA](QA_CHECKLIST.md)
 
 ## 제출 메모
 
@@ -24,7 +24,7 @@
 
 2026 건국대학교 생성형 AI 활용 사례 공모전 · 학부생 2인 프로젝트
 
-[휴대폰으로 체험하기](https://rheeml.github.io/konkuk-spec-rpg/)
+[휴대폰으로 체험하기](https://konkuk-spec-rpg.vercel.app/)
 
 **화면·강조**
 
@@ -379,7 +379,7 @@ QR을 열고 공학부 샘플을 불러오세요. 퀘스트를 하나 완료한 
 
 지금 쓸 수 있는 문장과 한 번 더 확인할 문장을 구분할 수 있다면, 다음 퀘스트를 스스로 정할 수 있습니다.
 
-[휴대폰으로 체험하기](https://rheeml.github.io/konkuk-spec-rpg/)
+[휴대폰으로 체험하기](https://konkuk-spec-rpg.vercel.app/)
 
 **화면·강조**
 
@@ -519,7 +519,7 @@ QR을 열고 공학부 샘플을 불러오세요. 퀘스트를 하나 완료한 
 - **접수 마감**: 2026. 12. 24.(목)
 - **제출처**: `ifc_edu@konkuk.ac.kr` (제목: `[생성형 AI 활용 사례 공모전] 팀명/이름`)
 - **제출 서류**: 참가신청서(2인 팀 기입) + 제출물 PDF (표지 포함 15페이지 이내)
-- **라이브 시연 링크 (QR코드용)**: https://rheeml.github.io/konkuk-spec-rpg/
+- **라이브 시연 링크 (QR코드용)**: https://konkuk-spec-rpg.vercel.app/
 
 ## 권장 15페이지 구성안 (팀원 B가 세부 내용 및 캡처 채우기)
 1. **P1. 표지**: 건국대 스펙 육성 RPG — 내 대학생활 캐릭터 시트 & AI 자소서 공략집 (QR코드 삽입)

@@ -1,6 +1,6 @@
 ﻿# 모바일 실사용 QA 체크리스트 (팀원 B 작성)
 
-테스트 주소: https://rheeml.github.io/konkuk-spec-rpg/
+테스트 주소: https://konkuk-spec-rpg.vercel.app/
 
 ## 테스트 항목
 - [ ] 휴대폰(iOS/Android)에서 화면 가로 넘침(좌우 스크롤)이 없는지 확인
