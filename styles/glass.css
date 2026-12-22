@@ -1842,3 +1842,333 @@ select.select,
   border: 1px solid rgba(52, 211, 153, 0.45) !important;
   color: #6ee7b7 !important;
 }
+
+/* ==========================================================================
+   Merged Kujunhi-Final Proof, Comparison, Revisions & Transfer Quiz Styles
+   ========================================================================== */
+.status-proof-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(96, 165, 250, 0.42);
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.45), rgba(16, 185, 129, 0.22));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.34);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.status-proof-cta:hover {
+  transform: translateY(-1px);
+  border-color: rgba(147, 197, 253, 0.72);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.52), rgba(16, 185, 129, 0.28));
+}
+.status-proof-cta-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.status-proof-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: rgba(52, 211, 153, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+.status-proof-cta-text strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.status-proof-cta-text small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+.status-proof-arrow {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.proof-demo-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--sp-rim);
+}
+.proof-demo-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #93c5fd;
+}
+.proof-demo-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.comparePair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 8px 0;
+}
+@media (min-width: 640px) {
+  .comparePair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.compareCol {
+  background: rgba(15, 23, 42, 0.66);
+  border: 1px solid var(--sp-rim-subtle);
+  border-radius: 12px;
+  padding: 10px 11px;
+}
+.compareCol h5 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+}
+.compareDraft {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #f1f5f9;
+  white-space: pre-wrap;
+}
+.kOriginal {
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #e2e8f0;
+  margin-bottom: 6px;
+}
+.kOriginal:last-child {
+  margin-bottom: 0;
+}
+.kOriginal b {
+  color: #ffffff;
+}
+.kOriginal .kRole {
+  color: #93c5fd;
+  font-weight: 700;
+  font-size: 11px;
+}
+.kSavedEdit {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(6, 78, 59, 0.34);
+  margin: 6px 0;
+}
+.kSavedEdit p {
+  margin: 4px 0;
+  color: #ecfdf5;
+}
+.kSavedEdit small {
+  color: #a7f3d0;
+}
+mark.goodNumber {
+  background: rgba(52, 211, 153, 0.25);
+  color: #6ee7b7;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-weight: 800;
+}
+mark.badNumber {
+  background: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-weight: 800;
+  text-decoration: underline wavy #f87171;
+}
+
+.kBlockCard {
+  border-color: rgba(248, 113, 113, 0.5) !important;
+  background: rgba(127, 29, 29, 0.24) !important;
+}
+.kBlockDesc {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #fecaca;
+  line-height: 1.5;
+}
+
+.kEdit,
+.writeTip,
+.kCard {
+  margin-top: 8px;
+  border: 1px solid var(--sp-rim);
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.62);
+  padding: 10px 12px;
+  color: var(--sp-ink);
+}
+.kEdit > summary,
+.writeTip > summary,
+.kCard > summary,
+.kRevItem > summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+  color: #e2e8f0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kEdit > summary::-webkit-details-marker,
+.writeTip > summary::-webkit-details-marker,
+.kCard > summary::-webkit-details-marker,
+.kRevItem > summary::-webkit-details-marker {
+  display: none;
+}
+.kEdit > summary::after,
+.writeTip > summary::after,
+.kCard > summary::after,
+.kRevItem > summary::after {
+  content: "▾";
+  font-size: 11px;
+  color: #94a3b8;
+}
+.kEdit[open] > summary::after,
+.writeTip[open] > summary::after,
+.kCard[open] > summary::after,
+.kRevItem[open] > summary::after {
+  content: "▴";
+}
+.kFieldLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.kCheckLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+.kWarn {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fca5a5;
+  line-height: 1.45;
+}
+.kWarn:empty {
+  display: none;
+}
+.kNote {
+  margin: 8px 0;
+  font-size: 11.5px;
+  color: #94a3b8;
+  line-height: 1.45;
+}
+.kIdx {
+  margin: 8px 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #93c5fd;
+}
+.kSampleLine {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  font-size: 12px;
+  color: #fde68a;
+  line-height: 1.45;
+}
+.kFieldset {
+  border: 1px solid var(--sp-rim-subtle);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  background: rgba(15, 23, 42, 0.45);
+}
+.kFieldset legend {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+  padding: 0 4px;
+}
+.kRadio {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: #e2e8f0;
+  cursor: pointer;
+  line-height: 1.45;
+}
+.kExplain {
+  margin: 6px 0;
+  font-size: 12px;
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+.kBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.kRevItem {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.56);
+  border: 1px solid var(--sp-rim-subtle);
+}
+.kRevRow {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+.kRevRow b {
+  color: #93c5fd;
+  margin-right: 4px;
+}

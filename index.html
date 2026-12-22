@@ -1686,6 +1686,14 @@
           <div id="growthBook" aria-label="성장 단계 미리보기"></div>
           <button id="backToKu" type="button" class="btn btn-xs btn-ghost hidden">내 쿠로 돌아가기</button>
         </div>
+        <button type="button" id="btnQuickProofCta" class="status-proof-cta">
+          <div class="status-proof-cta-text">
+            <span class="status-proof-badge">AI 자소서 검증</span>
+            <strong>내 경험과 대조 · 환각 탐지 체험하기</strong>
+            <small>원기록 비교 · 42% 과장 변조 · EXP-99 차단 · 내 문장으로 고치기</small>
+          </div>
+          <span class="status-proof-arrow" aria-hidden="true">→</span>
+        </button>
         <div class="board-card">
           <div class="board-head">
             <div>
@@ -1951,6 +1959,8 @@
 
           <!-- Rendered Playbook Result Cards -->
           <div id="playbookResultWrap" class="result-stack hidden"></div>
+          <details class="kCard" id="myRevisions" hidden></details>
+          <div id="practiceTransfer"></div>
         </div>
       </section>
       <section id="viewFeed" class="tab-view" aria-label="맞춤 알림">
@@ -2030,6 +2040,8 @@
   <script src="js/campus.js"></script>
   <script src="js/path-core.js"></script>
   <script src="js/proof.js"></script>
+  <script src="js/transfer.js"></script>
+  <script src="js/safe.js"></script>
   <script src="js/ocr-import.js"></script>
   <script src="js/life.js"></script>
   <script src="js/notices.js"></script>
@@ -2195,7 +2207,9 @@
           semesterFocus: "balanced",
           jobPosting: "",
           lastPlaybook: null,
-          lastPlaybookSource: ""
+          lastPlaybookSource: "",
+          proofEdits: {},
+          reviews: []
         };
       }
 
@@ -2291,7 +2305,9 @@
             customQuests: Array.isArray(parsed.customQuests) ? parsed.customQuests : [],
             aiQuests: Array.isArray(parsed.aiQuests) ? parsed.aiQuests : [],
             questExpLedger: parsed.questExpLedger && typeof parsed.questExpLedger === "object" ? parsed.questExpLedger : {},
-            semesterFocus: parsed.semesterFocus || "balanced"
+            semesterFocus: parsed.semesterFocus || "balanced",
+            proofEdits: parsed.proofEdits && typeof parsed.proofEdits === "object" ? parsed.proofEdits : {},
+            reviews: Array.isArray(parsed.reviews) ? parsed.reviews : []
           };
         } catch (e) {
           return createInitialState();
@@ -3019,6 +3035,7 @@
         } else {
           el.playbookResultWrap.classList.add("hidden");
         }
+        refreshRevisions();
       }
 
       function renderRadarChart(stats) {
@@ -3602,11 +3619,38 @@ ${jobText}
         };
       }
 
+      function refreshRevisions() {
+        const box = document.getElementById("myRevisions");
+        if (!box) return;
+        const items = Array.isArray(state.reviews) ? state.reviews : [];
+        box.hidden = !items.length;
+        if (!items.length) {
+          box.innerHTML = "";
+          return;
+        }
+        const e = escapeHtml;
+        box.innerHTML =
+          `<summary>대조한 문장 보관함 · ${items.length}건</summary>` +
+          `<p class="kNote">원기록과 직접 대조해 보관한 문장입니다 (최근 30건). 당시 기록 기준이므로 최신 경험과 다를 수 있어요.</p>` +
+          items.map(x =>
+            `<details class="kRevItem">` +
+              `<summary>${e(x.job || "지원 직무")} · ${e((x.ids || []).join(", ") || "경험 대조")}</summary>` +
+              `<div class="kOriginal"><b>당시 인용 원기록</b><br>${e(x.evidence || "")}</div>` +
+              `<p class="kRevRow"><b>AI 초안</b> ${e(x.before || "-")}</p>` +
+              `<p class="kRevRow"><b>내 문장</b> ${e(x.draft || "-")}</p>` +
+              `<p class="kRevRow"><b>수정 이유</b> ${e(x.reason || "-")}</p>` +
+            `</details>`
+          ).join("");
+      }
+
       function renderPlaybookResult(data, sourceType) {
         const expMap = new Map(state.experiences.map(e => [e.id, e]));
         const fit = data.fitAnalysis || {};
         const storylines = Array.isArray(data.storylines) ? data.storylines : [];
         const gaps = Array.isArray(data.gapStrategies) ? data.gapStrategies : [];
+        const highlightNums = v => escapeHtml(v).replace(/(24%|42%|18\.4%|180ms|420ms)/g, m =>
+          `<mark class="${m === "42%" ? "badNumber" : "goodNumber"}">${m}</mark>`
+        );
 
         let validCiteCount = 0, invalidCiteCount = 0;
         storylines.forEach(st => {
@@ -3642,32 +3686,57 @@ ${jobText}
               }).join("")
             : `<span class="soft-tag">인용 ID 없음</span>`;
 
-          const proof = window.KUProof ? window.KUProof.assess(st, state.experiences || []) : { blocked: !ids.length || ids.some(id => !expMap.has(id)), flags: [] };
+          const proof = window.KUProof ? window.KUProof.assess(st, state.experiences || []) : { blocked: !ids.length || ids.some(id => !expMap.has(id)), flags: [], rows: ids.map(id => expMap.get(id)).filter(Boolean) };
           if (proof.blocked || !ids.length || ids.some(id => !expMap.has(id))) {
-            return `<article class="strategy-card"><strong>방향 ${idx+1} · 근거 확인 필요</strong>
+            return `<article class="strategy-card kBlockCard"><strong>방향 ${idx+1} · 근거 확인 필요</strong>
               <div class="cite-list">${citeBadges}</div>
-              <p>경험로그와 인용 ID가 일치하지 않아 이 항목의 초안과 STAR 내용을 숨겼어요. 기록한 경험만 사용해 다시 요청하세요.</p></article>`;
+              <p class="kBlockDesc">경험로그와 인용 ID가 일치하지 않거나 인용이 비어 있어 이 항목의 초안과 STAR 내용을 숨겼어요. 기록한 경험만 사용해 다시 요청하세요.</p></article>`;
           }
           const flagHtml = proof.flags?.length
             ? `<div class="alertBox" style="margin:6px 0;font-size:11.5px;"><strong>⚠️ 원기록에서 찾지 못한 표현 · 직접 확인 필요</strong><br>${proof.flags.map(f => `• ${escapeHtml(f)}`).join("<br>")}</div>`
-            : `<div style="font-size:11px;font-weight:700;color:var(--ku-green);margin:2px 0;">✓ 경험 ID 일치 · 역할과 수치의 세부 맥락은 원기록과 최종 대조하세요.</div>`;
+            : `<div style="font-size:11px;font-weight:700;color:#6EE7B7;margin:2px 0;">✓ 경험 ID 일치 · 역할과 수치의 세부 맥락은 원기록과 최종 대조하세요.</div>`;
           const star = st.star || {};
+          const sourceCards = (proof.rows || []).map(r =>
+            `<div class="kOriginal"><b>${escapeHtml(r.id)} · ${escapeHtml(r.title)}</b><br><span class="kRole">${escapeHtml(r.role || "역할 미입력")}</span><br>${highlightNums(r.result || "성과 미입력")}</div>`
+          ).join("");
+          const draftDisplay = (typeof st.draft === "string" && st.draft.trim())
+            ? st.draft.trim()
+            : [star.S, star.A, star.R].filter(Boolean).join(" ");
+          const savedEdit = state.proofEdits?.[idx];
+          const savedEditHtml = savedEdit?.checked && savedEdit.draft
+            ? `<div class="kOriginal kSavedEdit"><b>✓ 내가 대조해 보관한 문장</b><p>${escapeHtml(savedEdit.draft)}</p><small>수정 이유 · ${escapeHtml(savedEdit.reason || "")}</small></div>`
+            : "";
           return `
             <article class="strategy-card">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                 <span class="dark-tag">방향 ${idx + 1} · ${escapeHtml(st.itemType || "추천")}</span>
               </div>
-              <h4 style="margin:0;font-size:13px;font-weight:800;line-height:1.38;">"${escapeHtml(st.headline || "")}"</h4>
+              <h4 style="margin:0;font-size:13px;font-weight:800;line-height:1.38;">"${highlightNums(st.headline || "")}"</h4>
               <div class="cite-list">${citeBadges}</div>
-              ${flagHtml}
-              <div class="star-box">
-                <div><strong class="font-mono-num">S</strong>${escapeHtml(star.S || "-")}</div>
-                <div><strong class="font-mono-num">T</strong>${escapeHtml(star.T || "-")}</div>
-                <div><strong class="font-mono-num">A</strong>${escapeHtml(star.A || "-")}</div>
-                <div><strong class="font-mono-num">R</strong>${escapeHtml(star.R || "-")}</div>
+              <div class="comparePair">
+                <div class="compareCol"><h5>내 경험 원기록</h5>${sourceCards}</div>
+                <div class="compareCol draftText"><h5>AI 생성 초안</h5><p class="compareDraft">${highlightNums(draftDisplay || "작성된 문장이 없어요.")}</p></div>
               </div>
-              ${typeof st.draft==="string" && st.draft.trim() ? `<div class="draftText"><strong>자기소개서 초안</strong><p>${escapeHtml(st.draft)}</p></div>` : ""}
-              <div style="font-size:10.5px;font-weight:700;color:var(--ink-secondary);">💡 ${escapeHtml(st.winningTip || "")}</div>
+              ${flagHtml}
+              ${savedEditHtml}
+              <details class="kEdit">
+                <summary>✍️ 내 문장으로 고치기 · 원기록 대조 보관</summary>
+                <label class="kFieldLabel">원문과 대조한 문장<textarea class="textarea" rows="3" maxlength="8000" data-rewrite>${escapeHtml(savedEdit?.draft || draftDisplay || "")}</textarea></label>
+                <label class="kFieldLabel">변경 또는 유지한 이유<input class="input" maxlength="500" data-why placeholder="예시 · 모의 첨두유량 저감 수치로 정확히 표기함" value="${escapeHtml(savedEdit?.reason || "")}"></label>
+                <label class="kCheckLabel"><input type="checkbox" data-agree> 내 역할과 수치를 원기록과 직접 대조했습니다.</label>
+                <button class="btn btn-ku btn-xs kAction" type="button" data-check="${idx}">대조 결과 보관</button>
+                <p class="kWarn" data-issue role="alert"></p>
+              </details>
+              <details class="writeTip">
+                <summary>STAR 구조와 작성 팁 보기</summary>
+                <div class="star-box">
+                  <div><strong class="font-mono-num">S</strong>${escapeHtml(star.S || "-")}</div>
+                  <div><strong class="font-mono-num">T</strong>${escapeHtml(star.T || "-")}</div>
+                  <div><strong class="font-mono-num">A</strong>${escapeHtml(star.A || "-")}</div>
+                  <div><strong class="font-mono-num">R</strong>${escapeHtml(star.R || "-")}</div>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:var(--ink-secondary);margin-top:6px;">💡 ${escapeHtml(st.winningTip || "")}</div>
+              </details>
             </article>
           `;
         }).join("");
@@ -3692,17 +3761,21 @@ ${jobText}
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
             ${sourceBadge}${auditBadge}
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.58);border:1px solid var(--border-hairline);">
-            <span style="font-size:11px;font-weight:800;color:var(--ink-secondary);">🧪 환각·변조 탐지 시연:</span>
-            <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="tamper">42% 과장 변조</button>
-            <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="missing">EXP-99 삽입 차단</button>
-            <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="restore">원본 복원</button>
+          <div class="proof-demo-bar" role="group" aria-label="환각·변조 탐지 시연">
+            <span class="proof-demo-title">🧪 환각·변조 탐지 시연</span>
+            <div class="proof-demo-btns">
+              <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="restore">원본 복원</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="tamper">42% 과장 변조</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="missing">EXP-99 삽입 차단</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="empty">인용 누락</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="mismatch">다른 경험 인용</button>
+            </div>
           </div>
 
           <div class="fit-card">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
               <div>
-                <div style="font-size:10.5px;font-weight:800;color:var(--ku-green);">① 적합도 분석</div>
+                <div style="font-size:10.5px;font-weight:800;color:var(--ku-green);">① 적합도 분석 · 자체 참고 지표</div>
                 <div style="font-size:14px;font-weight:800;">${escapeHtml(fit.targetRole || "목표 직무 매칭")}</div>
               </div>
               <div class="fit-score-badge font-mono-num">
@@ -3722,7 +3795,7 @@ ${jobText}
             ${keywordsHtml ? `<div class="ref-links">${keywordsHtml}</div>` : ""}
           </div>
 
-          <div style="font-size:12px;font-weight:800;margin-top:2px;">② 자소서 방향</div>
+          <div style="font-size:12px;font-weight:800;margin-top:2px;">② 자소서 방향 · 원기록 좌우 대조</div>
           ${storylinesHtml || '<div class="soft-tag">인용할 경험이 없어요. 경험로그를 먼저 등록해 주세요.</div>'}
 
           <div style="background:var(--bg-surface);border:1px solid var(--border-hairline);border-radius:16px;padding:12px;">
@@ -3732,6 +3805,7 @@ ${jobText}
         `;
 
         el.playbookResultWrap.classList.remove("hidden");
+        refreshRevisions();
       }
 
       /* =========================================================================
@@ -4248,10 +4322,16 @@ ${jobText}
           if (!file) return;
           try {
             const parsed = JSON.parse(await file.text());
-            const restored = parsed?.state && parsed.state.profile ? parsed.state : parsed;
-            if (!restored?.profile || !Array.isArray(restored.experiences)) {
-              showToast("⚠️ 올바른 쿠준히 백업 JSON 형식이 아닙니다.");
-              return;
+            let restored;
+            if (window.KUSafe?.confirmRestore) {
+              restored = window.KUSafe.confirmRestore(parsed, state, msg => confirm(msg));
+              if (!restored) return;
+            } else {
+              restored = parsed?.state && parsed.state.profile ? parsed.state : parsed;
+              if (!restored?.profile || !Array.isArray(restored.experiences)) {
+                showToast("⚠️ 올바른 쿠준히 백업 JSON 형식이 아닙니다.");
+                return;
+              }
             }
             const base = createInitialState();
             replaceProfile({
@@ -4263,12 +4343,14 @@ ${jobText}
               customQuests: Array.isArray(restored.customQuests) ? restored.customQuests : [],
               aiQuests: Array.isArray(restored.aiQuests) ? restored.aiQuests : [],
               questExpLedger: restored.questExpLedger && typeof restored.questExpLedger === "object" ? restored.questExpLedger : {},
-              semesterFocus: restored.semesterFocus || "balanced"
+              semesterFocus: restored.semesterFocus || "balanced",
+              proofEdits: restored.proofEdits && typeof restored.proofEdits === "object" ? restored.proofEdits : {},
+              reviews: Array.isArray(restored.reviews) ? restored.reviews : []
             });
             if ($("appMenu").open) $("appMenu").close();
-            showToast("📥 백업 JSON 데이터를 복원했어요!");
-          } catch {
-            showToast("⚠️ JSON 파일을 읽지 못했습니다. 형식을 확인해 주세요.");
+            showToast("📥 백업 JSON 데이터를 안전하게 복원했어요!");
+          } catch (err) {
+            showToast(`⚠️ ${err?.message || "JSON 파일을 읽지 못했습니다. 형식을 확인해 주세요."}`);
           }
         });
       }
@@ -4583,9 +4665,67 @@ ${jobText}
         showToast("⚡ 샘플 AI 공략집을 불러왔습니다!");
       });
 
-      // Add AI Gap Strategy to Quest Board & Handle KUProof Tamper Demo
+      // Quick Proof CTA from Status Home
+      const btnQuickProofCta = document.getElementById("btnQuickProofCta");
+      if (btnQuickProofCta) {
+        btnQuickProofCta.addEventListener("click", () => {
+          if (!state.experiences?.length) {
+            replaceProfile(C.sample("engineering", JOB_PRESETS, createEngineeringSampleState));
+            showToast("체험용 공학 샘플을 불러왔어요.");
+          }
+          if (!state.lastPlaybook) {
+            const demoData = buildDemoPlaybookData();
+            state.lastPlaybook = demoData;
+            originalPlaybookSnapshot = JSON.parse(JSON.stringify(demoData));
+            state.lastPlaybookSource = "demo";
+            el.jsonPasteInput.value = JSON.stringify(demoData, null, 2);
+            saveState();
+          }
+          switchTab("viewPlaybook");
+          renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource || "demo");
+        });
+      }
+
+      // Add AI Gap Strategy to Quest Board, Save Verified Revision & Handle 5-mode KUProof Demo
       let originalPlaybookSnapshot = null;
       el.playbookResultWrap.addEventListener("click", (e) => {
+        const checkBtn = e.target.closest("[data-check]");
+        if (checkBtn && state.lastPlaybook && window.KUProof) {
+          const box = checkBtn.closest(".kEdit");
+          const idx = Number(checkBtn.dataset.check);
+          const issueEl = box?.querySelector("[data-issue]");
+          if (issueEl) issueEl.textContent = "";
+          try {
+            const st = state.lastPlaybook.storylines?.[idx];
+            if (!st) throw Error("대조할 초안을 찾지 못했어요.");
+            const result = window.KUProof.edit(
+              st,
+              state.experiences || [],
+              box.querySelector("[data-rewrite]")?.value || "",
+              box.querySelector("[data-why]")?.value || "",
+              Boolean(box.querySelector("[data-agree]")?.checked)
+            );
+            state.proofEdits = state.proofEdits && typeof state.proofEdits === "object" ? state.proofEdits : {};
+            state.proofEdits[idx] = result;
+            const archive = {
+              ...result,
+              job: (state.jobPosting || "목표 직무").split("\n")[0].slice(0, 120),
+              evidence: (state.experiences || [])
+                .filter(x => result.ids.includes(x.id))
+                .map(x => `${x.id} ${x.title} · ${x.role || ""} · ${x.result || ""}`)
+                .join("\n")
+                .slice(0, 6000)
+            };
+            const prev = Array.isArray(state.reviews) ? state.reviews : [];
+            state.reviews = [archive, ...prev.filter(o => o.job !== archive.job || o.draft !== archive.draft)].slice(0, 30);
+            saveState();
+            renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource || "demo");
+            showToast("✅ 원기록 대조 문장과 수정 이유를 보관함에 저장했어요!");
+          } catch (err) {
+            if (issueEl) issueEl.textContent = err.message;
+          }
+          return;
+        }
         const demoBtn = e.target.closest("[data-proof-demo]");
         if (demoBtn && state.lastPlaybook) {
           const mode = demoBtn.dataset.proofDemo;
@@ -4600,13 +4740,24 @@ ${jobText}
           }
           const mutated = JSON.parse(JSON.stringify(originalPlaybookSnapshot));
           if (mutated.storylines?.[0]) {
+            const st = mutated.storylines[0];
             if (mode === "tamper") {
-              const st = mutated.storylines[0];
               st.draft = (st.draft || st.headline || "프로젝트를 수행했습니다.") + " 팀장으로서 실제 침수 피해를 42% 줄이고 금상을 수상했습니다.";
               showToast("⚠️ 과장 수치(42%)·역할·수상 변조 시연 — 원기록 대조 경고를 확인하세요.");
             } else if (mode === "missing") {
-              mutated.storylines[0].citedIds = ["EXP-99"];
+              st.citedIds = ["EXP-99"];
               showToast("🛡️ 미등록 EXP-99 삽입 시연 — 초안·STAR가 자동 차단됩니다.");
+            } else if (mode === "empty") {
+              st.citedIds = [];
+              showToast("🛡️ 인용 누락 시연 — 근거 번호가 없으면 초안을 숨깁니다.");
+            } else if (mode === "mismatch") {
+              const other = (state.experiences || []).find(x => !(st.citedIds || []).includes(x.id));
+              if (other) {
+                st.citedIds = [other.id];
+                showToast(`🔍 다른 경험(${other.id}) 인용 시연 — 수치·역할 불일치 경고를 확인하세요.`);
+              } else {
+                showToast("비교할 다른 경험이 부족해 현재 경험으로 유지합니다.");
+              }
             }
           }
           state.lastPlaybook = mutated;
@@ -4634,6 +4785,11 @@ ${jobText}
         switchTab("viewQuests");
         showToast(`⚔️ AI 보완 퀘스트 추가 (+${expVal} EXP)`);
       });
+
+      // Mount cross-major business evidence transfer quiz
+      if (window.KUTransfer && document.getElementById("practiceTransfer")) {
+        window.KUTransfer.mount(document.getElementById("practiceTransfer"));
+      }
 
       // Initial render
       syncInputsFromState();
