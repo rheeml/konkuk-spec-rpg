@@ -1,0 +1,13 @@
+99e4949144b66c78cd694b2d5a5cf66ce59cc9ff4e3967ddf07faabd4538c62d  Kujunhi-Final.html
+PASS study_test       11/11
+PASS career.test      20/20
+PASS transfer.test    3/3
+PASS mirror.test      3/3
+PASS flow             1/1
+PASS check1           15/15
+PASS check2           12/12
+PASS check3           10/10
+PASS check4           10/10
+Kujunhi-Final.html: OK
+85/85 checks passed (including one integration scenario), 0 suites failed.
+PASS first launch / actual home essay button / personal start and dismiss / form save / reload / sample and restore
