@@ -531,6 +531,11 @@ img[data-ku-mascot],
   box-shadow: none !important;
 }
 
+.studyHero::before,
+.studyHero::after {
+  display: none !important;
+}
+
 .studyHero h3 {
   color: #405979 !important;
 }
@@ -544,19 +549,53 @@ img[data-ku-mascot],
 }
 
 .studyHero p {
-  color: #1e5cb3 !important;
+  color: #155fc8 !important;
 }
 
 .studyHero .myMajor,
 .study-bulletin-link {
-  color: #195fbf !important;
-  background: rgba(255, 255, 255, 0.72) !important;
+  color: #155fc8 !important;
+  background: rgba(255, 255, 255, 0.86) !important;
   border: 1px solid #bfd8ff !important;
   border-radius: 999px;
   padding: 3px 10px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 750;
   text-decoration: none;
+}
+
+#studyBar .flexLine,
+#studyBar .flexLine span {
+  color: #155fc8 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+#btnOpenCourseEditor,
+.studyHero .heroBtn {
+  background: #ffffff !important;
+  color: #155fc8 !important;
+  border: 1.5px solid #a8cbff !important;
+  border-radius: 12px !important;
+  padding: 7px 13px !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 8px rgba(33, 119, 239, 0.12) !important;
+}
+
+#btnOpenCourseEditor:hover,
+.studyHero .heroBtn:hover {
+  background: #e8f3ff !important;
+  border-color: #2177ef !important;
+  color: #124ea8 !important;
+}
+
+.specSubTabs button[aria-pressed="true"] {
+  color: #2177ef !important;
+}
+
+.specSubTabs button[aria-pressed="true"]::after {
+  background: #2177ef !important;
 }
 
 .studyHero .lifeTrack {
