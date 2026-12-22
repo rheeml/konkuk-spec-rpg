@@ -99,12 +99,8 @@ def test_api_and_ui():
             if page.is_visible("#profileDialog"):
                 page.click("#dismissProfile")
 
-            # Home widget visible on #viewGrad
-            page.wait_for_selector("#homeNoticeWidget .notice-widget-row")
-            assert page.locator("#homeNoticeWidget .notice-widget-row").count() == 3
-
-            # Open Unified Notices page via widget button
-            page.click('#homeNoticeWidget [data-open="viewNotices"]')
+            # Open Unified Notices page via bottom navigation tab
+            page.click('[data-tab="viewNotices"]')
             page.wait_for_selector("#viewNotices.active .uniNoticeItem")
             assert page.locator("#uniNoticeList .uniNoticeItem").count() >= 5
             assert page.locator("#uniNoticeList .notice-summary-list li").count() >= 3

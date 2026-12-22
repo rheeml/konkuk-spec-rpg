@@ -2029,6 +2029,7 @@
   <script src="js/avatar.js"></script>
   <script src="js/campus.js"></script>
   <script src="js/path-core.js"></script>
+  <script src="js/proof.js"></script>
   <script src="js/ocr-import.js"></script>
   <script src="js/life.js"></script>
   <script src="js/notices.js"></script>
@@ -3641,11 +3642,15 @@ ${jobText}
               }).join("")
             : `<span class="soft-tag">인용 ID 없음</span>`;
 
-          if (!ids.length || ids.some(id => !expMap.has(id))) {
+          const proof = window.KUProof ? window.KUProof.assess(st, state.experiences || []) : { blocked: !ids.length || ids.some(id => !expMap.has(id)), flags: [] };
+          if (proof.blocked || !ids.length || ids.some(id => !expMap.has(id))) {
             return `<article class="strategy-card"><strong>방향 ${idx+1} · 근거 확인 필요</strong>
               <div class="cite-list">${citeBadges}</div>
               <p>경험로그와 인용 ID가 일치하지 않아 이 항목의 초안과 STAR 내용을 숨겼어요. 기록한 경험만 사용해 다시 요청하세요.</p></article>`;
           }
+          const flagHtml = proof.flags?.length
+            ? `<div class="alertBox" style="margin:6px 0;font-size:11.5px;"><strong>⚠️ 원기록에서 찾지 못한 표현 · 직접 확인 필요</strong><br>${proof.flags.map(f => `• ${escapeHtml(f)}`).join("<br>")}</div>`
+            : `<div style="font-size:11px;font-weight:700;color:var(--ku-green);margin:2px 0;">✓ 경험 ID 일치 · 역할과 수치의 세부 맥락은 원기록과 최종 대조하세요.</div>`;
           const star = st.star || {};
           return `
             <article class="strategy-card">
@@ -3654,6 +3659,7 @@ ${jobText}
               </div>
               <h4 style="margin:0;font-size:13px;font-weight:800;line-height:1.38;">"${escapeHtml(st.headline || "")}"</h4>
               <div class="cite-list">${citeBadges}</div>
+              ${flagHtml}
               <div class="star-box">
                 <div><strong class="font-mono-num">S</strong>${escapeHtml(star.S || "-")}</div>
                 <div><strong class="font-mono-num">T</strong>${escapeHtml(star.T || "-")}</div>
@@ -3685,6 +3691,12 @@ ${jobText}
         el.playbookResultWrap.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
             ${sourceBadge}${auditBadge}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.58);border:1px solid var(--border-hairline);">
+            <span style="font-size:11px;font-weight:800;color:var(--ink-secondary);">🧪 환각·변조 탐지 시연:</span>
+            <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="tamper">42% 과장 변조</button>
+            <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="missing">EXP-99 삽입 차단</button>
+            <button type="button" class="btn btn-xs btn-ghost" data-proof-demo="restore">원본 복원</button>
           </div>
 
           <div class="fit-card">
@@ -3778,6 +3790,7 @@ ${jobText}
           const parsed=extractAndParseJson(raw);
           state.lastModel=config.label+" · "+config.model;
           state.lastPlaybook=parsed;
+          originalPlaybookSnapshot=JSON.parse(JSON.stringify(parsed));
           state.lastPlaybookSource="modeA";
           saveState();
           renderPlaybookResult(parsed,"modeA");
@@ -4548,6 +4561,7 @@ ${jobText}
         try {
           const parsed = extractAndParseJson(raw);
           state.lastPlaybook = parsed;
+          originalPlaybookSnapshot = JSON.parse(JSON.stringify(parsed));
           state.lastPlaybookSource = "modeB";
           saveState();
           renderPlaybookResult(parsed, "modeB");
@@ -4561,6 +4575,7 @@ ${jobText}
         clearPlaybookError();
         const demoData = buildDemoPlaybookData();
         state.lastPlaybook = demoData;
+        originalPlaybookSnapshot = JSON.parse(JSON.stringify(demoData));
         state.lastPlaybookSource = "demo";
         el.jsonPasteInput.value = JSON.stringify(demoData, null, 2);
         saveState();
@@ -4568,8 +4583,36 @@ ${jobText}
         showToast("⚡ 샘플 AI 공략집을 불러왔습니다!");
       });
 
-      // Add AI Gap Strategy to Quest Board & Jump to Quest Tab
+      // Add AI Gap Strategy to Quest Board & Handle KUProof Tamper Demo
+      let originalPlaybookSnapshot = null;
       el.playbookResultWrap.addEventListener("click", (e) => {
+        const demoBtn = e.target.closest("[data-proof-demo]");
+        if (demoBtn && state.lastPlaybook) {
+          const mode = demoBtn.dataset.proofDemo;
+          if (!originalPlaybookSnapshot) {
+            originalPlaybookSnapshot = JSON.parse(JSON.stringify(state.lastPlaybook));
+          }
+          if (mode === "restore") {
+            state.lastPlaybook = JSON.parse(JSON.stringify(originalPlaybookSnapshot));
+            renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource || "demo");
+            showToast("원본 공략집으로 복원했어요.");
+            return;
+          }
+          const mutated = JSON.parse(JSON.stringify(originalPlaybookSnapshot));
+          if (mutated.storylines?.[0]) {
+            if (mode === "tamper") {
+              const st = mutated.storylines[0];
+              st.draft = (st.draft || st.headline || "프로젝트를 수행했습니다.") + " 팀장으로서 실제 침수 피해를 42% 줄이고 금상을 수상했습니다.";
+              showToast("⚠️ 과장 수치(42%)·역할·수상 변조 시연 — 원기록 대조 경고를 확인하세요.");
+            } else if (mode === "missing") {
+              mutated.storylines[0].citedIds = ["EXP-99"];
+              showToast("🛡️ 미등록 EXP-99 삽입 시연 — 초안·STAR가 자동 차단됩니다.");
+            }
+          }
+          state.lastPlaybook = mutated;
+          renderPlaybookResult(state.lastPlaybook, state.lastPlaybookSource || "demo");
+          return;
+        }
         const btn = e.target.closest(".btn-add-ai-quest");
         if (!btn || !state.lastPlaybook) return;
         const idx = Number(btn.dataset.gapIdx);

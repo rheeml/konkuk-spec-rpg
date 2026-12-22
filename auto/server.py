@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = {"js/path-core.js", "js/ocr-import.js", "js/life.js", "js/auth.js", "js/notices.js", "styles/life.css", "styles/auth.css", "styles/glass.css",
+PUBLIC = {"js/path-core.js", "js/proof.js", "js/ocr-import.js", "js/life.js", "js/auth.js", "js/notices.js", "styles/life.css", "styles/auth.css", "styles/glass.css",
           "data/bulletins.json", "data/wein.json", "data/careers.json", "data/notices.json",
           "index.html", "data/majors.json", "data/feed.json", "data/friend_presets.json",
           "data/offline.js", "data/dept_urls.json", "styles/campus.css", "js/campus.js",
