@@ -1,34 +1,20 @@
 {
-  "updatedAt": "2026-12-23T05:09:03+09:00",
-  "total": 90,
+  "updatedAt": "2026-12-23T10:55:29+09:00",
+  "total": 80,
   "items": [
     {
-      "source": "library:notice",
-      "source_id": "hbt71xf152n9wq4t",
-      "category": "도서관",
-      "title": "법학전문도서관 정상 개관 안내(12월 24일 목요일)",
+      "source": "k2web:2244",
+      "source_id": "1215525",
+      "category": "일반",
+      "title": "전임교원 인사발령(2026. 11. 1.자)",
       "summary_lines": [
-        "법학관이 정시 편입고사장에서 제외됨에 따라 오는 12.24.(목)에 정상 개관함을 안내드립니다.",
-        "이전 공지: 상세 - 도서관 소개 - 건국대학교 상허기념도서관",
-        "관련 문의: ***"
+        "발 령 사 항",
+        "소속(현직)",
+        "(일반교원)"
       ],
-      "url": "https://library.konkuk.ac.kr/#/bbs/notice/hbt71xf152n9wq4t",
-      "published_at": "2026-12-22",
-      "created_at": "2026-12-23T05:08:41+09:00"
-    },
-    {
-      "source": "library:notice",
-      "source_id": "9y954ub1dvo7c2p2",
-      "category": "도서관",
-      "title": "[전자정보원] 신규 서비스 '클래스101' 1월 이용자 모집 안내",
-      "summary_lines": [
-        "※ 1월 이용에 대한 모집자 공고입니다. 선정된 분들은 1월 한 달간 강의를 10시간 이상 수강하여야하며 미수강시 2월 모집자 접수때 불이익이 있을 수 있습니다.",
-        "※ 2월 이용자는 1월에 모집할 예정입니다.",
-        "모집 관련 문의: ***"
-      ],
-      "url": "https://library.konkuk.ac.kr/#/bbs/notice/9y954ub1dvo7c2p2",
-      "published_at": "2026-12-22",
-      "created_at": "2026-12-23T05:08:40+09:00"
+      "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1215525/artclView.do",
+      "published_at": "2026-12-23",
+      "created_at": "2026-12-23T10:55:15+09:00"
     },
     {
       "source": "k2web:2244",
@@ -40,7 +26,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1215490/artclView.do",
       "published_at": "2026-12-22",
-      "created_at": "2026-12-23T05:08:23+09:00"
+      "created_at": "2026-12-23T10:55:08+09:00"
     },
     {
       "source": "k2web:2238",
@@ -54,7 +40,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1215504/artclView.do",
       "published_at": "2026-12-22",
-      "created_at": "2026-12-23T05:06:53+09:00"
+      "created_at": "2026-12-23T10:53:58+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -68,7 +54,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=15160869",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-23T05:08:55+09:00"
+      "created_at": "2026-12-23T10:55:23+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -82,33 +68,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=15161128",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-23T05:08:54+09:00"
-    },
-    {
-      "source": "library:notice",
-      "source_id": "kfn7bqozil7vbeva",
-      "category": "도서관",
-      "title": "[표절예방] Turnitin(턴잇인) 사칭 메일 주의 안내",
-      "summary_lines": [
-        "최근 Turnitin(턴잇인)을 사칭한 메일이 발송되고 있는 것이 확인되었습니다.",
-        "Turnitin에서 별다른 동작을 행하지 않았음에도 메일로 로그인을 유도하거나",
-        "사칭 메일의 경우 실제 로그인 창과 똑같은 모습의 로그인창을 띄우고 있기에"
-      ],
-      "url": "https://library.konkuk.ac.kr/#/bbs/notice/kfn7bqozil7vbeva",
-      "published_at": "2026-12-21",
-      "created_at": "2026-12-23T05:08:43+09:00"
-    },
-    {
-      "source": "library:notice",
-      "source_id": "j9i3ncfs0o0hezpu",
-      "category": "도서관",
-      "title": "[12월 4주_금주의 책]「그 겨울의 일주일」메이브 빈치",
-      "summary_lines": [
-        "상허기념도서관 공지 원문에서 상세 이용 안내와 일정을 확인하세요."
-      ],
-      "url": "https://library.konkuk.ac.kr/#/bbs/notice/j9i3ncfs0o0hezpu",
-      "published_at": "2026-12-21",
-      "created_at": "2026-12-23T05:08:42+09:00"
+      "created_at": "2026-12-23T10:55:22+09:00"
     },
     {
       "source": "k2web:2242",
@@ -122,7 +82,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1215264/artclView.do",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-23T05:08:20+09:00"
+      "created_at": "2026-12-23T10:55:04+09:00"
     },
     {
       "source": "k2web:2239",
@@ -136,7 +96,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215305/artclView.do",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-23T05:07:18+09:00"
+      "created_at": "2026-12-23T10:54:19+09:00"
     },
     {
       "source": "k2web:2239",
@@ -150,7 +110,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215304/artclView.do",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-23T05:07:16+09:00"
+      "created_at": "2026-12-23T10:54:17+09:00"
     },
     {
       "source": "k2web:2239",
@@ -164,7 +124,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215321/artclView.do",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-23T05:07:13+09:00"
+      "created_at": "2026-12-23T10:54:15+09:00"
     },
     {
       "source": "k2web:2239",
@@ -176,7 +136,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215339/artclView.do",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-23T05:07:11+09:00"
+      "created_at": "2026-12-23T10:54:14+09:00"
     },
     {
       "source": "k2web:2244",
@@ -190,7 +150,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1215110/artclView.do",
       "published_at": "2026-12-18",
-      "created_at": "2026-12-23T05:08:25+09:00"
+      "created_at": "2026-12-23T10:55:09+09:00"
     },
     {
       "source": "k2web:2239",
@@ -204,7 +164,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215152/artclView.do",
       "published_at": "2026-12-18",
-      "created_at": "2026-12-23T05:07:21+09:00"
+      "created_at": "2026-12-23T10:54:21+09:00"
     },
     {
       "source": "k2web:2239",
@@ -216,7 +176,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215159/artclView.do",
       "published_at": "2026-12-18",
-      "created_at": "2026-12-23T05:07:19+09:00"
+      "created_at": "2026-12-23T10:54:20+09:00"
     },
     {
       "source": "k2web:2238",
@@ -230,7 +190,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1215064/artclView.do",
       "published_at": "2026-12-18",
-      "created_at": "2026-12-23T05:06:58+09:00"
+      "created_at": "2026-12-23T10:54:02+09:00"
     },
     {
       "source": "k2web:2238",
@@ -244,7 +204,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1215091/artclView.do",
       "published_at": "2026-12-18",
-      "created_at": "2026-12-23T05:06:56+09:00"
+      "created_at": "2026-12-23T10:54:01+09:00"
     },
     {
       "source": "field:notice",
@@ -257,35 +217,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-17",
-      "created_at": "2026-12-23T05:08:51+09:00"
-    },
-    {
-      "source": "library:notice",
-      "source_id": "njk05a45zi0ll85b",
-      "category": "도서관",
-      "title": "2026학년도 동계방학 도서관 운영시간 공지 (12/21 ~ 2/26)",
-      "summary_lines": [
-        "2026학년도 동계 방학 기간 중",
-        "도서관 운영시간을",
-        "다음과 같이 공지하오니 이용에 참고하여 주시기 바랍니다."
-      ],
-      "url": "https://library.konkuk.ac.kr/#/bbs/notice/njk05a45zi0ll85b",
-      "published_at": "2026-12-17",
-      "created_at": "2026-12-23T05:08:45+09:00"
-    },
-    {
-      "source": "library:notice",
-      "source_id": "amo6onup8vkwo2dp",
-      "category": "도서관",
-      "title": "[표절예방] GPT킬러 서비스 종료 예정 안내(2026.12.31.자)",
-      "summary_lines": [
-        "지난 9월에 안내드렸듯 기존에 제공되던 '카피킬러' 서비스가 9.30.자로 제공 종료되었습니다.",
-        "이어서 '카피킬러'의 부가서비스로 제공되던 'GPT킬러' 역시 12.31.자로 제공이 종료될 예정입니다.",
-        "2027.1.1.부턴 GPT킬러 이용이 불가능하오니 이용에 참고 부탁드립니다."
-      ],
-      "url": "https://library.konkuk.ac.kr/#/bbs/notice/amo6onup8vkwo2dp",
-      "published_at": "2026-12-17",
-      "created_at": "2026-12-23T05:08:44+09:00"
+      "created_at": "2026-12-23T10:55:21+09:00"
     },
     {
       "source": "k2web:2244",
@@ -299,7 +231,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1215000/artclView.do",
       "published_at": "2026-12-17",
-      "created_at": "2026-12-23T05:08:32+09:00"
+      "created_at": "2026-12-23T10:55:16+09:00"
     },
     {
       "source": "k2web:2242",
@@ -312,7 +244,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1215016/artclView.do",
       "published_at": "2026-12-17",
-      "created_at": "2026-12-23T05:08:05+09:00"
+      "created_at": "2026-12-23T10:54:53+09:00"
     },
     {
       "source": "k2web:2239",
@@ -324,7 +256,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1214890/artclView.do",
       "published_at": "2026-12-16",
-      "created_at": "2026-12-23T05:07:14+09:00"
+      "created_at": "2026-12-23T10:54:16+09:00"
     },
     {
       "source": "field:notice",
@@ -337,21 +269,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-15",
-      "created_at": "2026-12-23T05:08:51+09:00"
-    },
-    {
-      "source": "library:notice",
-      "source_id": "x3cs376fykjo3yun",
-      "category": "도서관",
-      "title": "[안내] DataON 서비스 고도화로 인한 서비스 일시 중지",
-      "summary_lines": [
-        "DataON 서비스 고도화 및 시스템 업데이트로 인해 서비스를 일시 중단합니다.",
-        "■ 중단 기간: 2026년 12월 16일(수) 18시 ~ 12월 20일(일) 24시 (한국시간 기준)",
-        "■ 서비스 재개 예정: 2026년 12월 21일(월)"
-      ],
-      "url": "https://library.konkuk.ac.kr/#/bbs/notice/x3cs376fykjo3yun",
-      "published_at": "2026-12-15",
-      "created_at": "2026-12-23T05:08:46+09:00"
+      "created_at": "2026-12-23T10:55:21+09:00"
     },
     {
       "source": "k2web:2242",
@@ -365,7 +283,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1214805/artclView.do",
       "published_at": "2026-12-15",
-      "created_at": "2026-12-23T05:08:07+09:00"
+      "created_at": "2026-12-23T10:54:54+09:00"
     },
     {
       "source": "k2web:2240",
@@ -379,21 +297,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214771/view.do",
       "published_at": "2026-12-15",
-      "created_at": "2026-12-23T05:07:30+09:00"
-    },
-    {
-      "source": "k2web:2239",
-      "source_id": "1214839",
-      "category": "장학",
-      "title": "[교외][등록금 또는 성장지원금] 2027학년도 봉앤설이니셔티브 2027년 봉앤설 선순환장학금 엘리멘탈 트랙(~ 2027. 1. 8.)",
-      "summary_lines": [
-        "★ 상세 내용은 첨부파일 참조 ★",
-        "1. 장학내용",
-        "가. 지급기관: 봉앤설이니셔티브 유한책임회사"
-      ],
-      "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1214839/artclView.do",
-      "published_at": "2026-12-15",
-      "created_at": "2026-12-23T05:07:26+09:00"
+      "created_at": "2026-12-23T10:54:27+09:00"
     },
     {
       "source": "k2web:2238",
@@ -407,7 +311,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1214754/artclView.do",
       "published_at": "2026-12-15",
-      "created_at": "2026-12-23T05:07:01+09:00"
+      "created_at": "2026-12-23T10:54:05+09:00"
     },
     {
       "source": "k2web:2238",
@@ -421,7 +325,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1214778/artclView.do",
       "published_at": "2026-12-15",
-      "created_at": "2026-12-23T05:07:00+09:00"
+      "created_at": "2026-12-23T10:54:03+09:00"
     },
     {
       "source": "k2web:2240",
@@ -435,7 +339,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214677/view.do",
       "published_at": "2026-12-14",
-      "created_at": "2026-12-23T05:07:36+09:00"
+      "created_at": "2026-12-23T10:54:31+09:00"
     },
     {
       "source": "k2web:2240",
@@ -449,7 +353,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214697/view.do",
       "published_at": "2026-12-14",
-      "created_at": "2026-12-23T05:07:34+09:00"
+      "created_at": "2026-12-23T10:54:30+09:00"
     },
     {
       "source": "k2web:2240",
@@ -463,7 +367,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214723/view.do",
       "published_at": "2026-12-14",
-      "created_at": "2026-12-23T05:07:32+09:00"
+      "created_at": "2026-12-23T10:54:28+09:00"
     },
     {
       "source": "field:notice",
@@ -476,7 +380,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-11",
-      "created_at": "2026-12-23T05:08:51+09:00"
+      "created_at": "2026-12-23T10:55:21+09:00"
     },
     {
       "source": "k2web:2244",
@@ -490,7 +394,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1214628/artclView.do",
       "published_at": "2026-12-11",
-      "created_at": "2026-12-23T05:08:27+09:00"
+      "created_at": "2026-12-23T10:55:10+09:00"
     },
     {
       "source": "k2web:2238",
@@ -504,19 +408,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1214573/artclView.do",
       "published_at": "2026-12-11",
-      "created_at": "2026-12-23T05:06:55+09:00"
-    },
-    {
-      "source": "library:notice",
-      "source_id": "amn8cx7r60df587j",
-      "category": "도서관",
-      "title": "치료매개견과 함께 하는 해피 타임(2026년 12월 일정)",
-      "summary_lines": [
-        "상허기념도서관 공지 원문에서 상세 이용 안내와 일정을 확인하세요."
-      ],
-      "url": "https://library.konkuk.ac.kr/#/bbs/notice/amn8cx7r60df587j",
-      "published_at": "2026-12-10",
-      "created_at": "2026-12-23T05:08:47+09:00"
+      "created_at": "2026-12-23T10:54:00+09:00"
     },
     {
       "source": "k2web:2244",
@@ -530,7 +422,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1214432/artclView.do",
       "published_at": "2026-12-10",
-      "created_at": "2026-12-23T05:08:28+09:00"
+      "created_at": "2026-12-23T10:55:12+09:00"
     },
     {
       "source": "field:notice",
@@ -543,7 +435,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-09",
-      "created_at": "2026-12-23T05:08:51+09:00"
+      "created_at": "2026-12-23T10:55:21+09:00"
     },
     {
       "source": "field:notice",
@@ -556,21 +448,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-09",
-      "created_at": "2026-12-23T05:08:51+09:00"
-    },
-    {
-      "source": "library:notice",
-      "source_id": "8g1tl5djbnp345vq",
-      "category": "도서관",
-      "title": "법학전문도서관 휴관일 안내(2026년 12월)",
-      "summary_lines": [
-        "아래와 같이 법학전문도서관 휴관일을 안내드리오니",
-        "1. 12월 24일 목요일",
-        "사유: 편입학 필기고사 진행으로 인한 건물 출입 통제"
-      ],
-      "url": "https://library.konkuk.ac.kr/#/bbs/notice/8g1tl5djbnp345vq",
-      "published_at": "2026-12-09",
-      "created_at": "2026-12-23T05:08:49+09:00"
+      "created_at": "2026-12-23T10:55:21+09:00"
     },
     {
       "source": "k2web:2244",
@@ -584,21 +462,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1214290/artclView.do",
       "published_at": "2026-12-09",
-      "created_at": "2026-12-23T05:08:33+09:00"
-    },
-    {
-      "source": "library:notice",
-      "source_id": "b5rtcypmf32hjlhg",
-      "category": "도서관",
-      "title": "모바일 좌석 예약 로직 개편 예정 사항 중 일부 항목(개선 ④) 취소 안내",
-      "summary_lines": [
-        "[안내] 모바일 좌석 예약 로직 개편 예정 사항 중 일부 항목(개선 ④) 취소 안내",
-        "건국대학교 상허기념도서관 공지",
-        "우리 도서관의 공정한 열람실 이용 문화 조성을 위해 소중한 의견을 보내주시는 학우 여러분께 깊이 감사드립니다."
-      ],
-      "url": "https://library.konkuk.ac.kr/#/bbs/notice/b5rtcypmf32hjlhg",
-      "published_at": "2026-12-08",
-      "created_at": "2026-12-23T05:08:50+09:00"
+      "created_at": "2026-12-23T10:55:17+09:00"
     },
     {
       "source": "k2web:2242",
@@ -612,7 +476,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1214092/artclView.do",
       "published_at": "2026-12-08",
-      "created_at": "2026-12-23T05:08:09+09:00"
+      "created_at": "2026-12-23T10:54:55+09:00"
     },
     {
       "source": "k2web:2241",
@@ -625,7 +489,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1214042/artclView.do",
       "published_at": "2026-12-07",
-      "created_at": "2026-12-23T05:07:48+09:00"
+      "created_at": "2026-12-23T10:54:40+09:00"
     },
     {
       "source": "k2web:2240",
@@ -639,7 +503,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214029/view.do",
       "published_at": "2026-12-07",
-      "created_at": "2026-12-23T05:07:37+09:00"
+      "created_at": "2026-12-23T10:54:32+09:00"
     },
     {
       "source": "k2web:2244",
@@ -651,7 +515,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1213820/artclView.do",
       "published_at": "2026-12-04",
-      "created_at": "2026-12-23T05:08:29+09:00"
+      "created_at": "2026-12-23T10:55:13+09:00"
     },
     {
       "source": "field:notice",
@@ -664,7 +528,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-03",
-      "created_at": "2026-12-23T05:08:51+09:00"
+      "created_at": "2026-12-23T10:55:21+09:00"
     },
     {
       "source": "k2web:2242",
@@ -678,7 +542,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1213786/artclView.do",
       "published_at": "2026-12-03",
-      "created_at": "2026-12-23T05:08:10+09:00"
+      "created_at": "2026-12-23T10:54:57+09:00"
     },
     {
       "source": "k2web:2238",
@@ -692,7 +556,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1213668/artclView.do",
       "published_at": "2026-12-03",
-      "created_at": "2026-12-23T05:07:03+09:00"
+      "created_at": "2026-12-23T10:54:06+09:00"
     },
     {
       "source": "field:notice",
@@ -705,7 +569,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-01",
-      "created_at": "2026-12-23T05:08:51+09:00"
+      "created_at": "2026-12-23T10:55:21+09:00"
     },
     {
       "source": "k2web:2240",
@@ -718,7 +582,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1213458/view.do",
       "published_at": "2026-12-01",
-      "created_at": "2026-12-23T05:07:40+09:00"
+      "created_at": "2026-12-23T10:54:34+09:00"
     },
     {
       "source": "k2web:2240",
@@ -732,7 +596,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1213461/view.do",
       "published_at": "2026-12-01",
-      "created_at": "2026-12-23T05:07:39+09:00"
+      "created_at": "2026-12-23T10:54:33+09:00"
     },
     {
       "source": "k2web:2238",
@@ -746,7 +610,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1213455/artclView.do",
       "published_at": "2026-12-01",
-      "created_at": "2026-12-23T05:07:04+09:00"
+      "created_at": "2026-12-23T10:54:07+09:00"
     },
     {
       "source": "field:notice",
@@ -759,7 +623,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-11-26",
-      "created_at": "2026-12-23T05:08:51+09:00"
+      "created_at": "2026-12-23T10:55:21+09:00"
     },
     {
       "source": "field:notice",
@@ -772,7 +636,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-11-26",
-      "created_at": "2026-12-23T05:08:51+09:00"
+      "created_at": "2026-12-23T10:55:21+09:00"
     },
     {
       "source": "k2web:2240",
@@ -786,7 +650,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1213021/view.do",
       "published_at": "2026-11-26",
-      "created_at": "2026-12-23T05:07:41+09:00"
+      "created_at": "2026-12-23T10:54:35+09:00"
     },
     {
       "source": "k2web:2244",
@@ -800,7 +664,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1212973/artclView.do",
       "published_at": "2026-11-25",
-      "created_at": "2026-12-23T05:08:36+09:00"
+      "created_at": "2026-12-23T10:55:18+09:00"
     },
     {
       "source": "k2web:2244",
@@ -814,21 +678,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1212919/artclView.do",
       "published_at": "2026-11-25",
-      "created_at": "2026-12-23T05:08:31+09:00"
-    },
-    {
-      "source": "k2web:2244",
-      "source_id": "1212749",
-      "category": "일반",
-      "title": "건국대기술지주회사 자회사 (주)쿠비즈 '일감스토어(ILGAM STORE)' 공식 오픈 및",
-      "summary_lines": [
-        "건국대학교 기술지주회사의 자회사 주식회사 쿠비즈(KUBiz)가 운영하는",
-        "건국대학교 공식 온라인 스토어 「일감스토어(ILGAM STORE)」가 오픈합니다.",
-        "교내 구성원 및 여러분의 많은 관심과 이용을 바랍니다."
-      ],
-      "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1212749/artclView.do",
-      "published_at": "2026-11-23",
-      "created_at": "2026-12-23T05:08:37+09:00"
+      "created_at": "2026-12-23T10:55:14+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -842,7 +692,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=14860800",
       "published_at": "2026-11-17",
-      "created_at": "2026-12-23T05:08:56+09:00"
+      "created_at": "2026-12-23T10:55:24+09:00"
     },
     {
       "source": "field:notice",
@@ -855,7 +705,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-11-10",
-      "created_at": "2026-12-23T05:08:51+09:00"
+      "created_at": "2026-12-23T10:55:21+09:00"
     },
     {
       "source": "k2web:2240",
@@ -869,7 +719,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1211678/view.do",
       "published_at": "2026-11-09",
-      "created_at": "2026-12-23T05:07:43+09:00"
+      "created_at": "2026-12-23T10:54:36+09:00"
     },
     {
       "source": "k2web:2238",
@@ -883,7 +733,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1211633/artclView.do",
       "published_at": "2026-11-09",
-      "created_at": "2026-12-23T05:07:06+09:00"
+      "created_at": "2026-12-23T10:54:08+09:00"
     },
     {
       "source": "k2web:2241",
@@ -895,7 +745,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1210954/artclView.do",
       "published_at": "2026-10-29",
-      "created_at": "2026-12-23T05:07:52+09:00"
+      "created_at": "2026-12-23T10:54:43+09:00"
     },
     {
       "source": "k2web:2241",
@@ -907,7 +757,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1210960/artclView.do",
       "published_at": "2026-10-29",
-      "created_at": "2026-12-23T05:07:51+09:00"
+      "created_at": "2026-12-23T10:54:42+09:00"
     },
     {
       "source": "k2web:2241",
@@ -921,7 +771,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1210971/artclView.do",
       "published_at": "2026-10-29",
-      "created_at": "2026-12-23T05:07:50+09:00"
+      "created_at": "2026-12-23T10:54:41+09:00"
     },
     {
       "source": "k2web:2241",
@@ -935,7 +785,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1210651/artclView.do",
       "published_at": "2026-10-26",
-      "created_at": "2026-12-23T05:07:54+09:00"
+      "created_at": "2026-12-23T10:54:44+09:00"
     },
     {
       "source": "k2web:2241",
@@ -949,7 +799,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1210593/artclView.do",
       "published_at": "2026-10-23",
-      "created_at": "2026-12-23T05:07:55+09:00"
+      "created_at": "2026-12-23T10:54:45+09:00"
     },
     {
       "source": "k2web:2240",
@@ -963,7 +813,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1210108/view.do",
       "published_at": "2026-10-19",
-      "created_at": "2026-12-23T05:07:44+09:00"
+      "created_at": "2026-12-23T10:54:37+09:00"
     },
     {
       "source": "k2web:2239",
@@ -977,7 +827,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1210167/artclView.do",
       "published_at": "2026-10-19",
-      "created_at": "2026-12-23T05:07:23+09:00"
+      "created_at": "2026-12-23T10:54:22+09:00"
     },
     {
       "source": "k2web:2241",
@@ -991,7 +841,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1209556/artclView.do",
       "published_at": "2026-10-12",
-      "created_at": "2026-12-23T05:07:57+09:00"
+      "created_at": "2026-12-23T10:54:46+09:00"
     },
     {
       "source": "k2web:2241",
@@ -1005,7 +855,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1209395/artclView.do",
       "published_at": "2026-10-08",
-      "created_at": "2026-12-23T05:07:59+09:00"
+      "created_at": "2026-12-23T10:54:48+09:00"
     },
     {
       "source": "k2web:2241",
@@ -1019,7 +869,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1209044/artclView.do",
       "published_at": "2026-10-02",
-      "created_at": "2026-12-23T05:08:00+09:00"
+      "created_at": "2026-12-23T10:54:49+09:00"
     },
     {
       "source": "k2web:2242",
@@ -1033,7 +883,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1208561/artclView.do",
       "published_at": "2026-09-28",
-      "created_at": "2026-12-23T05:08:13+09:00"
+      "created_at": "2026-12-23T10:54:59+09:00"
     },
     {
       "source": "k2web:2241",
@@ -1047,7 +897,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1208719/artclView.do",
       "published_at": "2026-09-28",
-      "created_at": "2026-12-23T05:08:02+09:00"
+      "created_at": "2026-12-23T10:54:50+09:00"
     },
     {
       "source": "k2web:2242",
@@ -1061,7 +911,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1205091/artclView.do",
       "published_at": "2026-09-01",
-      "created_at": "2026-12-23T05:08:15+09:00"
+      "created_at": "2026-12-23T10:55:00+09:00"
     },
     {
       "source": "k2web:2242",
@@ -1075,7 +925,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1204724/artclView.do",
       "published_at": "2026-08-27",
-      "created_at": "2026-12-23T05:08:16+09:00"
+      "created_at": "2026-12-23T10:55:02+09:00"
     },
     {
       "source": "k2web:2238",
@@ -1089,7 +939,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1204662/artclView.do",
       "published_at": "2026-08-27",
-      "created_at": "2026-12-23T05:07:08+09:00"
+      "created_at": "2026-12-23T10:54:09+09:00"
     },
     {
       "source": "k2web:2239",
@@ -1103,7 +953,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1202929/artclView.do",
       "published_at": "2026-08-05",
-      "created_at": "2026-12-23T05:07:24+09:00"
+      "created_at": "2026-12-23T10:54:23+09:00"
     },
     {
       "source": "k2web:2242",
@@ -1117,7 +967,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1173931/artclView.do",
       "published_at": "2026-05-07",
-      "created_at": "2026-12-23T05:08:18+09:00"
+      "created_at": "2026-12-23T10:55:03+09:00"
     },
     {
       "source": "k2web:2242",
@@ -1131,7 +981,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1169745/artclView.do",
       "published_at": "2026-03-12",
-      "created_at": "2026-12-23T05:08:11+09:00"
+      "created_at": "2026-12-23T10:54:58+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1145,7 +995,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=10586730",
       "published_at": "2024-06-07",
-      "created_at": "2026-12-23T05:08:57+09:00"
+      "created_at": "2026-12-23T10:55:25+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1159,7 +1009,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=10152246",
       "published_at": "2024-03-29",
-      "created_at": "2026-12-23T05:08:58+09:00"
+      "created_at": "2026-12-23T10:55:26+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1172,7 +1022,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=10100308",
       "published_at": "2024-03-21",
-      "created_at": "2026-12-23T05:08:59+09:00"
+      "created_at": "2026-12-23T10:55:26+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1185,7 +1035,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=10094446",
       "published_at": "2024-03-20",
-      "created_at": "2026-12-23T05:09:00+09:00"
+      "created_at": "2026-12-23T10:55:27+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1199,7 +1049,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=9518024",
       "published_at": "2023-10-17",
-      "created_at": "2026-12-23T05:09:01+09:00"
+      "created_at": "2026-12-23T10:55:27+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1213,7 +1063,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=9478510",
       "published_at": "2023-10-10",
-      "created_at": "2026-12-23T05:09:02+09:00"
+      "created_at": "2026-12-23T10:55:28+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1227,7 +1077,21 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=9406931",
       "published_at": "2023-09-26",
-      "created_at": "2026-12-23T05:09:03+09:00"
+      "created_at": "2026-12-23T10:55:29+09:00"
+    },
+    {
+      "source": "k2web:2239",
+      "source_id": "922679",
+      "category": "장학",
+      "title": "★[필독] [교외] 외부장학재단 총장추천서 직인요청방법 안내",
+      "summary_lines": [
+        "※ 국비유학추천서의 총장 직인 날인은 국제교류협력팀(***)에 문의하시기 바랍니다 ※",
+        "※ 대학원생의 총장 직인 날인은 대학원행정실(***)에 문의하시기 바랍니다 ※",
+        "★ 외부장학재단 총장추천서 직인 요청 관련 안내"
+      ],
+      "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/922679/artclView.do",
+      "published_at": "2022-11-25",
+      "created_at": "2026-12-23T10:54:12+09:00"
     }
   ]
 }
