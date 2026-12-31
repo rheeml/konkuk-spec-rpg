@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T09:49:01+09:00",
+  "updatedAt": "2026-12-31T17:52:10+09:00",
   "total": 90,
   "items": [
     {
@@ -14,7 +14,35 @@
       ],
       "url": "https://library.konkuk.ac.kr/#/bbs/notice/5tkrf9phm4strnvs",
       "published_at": "2026-12-31",
-      "created_at": "2026-12-31T09:48:30+09:00"
+      "created_at": "2026-12-31T17:51:43+09:00"
+    },
+    {
+      "source": "k2web:2244",
+      "source_id": "1216057",
+      "category": "일반",
+      "title": "일반직원 전보 발령(2027. 1. 1.자)",
+      "summary_lines": [
+        "발 령 사 항",
+        "소속(현직)",
+        "겸보: 융합생명과학대학 행정실장"
+      ],
+      "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1216057/artclView.do",
+      "published_at": "2026-12-31",
+      "created_at": "2026-12-31T17:51:28+09:00"
+    },
+    {
+      "source": "k2web:2240",
+      "source_id": "1216048",
+      "category": "취창업",
+      "title": "2027년 지역인재 7급 수습직원 추천대상자 선발 안내",
+      "summary_lines": [
+        "※ 본 추천채용건은 위인전 접수 없이 담당자 이메일로 접수해 주세요.",
+        "인사혁신처가 시행하는 2027년 지역인재 7급 수습공무원 선발과 관련하여 추천 대상자를 다음과 같이 선발하오니 관심 있는 학생들의 많은 지원을 바랍니다.",
+        "1. 추천 대상자 선발 방법"
+      ],
+      "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1216048/view.do",
+      "published_at": "2026-12-31",
+      "created_at": "2026-12-31T17:50:37+09:00"
     },
     {
       "source": "library:notice",
@@ -28,7 +56,7 @@
       ],
       "url": "https://library.konkuk.ac.kr/#/bbs/notice/es1zm60t0uigfkn0",
       "published_at": "2026-12-30",
-      "created_at": "2026-12-31T09:48:33+09:00"
+      "created_at": "2026-12-31T17:51:45+09:00"
     },
     {
       "source": "library:notice",
@@ -42,7 +70,7 @@
       ],
       "url": "https://library.konkuk.ac.kr/#/bbs/notice/sfajqzpvbp9i4ifh",
       "published_at": "2026-12-30",
-      "created_at": "2026-12-31T09:48:32+09:00"
+      "created_at": "2026-12-31T17:51:44+09:00"
     },
     {
       "source": "library:notice",
@@ -56,7 +84,7 @@
       ],
       "url": "https://library.konkuk.ac.kr/#/bbs/notice/7ans32dbn0g896hp",
       "published_at": "2026-12-29",
-      "created_at": "2026-12-31T09:48:34+09:00"
+      "created_at": "2026-12-31T17:51:46+09:00"
     },
     {
       "source": "k2web:2244",
@@ -70,7 +98,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1215877/artclView.do",
       "published_at": "2026-12-29",
-      "created_at": "2026-12-31T09:48:25+09:00"
+      "created_at": "2026-12-31T17:51:39+09:00"
     },
     {
       "source": "k2web:2239",
@@ -84,7 +112,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215888/artclView.do",
       "published_at": "2026-12-29",
-      "created_at": "2026-12-31T09:47:07+09:00"
+      "created_at": "2026-12-31T17:50:23+09:00"
     },
     {
       "source": "k2web:2239",
@@ -96,7 +124,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215889/artclView.do",
       "published_at": "2026-12-29",
-      "created_at": "2026-12-31T09:47:05+09:00"
+      "created_at": "2026-12-31T17:50:21+09:00"
     },
     {
       "source": "k2web:2239",
@@ -108,7 +136,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215890/artclView.do",
       "published_at": "2026-12-29",
-      "created_at": "2026-12-31T09:47:04+09:00"
+      "created_at": "2026-12-31T17:50:19+09:00"
     },
     {
       "source": "k2web:2238",
@@ -122,7 +150,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1215886/artclView.do",
       "published_at": "2026-12-29",
-      "created_at": "2026-12-31T09:46:41+09:00"
+      "created_at": "2026-12-31T17:49:55+09:00"
     },
     {
       "source": "library:notice",
@@ -136,7 +164,7 @@
       ],
       "url": "https://library.konkuk.ac.kr/#/bbs/notice/98kgnt4hjapfcugf",
       "published_at": "2026-12-28",
-      "created_at": "2026-12-31T09:48:35+09:00"
+      "created_at": "2026-12-31T17:51:47+09:00"
     },
     {
       "source": "k2web:2244",
@@ -149,21 +177,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1215789/artclView.do",
       "published_at": "2026-12-28",
-      "created_at": "2026-12-31T09:48:27+09:00"
-    },
-    {
-      "source": "k2web:2244",
-      "source_id": "1215525",
-      "category": "일반",
-      "title": "전임교원 인사발령(2026. 11. 1.자)",
-      "summary_lines": [
-        "발 령 사 항",
-        "소속(현직)",
-        "(일반교원)"
-      ],
-      "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1215525/artclView.do",
-      "published_at": "2026-12-23",
-      "created_at": "2026-12-31T09:48:28+09:00"
+      "created_at": "2026-12-31T17:51:40+09:00"
     },
     {
       "source": "k2web:2242",
@@ -175,7 +189,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1215545/artclView.do",
       "published_at": "2026-12-23",
-      "created_at": "2026-12-31T09:48:10+09:00"
+      "created_at": "2026-12-31T17:51:24+09:00"
     },
     {
       "source": "k2web:2240",
@@ -189,7 +203,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1215583/view.do",
       "published_at": "2026-12-23",
-      "created_at": "2026-12-31T09:47:20+09:00"
+      "created_at": "2026-12-31T17:50:39+09:00"
     },
     {
       "source": "k2web:2239",
@@ -201,7 +215,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215551/artclView.do",
       "published_at": "2026-12-23",
-      "created_at": "2026-12-31T09:47:10+09:00"
+      "created_at": "2026-12-31T17:50:25+09:00"
     },
     {
       "source": "k2web:2239",
@@ -215,7 +229,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215649/artclView.do",
       "published_at": "2026-12-23",
-      "created_at": "2026-12-31T09:47:09+09:00"
+      "created_at": "2026-12-31T17:50:24+09:00"
     },
     {
       "source": "library:notice",
@@ -229,7 +243,7 @@
       ],
       "url": "https://library.konkuk.ac.kr/#/bbs/notice/hbt71xf152n9wq4t",
       "published_at": "2026-12-22",
-      "created_at": "2026-12-31T09:48:37+09:00"
+      "created_at": "2026-12-31T17:51:49+09:00"
     },
     {
       "source": "library:notice",
@@ -243,7 +257,7 @@
       ],
       "url": "https://library.konkuk.ac.kr/#/bbs/notice/9y954ub1dvo7c2p2",
       "published_at": "2026-12-22",
-      "created_at": "2026-12-31T09:48:36+09:00"
+      "created_at": "2026-12-31T17:51:48+09:00"
     },
     {
       "source": "k2web:2244",
@@ -255,7 +269,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1215450/artclView.do",
       "published_at": "2026-12-22",
-      "created_at": "2026-12-31T09:48:16+09:00"
+      "created_at": "2026-12-31T17:51:30+09:00"
     },
     {
       "source": "k2web:2244",
@@ -267,7 +281,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1215490/artclView.do",
       "published_at": "2026-12-22",
-      "created_at": "2026-12-31T09:48:14+09:00"
+      "created_at": "2026-12-31T17:51:29+09:00"
     },
     {
       "source": "k2web:2238",
@@ -281,7 +295,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1215504/artclView.do",
       "published_at": "2026-12-22",
-      "created_at": "2026-12-31T09:46:43+09:00"
+      "created_at": "2026-12-31T17:49:58+09:00"
     },
     {
       "source": "library:notice",
@@ -295,7 +309,7 @@
       ],
       "url": "https://library.konkuk.ac.kr/#/bbs/notice/kfn7bqozil7vbeva",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-31T09:48:40+09:00"
+      "created_at": "2026-12-31T17:51:51+09:00"
     },
     {
       "source": "library:notice",
@@ -307,7 +321,7 @@
       ],
       "url": "https://library.konkuk.ac.kr/#/bbs/notice/j9i3ncfs0o0hezpu",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-31T09:48:39+09:00"
+      "created_at": "2026-12-31T17:51:50+09:00"
     },
     {
       "source": "k2web:2239",
@@ -321,7 +335,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215321/artclView.do",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-31T09:47:15+09:00"
+      "created_at": "2026-12-31T17:50:31+09:00"
     },
     {
       "source": "k2web:2239",
@@ -333,7 +347,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1215339/artclView.do",
       "published_at": "2026-12-21",
-      "created_at": "2026-12-31T09:47:13+09:00"
+      "created_at": "2026-12-31T17:50:29+09:00"
     },
     {
       "source": "k2web:2244",
@@ -347,7 +361,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1215110/artclView.do",
       "published_at": "2026-12-18",
-      "created_at": "2026-12-31T09:48:17+09:00"
+      "created_at": "2026-12-31T17:51:31+09:00"
     },
     {
       "source": "k2web:2238",
@@ -361,7 +375,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1215091/artclView.do",
       "published_at": "2026-12-18",
-      "created_at": "2026-12-31T09:46:47+09:00"
+      "created_at": "2026-12-31T17:50:03+09:00"
     },
     {
       "source": "field:notice",
@@ -374,7 +388,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-17",
-      "created_at": "2026-12-31T09:48:42+09:00"
+      "created_at": "2026-12-31T17:51:54+09:00"
     },
     {
       "source": "library:notice",
@@ -388,7 +402,7 @@
       ],
       "url": "https://library.konkuk.ac.kr/#/bbs/notice/amo6onup8vkwo2dp",
       "published_at": "2026-12-17",
-      "created_at": "2026-12-31T09:48:41+09:00"
+      "created_at": "2026-12-31T17:51:52+09:00"
     },
     {
       "source": "k2web:2242",
@@ -401,7 +415,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1215016/artclView.do",
       "published_at": "2026-12-17",
-      "created_at": "2026-12-31T09:47:56+09:00"
+      "created_at": "2026-12-31T17:51:12+09:00"
     },
     {
       "source": "k2web:2239",
@@ -413,7 +427,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1214890/artclView.do",
       "published_at": "2026-12-16",
-      "created_at": "2026-12-31T09:47:16+09:00"
+      "created_at": "2026-12-31T17:50:32+09:00"
     },
     {
       "source": "field:notice",
@@ -426,7 +440,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-15",
-      "created_at": "2026-12-31T09:48:42+09:00"
+      "created_at": "2026-12-31T17:51:54+09:00"
     },
     {
       "source": "k2web:2242",
@@ -440,7 +454,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1214805/artclView.do",
       "published_at": "2026-12-15",
-      "created_at": "2026-12-31T09:47:57+09:00"
+      "created_at": "2026-12-31T17:51:13+09:00"
     },
     {
       "source": "k2web:2238",
@@ -454,7 +468,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1214754/artclView.do",
       "published_at": "2026-12-15",
-      "created_at": "2026-12-31T09:46:51+09:00"
+      "created_at": "2026-12-31T17:50:06+09:00"
     },
     {
       "source": "k2web:2238",
@@ -468,7 +482,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1214778/artclView.do",
       "published_at": "2026-12-15",
-      "created_at": "2026-12-31T09:46:49+09:00"
+      "created_at": "2026-12-31T17:50:05+09:00"
     },
     {
       "source": "k2web:2240",
@@ -482,7 +496,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214697/view.do",
       "published_at": "2026-12-14",
-      "created_at": "2026-12-31T09:47:24+09:00"
+      "created_at": "2026-12-31T17:50:42+09:00"
     },
     {
       "source": "k2web:2240",
@@ -496,7 +510,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214723/view.do",
       "published_at": "2026-12-14",
-      "created_at": "2026-12-31T09:47:22+09:00"
+      "created_at": "2026-12-31T17:50:40+09:00"
     },
     {
       "source": "field:notice",
@@ -509,7 +523,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-11",
-      "created_at": "2026-12-31T09:48:42+09:00"
+      "created_at": "2026-12-31T17:51:54+09:00"
     },
     {
       "source": "k2web:2244",
@@ -523,7 +537,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1214628/artclView.do",
       "published_at": "2026-12-11",
-      "created_at": "2026-12-31T09:48:19+09:00"
+      "created_at": "2026-12-31T17:51:33+09:00"
     },
     {
       "source": "k2web:2238",
@@ -537,7 +551,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1214573/artclView.do",
       "published_at": "2026-12-11",
-      "created_at": "2026-12-31T09:46:45+09:00"
+      "created_at": "2026-12-31T17:50:01+09:00"
     },
     {
       "source": "k2web:2244",
@@ -551,7 +565,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1214432/artclView.do",
       "published_at": "2026-12-10",
-      "created_at": "2026-12-31T09:48:21+09:00"
+      "created_at": "2026-12-31T17:51:34+09:00"
     },
     {
       "source": "field:notice",
@@ -564,7 +578,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-09",
-      "created_at": "2026-12-31T09:48:42+09:00"
+      "created_at": "2026-12-31T17:51:54+09:00"
     },
     {
       "source": "field:notice",
@@ -577,7 +591,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-09",
-      "created_at": "2026-12-31T09:48:42+09:00"
+      "created_at": "2026-12-31T17:51:54+09:00"
     },
     {
       "source": "k2web:2242",
@@ -591,7 +605,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1214092/artclView.do",
       "published_at": "2026-12-08",
-      "created_at": "2026-12-31T09:47:59+09:00"
+      "created_at": "2026-12-31T17:51:14+09:00"
     },
     {
       "source": "k2web:2241",
@@ -604,7 +618,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1214042/artclView.do",
       "published_at": "2026-12-07",
-      "created_at": "2026-12-31T09:47:38+09:00"
+      "created_at": "2026-12-31T17:50:54+09:00"
     },
     {
       "source": "k2web:2240",
@@ -618,7 +632,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1214029/view.do",
       "published_at": "2026-12-07",
-      "created_at": "2026-12-31T09:47:25+09:00"
+      "created_at": "2026-12-31T17:50:43+09:00"
     },
     {
       "source": "k2web:2244",
@@ -630,7 +644,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1213820/artclView.do",
       "published_at": "2026-12-04",
-      "created_at": "2026-12-31T09:48:22+09:00"
+      "created_at": "2026-12-31T17:51:36+09:00"
     },
     {
       "source": "field:notice",
@@ -643,7 +657,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-12-03",
-      "created_at": "2026-12-31T09:48:42+09:00"
+      "created_at": "2026-12-31T17:51:54+09:00"
     },
     {
       "source": "k2web:2242",
@@ -657,7 +671,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1213786/artclView.do",
       "published_at": "2026-12-03",
-      "created_at": "2026-12-31T09:48:01+09:00"
+      "created_at": "2026-12-31T17:51:16+09:00"
     },
     {
       "source": "k2web:2238",
@@ -671,7 +685,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1213668/artclView.do",
       "published_at": "2026-12-03",
-      "created_at": "2026-12-31T09:46:52+09:00"
+      "created_at": "2026-12-31T17:50:08+09:00"
     },
     {
       "source": "k2web:2240",
@@ -684,7 +698,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1213458/view.do",
       "published_at": "2026-12-01",
-      "created_at": "2026-12-31T09:47:28+09:00"
+      "created_at": "2026-12-31T17:50:45+09:00"
     },
     {
       "source": "k2web:2240",
@@ -698,7 +712,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1213461/view.do",
       "published_at": "2026-12-01",
-      "created_at": "2026-12-31T09:47:27+09:00"
+      "created_at": "2026-12-31T17:50:44+09:00"
     },
     {
       "source": "k2web:2238",
@@ -712,7 +726,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1213455/artclView.do",
       "published_at": "2026-12-01",
-      "created_at": "2026-12-31T09:46:54+09:00"
+      "created_at": "2026-12-31T17:50:09+09:00"
     },
     {
       "source": "field:notice",
@@ -725,7 +739,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-11-26",
-      "created_at": "2026-12-31T09:48:42+09:00"
+      "created_at": "2026-12-31T17:51:54+09:00"
     },
     {
       "source": "k2web:2240",
@@ -739,7 +753,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1213021/view.do",
       "published_at": "2026-11-26",
-      "created_at": "2026-12-31T09:47:29+09:00"
+      "created_at": "2026-12-31T17:50:47+09:00"
     },
     {
       "source": "k2web:2244",
@@ -753,7 +767,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/240/1212919/artclView.do",
       "published_at": "2026-11-25",
-      "created_at": "2026-12-31T09:48:23+09:00"
+      "created_at": "2026-12-31T17:51:38+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -767,7 +781,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=14860800",
       "published_at": "2026-11-17",
-      "created_at": "2026-12-31T09:48:46+09:00"
+      "created_at": "2026-12-31T17:51:57+09:00"
     },
     {
       "source": "field:notice",
@@ -780,7 +794,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-11-10",
-      "created_at": "2026-12-31T09:48:42+09:00"
+      "created_at": "2026-12-31T17:51:54+09:00"
     },
     {
       "source": "k2web:2240",
@@ -794,7 +808,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1211678/view.do",
       "published_at": "2026-11-09",
-      "created_at": "2026-12-31T09:47:31+09:00"
+      "created_at": "2026-12-31T17:50:48+09:00"
     },
     {
       "source": "k2web:2238",
@@ -808,7 +822,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1211633/artclView.do",
       "published_at": "2026-11-09",
-      "created_at": "2026-12-31T09:46:56+09:00"
+      "created_at": "2026-12-31T17:50:11+09:00"
     },
     {
       "source": "field:notice",
@@ -821,7 +835,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-10-30",
-      "created_at": "2026-12-31T09:48:42+09:00"
+      "created_at": "2026-12-31T17:51:54+09:00"
     },
     {
       "source": "k2web:2241",
@@ -833,7 +847,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1210954/artclView.do",
       "published_at": "2026-10-29",
-      "created_at": "2026-12-31T09:47:42+09:00"
+      "created_at": "2026-12-31T17:50:57+09:00"
     },
     {
       "source": "k2web:2241",
@@ -845,7 +859,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1210960/artclView.do",
       "published_at": "2026-10-29",
-      "created_at": "2026-12-31T09:47:41+09:00"
+      "created_at": "2026-12-31T17:50:56+09:00"
     },
     {
       "source": "k2web:2241",
@@ -859,7 +873,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1210971/artclView.do",
       "published_at": "2026-10-29",
-      "created_at": "2026-12-31T09:47:39+09:00"
+      "created_at": "2026-12-31T17:50:55+09:00"
     },
     {
       "source": "k2web:2241",
@@ -873,7 +887,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1210651/artclView.do",
       "published_at": "2026-10-26",
-      "created_at": "2026-12-31T09:47:44+09:00"
+      "created_at": "2026-12-31T17:50:59+09:00"
     },
     {
       "source": "k2web:2241",
@@ -887,7 +901,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1210593/artclView.do",
       "published_at": "2026-10-23",
-      "created_at": "2026-12-31T09:47:46+09:00"
+      "created_at": "2026-12-31T17:51:01+09:00"
     },
     {
       "source": "k2web:2240",
@@ -901,7 +915,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1210108/view.do",
       "published_at": "2026-10-19",
-      "created_at": "2026-12-31T09:47:32+09:00"
+      "created_at": "2026-12-31T17:50:49+09:00"
     },
     {
       "source": "field:notice",
@@ -914,7 +928,7 @@
       ],
       "url": "https://field.konkuk.ac.kr/",
       "published_at": "2026-10-16",
-      "created_at": "2026-12-31T09:48:42+09:00"
+      "created_at": "2026-12-31T17:51:54+09:00"
     },
     {
       "source": "k2web:2241",
@@ -928,7 +942,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1209556/artclView.do",
       "published_at": "2026-10-12",
-      "created_at": "2026-12-31T09:47:47+09:00"
+      "created_at": "2026-12-31T17:51:02+09:00"
     },
     {
       "source": "k2web:2241",
@@ -942,7 +956,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1209395/artclView.do",
       "published_at": "2026-10-08",
-      "created_at": "2026-12-31T09:47:49+09:00"
+      "created_at": "2026-12-31T17:51:05+09:00"
     },
     {
       "source": "k2web:2241",
@@ -956,21 +970,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1209044/artclView.do",
       "published_at": "2026-10-02",
-      "created_at": "2026-12-31T09:47:51+09:00"
-    },
-    {
-      "source": "k2web:2240",
-      "source_id": "1209061",
-      "category": "취창업",
-      "title": "[진로취업센터] 우리 학교는 잡플래닛 제휴대학!",
-      "summary_lines": [
-        "프리미엄 서비스 무료로 이용하세요",
-        "우리 학교는 잡플래닛 제휴대학으로, 재학생 여러분께서잡플래닛 프리미엄 서비스를 무료로 이용하실 수 있습니다.",
-        "✅ 이용 가능한 혜택"
-      ],
-      "url": "https://www.konkuk.ac.kr/combBbs/konkuk/2/4083/1209061/view.do",
-      "published_at": "2026-10-02",
-      "created_at": "2026-12-31T09:47:34+09:00"
+      "created_at": "2026-12-31T17:51:06+09:00"
     },
     {
       "source": "k2web:2242",
@@ -984,7 +984,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1208561/artclView.do",
       "published_at": "2026-09-28",
-      "created_at": "2026-12-31T09:48:04+09:00"
+      "created_at": "2026-12-31T17:51:19+09:00"
     },
     {
       "source": "k2web:2241",
@@ -998,7 +998,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/237/1208719/artclView.do",
       "published_at": "2026-09-28",
-      "created_at": "2026-12-31T09:47:52+09:00"
+      "created_at": "2026-12-31T17:51:08+09:00"
     },
     {
       "source": "k2web:2242",
@@ -1012,7 +1012,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1205091/artclView.do",
       "published_at": "2026-09-01",
-      "created_at": "2026-12-31T09:48:06+09:00"
+      "created_at": "2026-12-31T17:51:20+09:00"
     },
     {
       "source": "k2web:2242",
@@ -1026,7 +1026,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1204724/artclView.do",
       "published_at": "2026-08-27",
-      "created_at": "2026-12-31T09:48:08+09:00"
+      "created_at": "2026-12-31T17:51:22+09:00"
     },
     {
       "source": "k2web:2238",
@@ -1040,7 +1040,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/234/1204662/artclView.do",
       "published_at": "2026-08-27",
-      "created_at": "2026-12-31T09:46:58+09:00"
+      "created_at": "2026-12-31T17:50:13+09:00"
     },
     {
       "source": "k2web:2239",
@@ -1054,7 +1054,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/1202919/artclView.do",
       "published_at": "2026-08-05",
-      "created_at": "2026-12-31T09:47:02+09:00"
+      "created_at": "2026-12-31T17:50:18+09:00"
     },
     {
       "source": "k2web:2242",
@@ -1068,7 +1068,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1173931/artclView.do",
       "published_at": "2026-05-07",
-      "created_at": "2026-12-31T09:48:09+09:00"
+      "created_at": "2026-12-31T17:51:23+09:00"
     },
     {
       "source": "k2web:2242",
@@ -1082,7 +1082,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/238/1169745/artclView.do",
       "published_at": "2026-03-12",
-      "created_at": "2026-12-31T09:48:03+09:00"
+      "created_at": "2026-12-31T17:51:17+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1096,7 +1096,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=10586730",
       "published_at": "2024-06-07",
-      "created_at": "2026-12-31T09:48:48+09:00"
+      "created_at": "2026-12-31T17:51:58+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1110,7 +1110,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=10152246",
       "published_at": "2024-03-29",
-      "created_at": "2026-12-31T09:48:49+09:00"
+      "created_at": "2026-12-31T17:52:00+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1123,7 +1123,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=10100308",
       "published_at": "2024-03-21",
-      "created_at": "2026-12-31T09:48:51+09:00"
+      "created_at": "2026-12-31T17:52:01+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1136,7 +1136,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=10094446",
       "published_at": "2024-03-20",
-      "created_at": "2026-12-31T09:48:52+09:00"
+      "created_at": "2026-12-31T17:52:03+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1150,7 +1150,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=9518024",
       "published_at": "2023-10-17",
-      "created_at": "2026-12-31T09:48:54+09:00"
+      "created_at": "2026-12-31T17:52:04+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1164,7 +1164,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=9478510",
       "published_at": "2023-10-10",
-      "created_at": "2026-12-31T09:48:56+09:00"
+      "created_at": "2026-12-31T17:52:06+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1178,7 +1178,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=9406931",
       "published_at": "2023-09-26",
-      "created_at": "2026-12-31T09:48:58+09:00"
+      "created_at": "2026-12-31T17:52:07+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1192,7 +1192,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=9283174",
       "published_at": "2023-08-29",
-      "created_at": "2026-12-31T09:48:59+09:00"
+      "created_at": "2026-12-31T17:52:09+09:00"
     },
     {
       "source": "k2web:2239",
@@ -1206,7 +1206,7 @@
       ],
       "url": "https://www.konkuk.ac.kr/bbs/konkuk/235/922679/artclView.do",
       "published_at": "2022-11-25",
-      "created_at": "2026-12-31T09:47:12+09:00"
+      "created_at": "2026-12-31T17:50:27+09:00"
     },
     {
       "source": "ecampus:notice",
@@ -1218,7 +1218,7 @@
       ],
       "url": "https://ecampus.konkuk.ac.kr/ilos/community/notice_view_form.acl?ARTL_NUM=7327243",
       "published_at": "2022-06-13",
-      "created_at": "2026-12-31T09:49:01+09:00"
+      "created_at": "2026-12-31T17:52:10+09:00"
     }
   ]
 }
